@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>CAYA Travel — Rodapé e newsletter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<footer style="box-sizing: border-box; padding: 0 12px 12px; font-family: 'Instrument Sans', sans-serif; background: #FBF4E4">
+  <div style="background: #123B1B; color: #EDE3C6; border-radius: 32px; box-sizing: border-box; padding: clamp(32px, 5vw, 72px) clamp(20px, 4vw, 56px) 32px; display: flex; flex-direction: column; gap: 56px">
+    <section aria-labelledby="newsletter" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px 64px; align-items: end; padding-bottom: 56px; border-bottom: 1px solid rgba(237,227,198,0.2)">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">NEWSLETTER</p>
+        <h2 id="newsletter" style="margin: 0; font-size: clamp(30px, 3.4vw, 48px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: #FFFFFF">Recebe ofertas, dicas e inspiração para as tuas próximas viagens.</h2>
+      </div>
+      <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ subscribe }}" style="display: flex; flex-direction: column; gap: 14px">
+          <label for="nl-email" style="font-size: 14px">O teu e-mail</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <input id="nl-email" type="email" required placeholder="nome@exemplo.pt" style="flex: 1 1 240px; min-width: 0; height: 56px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(237,227,198,0.4); background: rgba(255,255,255,0.06); color: #FFFFFF; padding: 0 22px; font: inherit; font-size: 16px">
+            <button type="submit" style="height: 56px; border: none; border-radius: 999px; background: #FCAE1A; color: #123B1B; padding: 0 28px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Subscrever</button>
+          </div>
+          <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: rgba(237,227,198,0.85)"><input type="checkbox" required style="margin: 2px 0 0; width: 16px; height: 16px; accent-color: #FCAE1A">Aceito receber comunicações da CAYA e li a Política de Privacidade. Podes cancelar a qualquer momento.</label>
+        </form>
+      </sc-if>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background: rgba(252,174,26,0.14); border: 1px solid #FCAE1A; border-radius: 24px; padding: 24px; font-size: 17px; line-height: 1.5; color: #FFFFFF">Obrigado! Vais receber as próximas ofertas e inspirações de viagem na tua caixa de entrada.</div>
+      </sc-if>
+    </section>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 40px 32px">
+      <div style="display: flex; flex-direction: column; gap: 18px; grid-column: span 1; min-width: min(100%, 260px)">
+        <img src="/_blob/369607a9c528436245d0bd3afc985411" alt="CAYA Travel Agency" style="height: 112px; width: auto; align-self: flex-start">
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: rgba(237,227,198,0.85)">Descobre o mundo sem preocupações com a CAYA, o teu parceiro de viagem de confiança.</p>
+      </div>
+      <nav aria-label="Rodapé" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">NAVEGAÇÃO</span>
+        <a href="Home.dc.html" style="text-decoration: none">Home</a>
+        <a href="Viagens.dc.html" style="text-decoration: none">Viagens</a>
+        <a href="Sobre.dc.html" style="text-decoration: none">Sobre nós</a>
+        <a href="Contactos.dc.html" style="text-decoration: none">Contactos</a>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">CONTACTOS</span>
+        <a href="tel:+351913105114" style="text-decoration: none">+351 913 105 114</a>
+        <a href="mailto:home@cayatravel.pt" style="text-decoration: none">home@cayatravel.pt</a>
+        <a href="https://www.instagram.com/cayatravel/" style="text-decoration: none">Instagram · @cayatravel</a>
+      </div>
+      <nav aria-label="Informação legal" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">INFORMAÇÃO LEGAL</span>
+        <a href="https://cayatravel.pt/documentacao/condicoes-gerais-do-programa-da-viagem-organizada" style="text-decoration: none">Condições Gerais do Programa de Viagem</a>
+        <a href="https://cayatravel.pt/documentacao/ficha-informativa-normalizada" style="text-decoration: none">Ficha Informativa Normalizada (FIN)</a>
+        <a href="https://cayatravel.pt/documentacao/politica-de-privacidade-e-protecao-de-dados" style="text-decoration: none">Política de Privacidade</a>
+        <a href="https://cayatravel.pt/documentacao/reclamacoes" style="text-decoration: none">Reclamações</a>
+      </nav>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid rgba(237,227,198,0.2); font-size: 13px; color: rgba(237,227,198,0.7)">
+      <span>© 2026 CAYA Agência de Viagens. Todos os direitos reservados.</span>
+      <span>RNAVT 13678</span>
+    </div>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+  const done = !!(this.state && this.state.done);
+  return { done, open: !done, subscribe: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ done: true }); } };
+}
+}
+</script>
+</body>
+</html>

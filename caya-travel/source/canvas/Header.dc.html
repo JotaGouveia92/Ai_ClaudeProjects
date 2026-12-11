@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>CAYA Travel — Header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;display=swap">
+<style>body{margin:0}
+@media (min-width: 1200px){.c-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+.c-menu-panel{animation:c-menu-in 320ms cubic-bezier(.16,1,.3,1) both;transform-origin:top right}
+@keyframes c-menu-in{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.c-menu-link{transition:background-color 200ms ease}
+.c-menu-link:hover,.c-menu-link:focus-visible{background:rgba(251,244,228,0.08)}
+.c-menu-link[aria-current="page"]{background:rgba(251,244,228,0.08)}
+@media (prefers-reduced-motion: reduce){.c-menu-panel{animation:none}}
+</style>
+</helmet>
+<header style="position: relative; width: 100%; box-sizing: border-box; padding: 10px clamp(20px, 3vw, 40px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Instrument Sans', sans-serif; color: {{ink}}">
+  <a href="Home.dc.html" aria-label="CAYA Travel — página inicial" style="display: flex; align-items: center">
+    <sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}"><img src="/_blob/369607a9c528436245d0bd3afc985411" alt="CAYA Travel Agency" style="height: 64px; width: auto; display: block"></sc-if>
+    <sc-if value="{{ light }}" hint-placeholder-val="{{ true }}"><img src="/_blob/769152b90b6d3b6ce8ce10d2a218abb9" alt="CAYA Travel Agency" style="height: 64px; width: auto; display: block"></sc-if>
+  </a>
+  <nav aria-label="Principal" class="c-nav" style="display: flex; align-items: center; gap: 6px; background: {{navBg}}; border-radius: 999px; padding: 6px">
+    <sc-for list="{{ links }}" as="l" hint-placeholder-count="4">
+      <a href="{{l.href}}" style="text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; background: {{l.bg}}; color: {{l.fg}}">{{l.label}}</a>
+    </sc-for>
+  </nav>
+  <div style="display: flex; align-items: center; gap: 10px">
+    <a href="https://www.instagram.com/cayatravel/" aria-label="Instagram da CAYA Travel" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid {{line}}; display: flex; align-items: center; justify-content: center; color: {{ink}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+    </a>
+    <a href="Contactos.dc.html" class="c-head-cta" style="display: inline-flex; text-decoration: none; background: {{ctaBg}}; color: {{ctaFg}}; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 600">Planeia a tua viagem</a>
+    <button type="button" class="c-burger" aria-label="{{ menuAria }}" onClick="{{ toggleMenu }}" aria-expanded="{{ menuExp }}" aria-controls="menu-principal" style="display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid {{line}}; background: transparent; color: {{ink}}; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </div>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <nav id="menu-principal" aria-label="Menu" class="c-menu-panel" style="position: absolute; z-index: 30; top: calc(100% + 4px); right: clamp(20px, 3vw, 40px); width: min(380px, calc(100vw - 40px)); box-sizing: border-box; background: #123B1B; color: #FBF4E4; border-radius: 24px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(18,59,27,0.55); font-family: 'Instrument Sans', sans-serif">
+        <sc-for list="{{ menuLinks }}" as="m" hint-placeholder-count="4">
+          <a href="{{m.href}}" class="c-menu-link" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: 14px; text-decoration: none; color: #FBF4E4; font-weight: 700; font-stretch: 75%; font-size: 38px; line-height: 1.05; letter-spacing: -0.02em">{{m.label}}<span aria-hidden="true" style="font-size: 22px; font-stretch: 100%; color: #FCAE1A">→</span></a>
+        </sc-for>
+        <div style="margin: 8px 4px 4px; padding: 14px 10px 6px; border-top: 1px solid rgba(251,244,228,0.18); display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; color: #BFC9B8">
+          <a href="tel:+351913105114" style="text-decoration: none; color: inherit">+351 913 105 114</a>
+          <a href="mailto:home@cayatravel.pt" style="text-decoration: none; color: inherit">home@cayatravel.pt</a>
+        </div>
+      </nav>
+    </sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"active":{"editor":"enum","options":["home","viagens","sobre","contactos"],"default":"home"},"$preview":{"width":1440,"height":104}}'>
+class Component extends DCLogic {
+renderVals() {
+  const dark = (this.props.theme ?? 'light') === 'dark';
+  const active = this.props.active ?? 'home';
+  const items = [['home','Home','Home.dc.html'],['viagens','Viagens','Viagens.dc.html'],['sobre','Sobre nós','Sobre.dc.html'],['contactos','Contactos','Contactos.dc.html']];
+  const links = items.map(([id,label,href]) => ({ label, href,
+    bg: id === active ? (dark ? '#FBF4E4' : '#123B1B') : 'transparent',
+    fg: id === active ? (dark ? '#123B1B' : '#FFFFFF') : (dark ? '#FFFFFF' : '#123B1B') }));
+  const open = !!(this.state && this.state.menu);
+  const menuLinks = items.map(([id,label,href]) => ({ label, href, current: id === active ? 'page' : 'false' }));
+  return { dark, light: !dark, links, menuOpen: open, menuExp: open ? 'true' : 'false', menuAria: open ? 'Fechar menu' : 'Abrir menu', menuLinks, toggleMenu: () => this.setState({ menu: !open }),
+    ink: dark ? '#FFFFFF' : '#123B1B',
+    line: dark ? 'rgba(255,255,255,0.55)' : 'rgba(18,59,27,0.35)',
+    navBg: dark ? 'rgba(255,255,255,0.14)' : '#EDE3C6',
+    ctaBg: dark ? '#FBF4E4' : '#123B1B',
+    ctaFg: dark ? '#123B1B' : '#FFFFFF' };
+}
+}
+</script>
+</body>
+</html>

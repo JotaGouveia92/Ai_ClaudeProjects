@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>CAYA Travel — Contactos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+@media (max-width: 900px){.c-nav,.c-head-cta{display:none!important}.c-burger{display:flex!important}}
+input::placeholder,textarea::placeholder{color:#6B6455}
+.c-field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;color:#123B1B}
+.c-field input,.c-field select,.c-field textarea{box-sizing:border-box;width:100%;border:1.5px solid #E3D7B3;border-radius:16px;background:#FBF4E4;padding:14px 16px;font:inherit;font-size:16px;font-weight:400;color:#1F3021}
+.c-field input:focus,.c-field select:focus,.c-field textarea:focus{outline:2px solid #123B1B;outline-offset:1px}
+</style>
+</helmet>
+<main id="conteudo" tabindex="-1" style="background: #FBF4E4; font-family: 'Instrument Sans', sans-serif; color: #1F3021">
+  <dc-import name="Header" theme="light" active="contactos" hint-size="100%,104px"></dc-import>
+
+  <section aria-labelledby="titulo" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(32px, 5vw, 72px) clamp(20px, 4vw, 56px) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 28px">
+      <p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #6E5410">CONTACTOS</p>
+      <h1 id="titulo" style="margin: 0; font-size: clamp(48px, 6vw, 88px); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; color: #123B1B">Entra em contacto connosco</h1>
+      <p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.55">Tens dúvidas sobre a tua próxima aventura? Estamos a uma mensagem de distância, prontos para te orientar com aconselhamento e apoio personalizado — todas as grandes viagens começam com a informação certa.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px">
+        <a href="mailto:home@cayatravel.pt" style="text-decoration: none; background: #EDE3C6; border-radius: 20px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #6E5410">E-MAIL</span><span style="font-size: 20px; font-weight: 500; color: #123B1B">home@cayatravel.pt</span></span><span aria-hidden="true" style="font-size: 20px; color: #123B1B">↗</span></a>
+        <a href="tel:+351913105114" style="text-decoration: none; background: #EDE3C6; border-radius: 20px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #6E5410">TELEMÓVEL</span><span style="font-size: 20px; font-weight: 500; color: #123B1B">+351 913 105 114</span></span><span aria-hidden="true" style="font-size: 20px; color: #123B1B">↗</span></a>
+        <a href="https://www.instagram.com/cayatravel/" style="text-decoration: none; background: #EDE3C6; border-radius: 20px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #6E5410">SEGUE-NOS</span><span style="font-size: 20px; font-weight: 500; color: #123B1B">@cayatravel</span></span><span aria-hidden="true" style="font-size: 20px; color: #123B1B">↗</span></a>
+      </div>
+      <img src="/_blob/8587ce6fea4a473009080704035e7929" alt="Barcos de madeira num rio entre floresta tropical" style="width: 100%; height: 280px; object-fit: cover; border-radius: 28px">
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 32px; padding: clamp(24px, 3vw, 44px); box-sizing: border-box">
+      <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ send }}" aria-labelledby="form-titulo" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px">
+          <div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px">
+            <h2 id="form-titulo" style="margin: 0; font-size: clamp(28px, 2.6vw, 38px); font-weight: 600; letter-spacing: -0.015em; color: #123B1B">Vamos começar a tua viagem</h2>
+            <p style="margin: 0; font-size: 15px; color: #5A5440">Respondemos com uma proposta à tua medida. Campos com * são obrigatórios.</p>
+          </div>
+          <label class="c-field" style="grid-column: 1 / -1">Nome completo *<input name="nome" autocomplete="name" required placeholder="O teu nome"></label>
+          <label class="c-field">E-mail *<input name="email" type="email" autocomplete="email" required placeholder="nome@exemplo.pt"></label>
+          <label class="c-field">Telemóvel<input name="telefone" type="tel" autocomplete="tel" placeholder="+351"></label>
+          <label class="c-field">Tipo de pedido<select name="tipo"><option>Viagem à medida</option><option>Pacote de viagem</option><option>Circuito</option><option>Só alojamento</option><option>Só voos</option><option>Cheque-prenda</option><option>Outro</option></select></label>
+          <label class="c-field">Destino ou ideia<input name="destino" placeholder="Ex.: Japão, praia, neve…"></label>
+          <label class="c-field">Datas preferidas<input name="datas" placeholder="Ex.: 10 a 20 de junho"></label>
+          <label class="c-field">Viajantes<input name="viajantes" placeholder="Ex.: 2 adultos + 1 criança"></label>
+          <label class="c-field" style="grid-column: 1 / -1">Mensagem<textarea name="mensagem" rows="5" placeholder="Conta-nos a tua história: com quem viajas, o que gostas de fazer, o teu orçamento…"></textarea></label>
+          <label style="grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #3B4A3E"><input type="checkbox" required style="margin: 3px 0 0; width: 18px; height: 18px; accent-color: #123B1B; flex-shrink: 0">Li e aceito os Termos e Condições e a Política de Privacidade e autorizo o tratamento dos meus dados pessoais de acordo com o RGPD.</label>
+          <button type="submit" style="grid-column: 1 / -1; height: 60px; border: none; border-radius: 999px; background: #123B1B; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">Enviar pedido →</button>
+        </form>
+      </sc-if>
+      <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="min-height: 520px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px">
+          <span style="width: 72px; height: 72px; border-radius: 50%; background: #FCAE1A; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #123B1B">✓</span>
+          <h2 style="margin: 0; font-size: 40px; font-weight: 600; line-height: 1.05; color: #123B1B">Pedido enviado!</h2>
+          <p style="margin: 0; max-width: 440px; font-size: 18px; line-height: 1.5">Recebemos o teu pedido e entraremos em contacto contigo brevemente.</p>
+          <button type="button" onClick="{{ reset }}" style="border: 1.5px solid #123B1B; background: transparent; border-radius: 999px; padding: 12px 22px; font: inherit; font-size: 16px; color: #123B1B; cursor: pointer">Enviar outro pedido</button>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9vw, 128px) clamp(20px, 4vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 32px 64px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #6E5410">PERGUNTAS FREQUENTES</p>
+      <h2 id="faq" style="margin: 0; font-size: clamp(36px, 4vw, 58px); font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; color: #123B1B">Para uma viagem tranquila</h2>
+    </div>
+    <div style="grid-column: span 2; min-width: min(100%, 560px); border-top: 1px solid #D9CDA9">
+      <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="5">
+        <div style="border-bottom: 1px solid #D9CDA9">
+          <h3 style="margin: 0"><button type="button" onClick="{{ q.toggle }}" aria-expanded="{{ q.exp }}" style="width: 100%; display: flex; align-items: center; gap: 20px; padding: 26px 0; border: none; background: transparent; font: inherit; text-align: left; cursor: pointer; color: #123B1B">
+            <span style="width: 32px; font-size: 15px; color: #6E5410; flex-shrink: 0">{{q.n}}</span>
+            <span style="flex: 1; font-size: clamp(19px, 1.6vw, 24px); font-weight: 500">{{q.q}}</span>
+            <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; background: {{q.iconBg}}; color: {{q.iconFg}}">{{q.icon}}</span>
+          </button></h3>
+          <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}"><p style="margin: -6px 0 0; padding: 0 60px 26px 52px; font-size: 17px; line-height: 1.55">{{q.a}}</p></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <dc-import name="Footer" hint-size="100%,900px"></dc-import>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4000}}'>
+class Component extends DCLogic {
+renderVals() {
+  const st = this.state || {};
+  const openIdx = st.faq === undefined ? 0 : st.faq;
+  const data = [
+    ['Com quanta antecedência devo reservar a minha viagem?', 'Recomendamos reservar entre 6 a 9 meses antes, para garantir as melhores tarifas.'],
+    ['Posso personalizar o meu pacote de viagem?', 'Claro! Somos especializados em criar roteiros adaptados às tuas necessidades.'],
+    ['Os vossos pacotes de viagem incluem seguro?', 'Sempre!'],
+    ['Se quiser reservar apenas alojamento, posso?', 'Podes! Todos os nossos serviços podem ser reservados individualmente, com exceção do seguro de viagem — que tem de estar associado a pelo menos um dos serviços.'],
+    ['Qual é a vossa política de cancelamento?', 'As políticas de cancelamento variam de serviço para serviço. Informamos-te sempre de acordo com o teu caso específico.']
+  ];
+  const faqs = data.map(([q, a], i) => { const open = i === openIdx; return { n: String(i + 1).padStart(2, '0'), q, a, open, exp: open ? 'true' : 'false', icon: open ? '−' : '+', iconBg: open ? '#123B1B' : '#EDE3C6', iconFg: open ? '#FFFFFF' : '#123B1B', toggle: () => this.setState({ faq: open ? -1 : i }) }; });
+  return { faqs, sent: !!st.sent, open: !st.sent,
+    send: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ sent: true }); },
+    reset: () => this.setState({ sent: false }) };
+}
+}
+</script>
+</body>
+</html>

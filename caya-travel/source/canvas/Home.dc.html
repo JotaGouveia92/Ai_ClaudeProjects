@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>CAYA Travel — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+.c-nav{display:flex}.c-menu{display:none}
+@media (max-width: 900px){.c-nav,.c-meta,.c-nav-small{display:none!important}.c-menu{display:inline-flex!important}}
+@media (max-width: 560px){.c-menu-btn{width:46px;padding:0!important;justify-content:center}.c-burger-ico{display:flex!important}.c-menu-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.c-nav-cta{font-size:14px!important;padding:0 18px!important;height:46px;box-sizing:border-box}.c-nav-cta>span{display:none!important}}
+@media (max-width: 640px){.c-hero-card,.c-hide-m{display:none!important}}
+@keyframes c-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.c-track{animation:c-marquee 38s linear infinite}
+@keyframes c-rise{from{transform:translateY(24px);opacity:.001}to{transform:none;opacity:1}}
+.c-rise{animation:c-rise 900ms cubic-bezier(.16,1,.3,1) both}
+.c-rise-2{animation-delay:120ms}
+@media (prefers-reduced-motion: reduce){.c-track,.c-rise{animation:none}}
+.c-row{position:relative}
+.c-row .c-name{display:inline-block;transition:transform 500ms cubic-bezier(.16,1,.3,1)}
+.c-row:hover .c-name,.c-row:focus-within .c-name{transform:translateX(14px)}
+.c-peek{position:absolute;left:60%;top:50%;width:220px;height:150px;object-fit:cover;border-radius:18px;pointer-events:none;z-index:2;opacity:0;transform:translate(-50%,-38%) rotate(-9deg) scale(.7);transition:opacity 300ms ease,transform 600ms cubic-bezier(.16,1,.3,1);box-shadow:0 24px 48px -20px rgba(18,59,27,.45)}
+.c-row:hover .c-peek,.c-row:focus-within .c-peek{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}
+@media (hover: none),(max-width: 900px){.c-peek{display:none}}
+@media (prefers-reduced-motion: reduce){.c-peek,.c-row .c-name{transition:opacity 200ms ease}.c-peek,.c-row:hover .c-peek,.c-row:focus-within .c-peek{transform:translate(-50%,-50%) rotate(-4deg)}.c-row:hover .c-name,.c-row:focus-within .c-name{transform:none}}
+.c-who{position:relative;display:inline-block;cursor:default}
+.c-who-pop{position:absolute;left:50%;top:50%;width:360px;height:240px;object-fit:cover;object-position:45% 40%;border-radius:22px;pointer-events:none;z-index:3;opacity:0;transform:translate(-50%,-50%) rotate(8deg) scale(.3);transition:opacity 250ms ease,transform 650ms cubic-bezier(.16,1,.3,1);box-shadow:0 30px 60px -24px rgba(18,59,27,.5)}
+.c-who:hover .c-who-pop{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+.c-who-pill{transition:transform 500ms cubic-bezier(.16,1,.3,1)}
+@media (max-width: 640px){.c-who{display:inline}.c-who-pill{width:3em!important;height:1.5em!important;border-radius:0.75em!important;background-size:150% auto!important;background-position:30% 22%!important}.c-who-pill-wrap{vertical-align:-0.42em!important}}
+.c-who:hover .c-who-pill{transform:scale(1.12)}
+@media (hover: none),(max-width: 900px){.c-who-pop{display:none}}
+@media (prefers-reduced-motion: reduce){.c-who-pop,.c-who-pill{transition:opacity 200ms ease}.c-who-pop,.c-who:hover .c-who-pop{transform:translate(-50%,-50%) rotate(-3deg)}.c-who:hover .c-who-pill{transform:none}}
+.c-cta-arrow{transition:transform 400ms cubic-bezier(.16,1,.3,1)}
+.c-cta-btn:hover .c-cta-arrow{transform:translateX(4px)}
+@media (prefers-reduced-motion: reduce){.c-cta-arrow{transition:none}}
+.c-hero{min-height:clamp(480px, calc(100svh - 96px), 1280px)}
+@media (max-width: 640px){.c-hero{min-height:clamp(440px, 64svh, 560px)}}
+#hero-dest::placeholder{color:rgba(255,255,255,0.88);opacity:1}
+@media (max-width: 480px){.c-go{width:48px;padding:0!important;font-size:20px!important}.c-go-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#hero-dest{padding:0 12px 0 18px!important}}
+.c-menu-panel{animation:c-menu-in 320ms cubic-bezier(.16,1,.3,1) both;transform-origin:top right}
+@keyframes c-menu-in{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.c-menu-link{transition:background-color 200ms ease}
+.c-menu-link:hover,.c-menu-link:focus-visible{background:rgba(251,244,228,0.08)}
+.c-menu-link[aria-current="page"]{background:rgba(251,244,228,0.08)}
+@media (prefers-reduced-motion: reduce){.c-menu-panel{animation:none}}
+@media (min-width: 1200px){.c-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+.c-arrow{transition:background-color 200ms ease,color 200ms ease,transform 200ms ease}.c-arrow:hover{background:#123B1B!important;color:#FBF4E4!important}.c-arrow:active{transform:scale(.94)}
+input::placeholder{color:rgba(255,255,255,.75)}
+</style>
+</helmet>
+<main id="conteudo" tabindex="-1" style="background: #FBF4E4; font-family: 'Instrument Sans', sans-serif; color: #1F3021; font-variant-numeric: tabular-nums">
+
+  <header style="position: relative; box-sizing: border-box; padding: 10px clamp(20px, 3vw, 40px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+    <a href="Home.dc.html" aria-label="CAYA Travel — página inicial" style="display: flex"><img src="/_blob/769152b90b6d3b6ce8ce10d2a218abb9" alt="CAYA Travel Agency" style="height: 64px; width: auto; display: block"></a>
+    <nav aria-label="Principal" class="c-nav" style="align-items: center; gap: 6px; background: #EDE3C6; border-radius: 999px; padding: 6px">
+      <a href="Home.dc.html" aria-current="page" style="text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; background: #123B1B; color: #FFFFFF">Home</a>
+      <a href="Viagens.dc.html" style="text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; color: #123B1B">Viagens</a>
+      <a href="Sobre.dc.html" style="text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; color: #123B1B">Sobre nós</a>
+      <a href="Contactos.dc.html" style="text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; color: #123B1B">Contactos</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="Contactos.dc.html" class="c-nav-cta" style="white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 12px; background: #EDE3C6; color: #123B1B; border-radius: 999px; padding: 6px 6px 6px 20px; font-size: 15px; font-weight: 600">Planeia a tua viagem<span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 50%; background: #FBF4E4; display: flex; align-items: center; justify-content: center">→</span></a>
+      <button type="button" onClick="{{ toggleMenu }}" aria-expanded="{{ menuExp }}" aria-controls="menu-principal" class="c-menu-btn" style="display: inline-flex; align-items: center; gap: 12px; height: 46px; border: none; background: #123B1B; color: #FFFFFF; border-radius: 999px; padding: 0 24px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer"><span class="c-menu-label">{{ menuLabel }}</span><span aria-hidden="true" class="c-burger-ico" style="display: none; flex-direction: column; gap: 4px; width: 18px"><span style="height: 2px; border-radius: 2px; background: #FBF4E4"></span><span style="height: 2px; border-radius: 2px; background: #FBF4E4"></span><span style="height: 2px; border-radius: 2px; background: #FBF4E4"></span></span></button>
+    </div>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <nav id="menu-principal" aria-label="Menu" class="c-menu-panel" style="position: absolute; z-index: 30; top: calc(100% + 4px); right: clamp(20px, 3vw, 40px); width: min(380px, calc(100vw - 40px)); box-sizing: border-box; background: #123B1B; color: #FBF4E4; border-radius: 24px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(18,59,27,0.55); font-family: 'Instrument Sans', sans-serif">
+        <sc-for list="{{ menuLinks }}" as="m" hint-placeholder-count="4">
+          <a href="{{m.href}}" class="c-menu-link" aria-current="{{m.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: 14px; text-decoration: none; color: #FBF4E4; font-weight: 700; font-stretch: 75%; font-size: 38px; line-height: 1.05; letter-spacing: -0.02em">{{m.label}}<span aria-hidden="true" style="font-size: 22px; font-stretch: 100%; color: #FCAE1A">→</span></a>
+        </sc-for>
+        <div style="margin: 8px 4px 4px; padding: 14px 10px 6px; border-top: 1px solid rgba(251,244,228,0.18); display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; color: #BFC9B8">
+          <a href="tel:+351913105114" style="text-decoration: none; color: inherit">+351 913 105 114</a>
+          <a href="mailto:home@cayatravel.pt" style="text-decoration: none; color: inherit">home@cayatravel.pt</a>
+        </div>
+      </nav>
+    </sc-if>
+  </header>
+
+  <section aria-labelledby="titulo" style="padding: 0 12px">
+    <div class="c-hero" style="position: relative; border-radius: 32px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; padding: clamp(20px, 3vw, 40px)">
+      <img src="/_blob/b28430ce5283e5ac193fc7374b48f66a" alt="Viajante de costas, braços erguidos, diante de um pico verde coberto de floresta" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,59,27,0.55) 0%, rgba(18,59,27,0) 32%, rgba(18,59,27,0) 50%, rgba(18,59,27,0.85) 100%)"></div>
+
+      <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 24px">
+        <div class="c-rise" style="flex: 1 1 300px; min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 20px; color: #FFFFFF">
+          <form aria-label="Começar a planear" style="display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.45)">
+            <label for="hero-dest" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Para onde queres ir?</label>
+            <input id="hero-dest" placeholder="Para onde queres ir?" style="flex: 1; min-width: 0; width: 100%; height: 48px; border: none; background: transparent; color: #FFFFFF; padding: 0 16px; font: inherit; font-size: 16px; text-overflow: ellipsis">
+            <a href="Contactos.dc.html" class="c-go" style="text-decoration: none; height: 48px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #FCAE1A; color: #123B1B; border-radius: 999px; padding: 0 22px; font-size: 16px; font-weight: 600; white-space: nowrap"><span class="c-go-txt">Começar</span><span aria-hidden="true">→</span></a>
+          </form>
+        </div>
+        <a href="Viagens.dc.html" class="c-hero-card" style="position: absolute; top: 0; right: 0; text-decoration: none; width: 280px; box-sizing: border-box; padding: 10px; background: #FBF4E4; border-radius: 22px; display: flex; flex-direction: column; gap: 12px; color: #123B1B; transform: rotate(2deg)">
+          <img src="/_blob/e85bffa4f55b595bdae55ff505cffba4" alt="Cala de água turquesa em Menorca" style="width: 100%; height: 130px; border-radius: 14px; object-fit: cover">
+          <span style="display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 0 6px 6px">
+            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 600">Menorca</span><span style="font-size: 13px; color: #3B4A3E">06 — 13 Jun 2027 · Porto</span></span>
+            <span style="font-size: 13px; text-align: right">desde<br><b style="font-size: 18px">2.320 €</b></span>
+          </span>
+        </a>
+      </div>
+
+      <div style="position: relative; display: flex; flex-direction: column">
+      <h1 id="titulo" class="c-rise c-rise-2" style="position: relative; margin: 0; color: #FBF4E4; font-weight: 700; font-stretch: 75%; font-size: clamp(56px, 8.6vw, 128px); line-height: 1.06; letter-spacing: -0.035em; display: flex; flex-direction: column">
+        <span>A tua viagem.</span>
+        <span style="align-self: flex-end; text-align: right">O nosso cuidado.</span>
+      </h1>
+      <p class="c-rise c-rise-2" style="position: relative; margin: 20px 0 0; align-self: flex-end; max-width: 460px; text-align: right; color: #FBF4E4; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.45">Agência de viagens online em Portugal, especializada em viagens à medida e planeamento personalizado.</p>
+      </div>
+    </div>
+  </section>
+
+  <div aria-hidden="true" style="overflow: hidden; padding: 26px 0; border-bottom: 1px solid #E3D7B3">
+    <div class="c-track" style="display: flex; width: max-content; gap: 40px; font-weight: 600; font-stretch: 100%; font-size: 32px; letter-spacing: -0.02em; line-height: 1; color: #123B1B; white-space: nowrap">
+      <span>Menorca</span><span style="color: #FCAE1A">✦</span><span>Turquia</span><span style="color: #FCAE1A">✦</span><span>Sardenha</span><span style="color: #FCAE1A">✦</span><span>Maurícia</span><span style="color: #FCAE1A">✦</span><span>Marrocos</span><span style="color: #FCAE1A">✦</span><span>Japão</span><span style="color: #FCAE1A">✦</span><span>Zanzibar</span><span style="color: #FCAE1A">✦</span><span>Jordânia</span><span style="color: #FCAE1A">✦</span>
+      <span>Menorca</span><span style="color: #FCAE1A">✦</span><span>Turquia</span><span style="color: #FCAE1A">✦</span><span>Sardenha</span><span style="color: #FCAE1A">✦</span><span>Maurícia</span><span style="color: #FCAE1A">✦</span><span>Marrocos</span><span style="color: #FCAE1A">✦</span><span>Japão</span><span style="color: #FCAE1A">✦</span><span>Zanzibar</span><span style="color: #FCAE1A">✦</span><span>Jordânia</span><span style="color: #FCAE1A">✦</span>
+    </div>
+  </div>
+
+  <section aria-label="Quem somos" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(80px, 10vw, 152px) clamp(20px, 4vw, 56px)">
+    <p style="margin: 0; max-width: 1180px; font-size: clamp(30px, 3.9vw, 58px); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; color: #123B1B">Somos <span class="c-who">a Inês e o Bruno <span class="c-who-pill-wrap" style="position: relative; display: inline-block; vertical-align: -0.12em"><span class="c-who-pill" role="presentation" style="display: block; width: 1.9em; height: 0.92em; border-radius: 999px; overflow: hidden; background: #C98F7E url(/_blob/b10570a64857871be9a98a53d56e10d2) no-repeat; background-size: 170% auto; background-position: 32% 20%"></span><img class="c-who-pop" src="/_blob/b10570a64857871be9a98a53d56e10d2" alt="A Inês e o Bruno, fundadores da CAYA Travel"></span></span> <span style="color: #7E8A72">uma agência de viagens online</span> com gente de verdade do outro lado. Ouvimos primeiro, propomos depois <span style="color: #7E8A72">e acompanhamos-te do orçamento ao regresso.</span></p>
+    <div style="margin-top: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px">
+      <a href="Sobre.dc.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 12px; background: #123B1B; color: #FFFFFF; border-radius: 999px; padding: 6px 6px 6px 22px; font-size: 16px; font-weight: 600">Conhece a nossa história<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #FCAE1A; color: #123B1B; display: flex; align-items: center; justify-content: center">→</span></a>
+      <span style="font-size: 16px; color: #3B4A3E">12 anos a planear viagens · 100% online · um só contacto do início ao fim</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="servicos" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 56px)">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px">
+      <h2 id="servicos" style="margin: 0; font-weight: 700; font-stretch: 100%; font-size: clamp(40px, 4.6vw, 68px); line-height: calc(1em + 8px); letter-spacing: -0.03em; color: #123B1B">Tudo o que a tua<br>viagem precisa</h2>
+      <p style="margin: 0; max-width: 340px; font-size: 17px; line-height: 1.5">Num só lugar — com a tranquilidade de saber que cuidamos de cada detalhe.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <article style="position: sticky; top: 24px; background: #123B1B; color: #EDE3C6; border-radius: 32px; padding: clamp(24px, 3.4vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; min-height: 520px; box-sizing: border-box">
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+          <h3 style="margin: 0; font-size: clamp(44px, 5.2vw, 80px); font-weight: 500; line-height: 0.98; letter-spacing: -0.025em; color: #FFFFFF">Voos e <span style="color: #7FA383">bilhetes de avião</span></h3>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Reservas</span><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Alterações</span><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Check-in</span><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Bagagem</span></div>
+            <p style="margin: 0; max-width: 460px; font-size: 18px; line-height: 1.5">Encontramos opções adequadas ao teu destino, orçamento e horários — e tratamos do que vem depois da reserva.</p>
+          </div>
+        </div>
+        <img src="/_blob/09e3b2db46a3ffde83c18d80c557576c" alt="Lagoa turquesa com veleiros junto a uma ilha" style="width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 24px">
+      </article>
+      <article style="position: sticky; top: 48px; background: #EDE3C6; color: #1F3021; border-radius: 32px; padding: clamp(24px, 3.4vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; min-height: 520px; box-sizing: border-box">
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+          <h3 style="margin: 0; font-size: clamp(44px, 5.2vw, 80px); font-weight: 500; line-height: 0.98; letter-spacing: -0.025em; color: #123B1B">Alojamento <span style="color: #6F7C64">e reservas</span></h3>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: #FBF4E4; border-radius: 999px; padding: 7px 14px; font-size: 14px">Seleção à tua medida</span><span style="background: #FBF4E4; border-radius: 999px; padding: 7px 14px; font-size: 14px">Reservas coordenadas</span><span style="background: #FBF4E4; border-radius: 999px; padding: 7px 14px; font-size: 14px">Só alojamento também</span></div>
+            <p style="margin: 0; max-width: 460px; font-size: 18px; line-height: 1.5">Escolhemos onde ficar de acordo com a forma como gostas de viajar, e coordenamos os detalhes que tornam a estadia mais confortável.</p>
+          </div>
+        </div>
+        <img src="/_blob/8587ce6fea4a473009080704035e7929" alt="Barcos de madeira num rio entre floresta tropical" style="width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 24px">
+      </article>
+      <article style="position: sticky; top: 72px; background: #FCAE1A; color: #123B1B; border-radius: 32px; padding: clamp(24px, 3.4vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; min-height: 520px; box-sizing: border-box">
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+          <h3 style="margin: 0; font-size: clamp(44px, 5.2vw, 80px); font-weight: 500; line-height: 0.98; letter-spacing: -0.025em">Documentação <span style="color: #6E5410">e requisitos</span></h3>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: rgba(18,59,27,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Vistos</span><span style="background: rgba(18,59,27,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Requisitos de entrada</span><span style="background: rgba(18,59,27,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Informação de saúde</span></div>
+            <p style="margin: 0; max-width: 460px; font-size: 18px; line-height: 1.5">Ajudamos-te a perceber que documentos precisas, se há visto e o que consultar antes de partir.</p>
+          </div>
+        </div>
+        <img src="/_blob/68179979275b5c95b3229e725d3a43f6" alt="Pescador num barco azul junto à costa" style="width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 24px">
+      </article>
+      <article style="position: sticky; top: 96px; background: #1F3021; color: #EDE3C6; border-radius: 32px; padding: clamp(24px, 3.4vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; min-height: 520px; box-sizing: border-box">
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+          <h3 style="margin: 0; font-size: clamp(44px, 5.2vw, 80px); font-weight: 500; line-height: 0.98; letter-spacing: -0.025em; color: #FFFFFF">Viagens <span style="color: #8E9A86">à tua medida</span></h3>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Destinos</span><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Voos</span><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Alojamento</span><span style="background: rgba(237,227,198,0.1); border-radius: 999px; padding: 7px 14px; font-size: 14px">Experiências</span></div>
+            <p style="margin: 0; max-width: 460px; font-size: 18px; line-height: 1.5">Propostas personalizadas, de acordo com os teus interesses, o teu tempo e o teu orçamento.</p>
+            <a href="Contactos.dc.html" style="align-self: flex-start; text-decoration: none; background: #FCAE1A; color: #123B1B; border-radius: 999px; padding: 14px 24px; font-size: 16px; font-weight: 600">Pedir proposta →</a>
+          </div>
+        </div>
+        <img src="/_blob/b48651847aeb4addde898dbc28df8ac9" alt="Gruta sobre água turquesa" style="width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 24px">
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="partidas" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(96px, 11vw, 168px) clamp(20px, 4vw, 56px) 0">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 32px">
+      <h2 id="partidas" style="margin: 0; font-weight: 700; font-stretch: 100%; font-size: clamp(40px, 4.6vw, 68px); line-height: calc(1em + 8px); letter-spacing: -0.03em; color: #123B1B">Próximas<br><span style="padding-left: 1.4em">partidas</span></h2>
+      <a href="Viagens.dc.html" style="text-decoration: none; border: 1.5px solid #123B1B; color: #123B1B; border-radius: 999px; padding: 12px 22px; font-size: 16px; font-weight: 600">Ver todas as viagens →</a>
+    </div>
+    <div style="border-top: 1.5px solid #123B1B">
+      <div class="c-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 28px 0; border-bottom: 1px solid #D9CDA9">
+        <span style="width: 150px; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; color: #123B1B"><span style="font-size: 26px">13 — 21</span>Dez 2026</span>
+        <span style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px"><span class="c-name" style="font-weight: 700; font-stretch: 100%; font-size: clamp(30px, 3vw, 40px); line-height: 1.05; letter-spacing: -0.02em; color: #123B1B">Turquia</span><span style="font-size: 15px; color: #3B4A3E">Circuito · Lisboa · 2 pessoas</span></span>
+        <img class="c-peek" src="/_blob/7e736b55eaa9d26aabc21371d1c7136b" alt="" aria-hidden="true" style="object-position: 75% 50%">
+        <span style="font-size: 15px">desde <b style="font-size: 26px; color: #123B1B">1.990 €</b></span>
+        <span style="display: flex; gap: 8px"><a href="Viagens.dc.html" style="text-decoration: none; border: 1.5px solid #123B1B; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 600; color: #123B1B">Saber mais</a><a href="Contactos.dc.html" style="text-decoration: none; background: #123B1B; color: #FFFFFF; border-radius: 999px; padding: 13px 20px; font-size: 15px; font-weight: 600">Reservar</a></span>
+      </div>
+      <div class="c-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 28px 0; border-bottom: 1px solid #D9CDA9">
+        <span style="width: 150px; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; color: #123B1B"><span style="font-size: 26px">06 — 13</span>Jun 2027</span>
+        <span style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px"><span class="c-name" style="font-weight: 700; font-stretch: 100%; font-size: clamp(30px, 3vw, 40px); line-height: 1.05; letter-spacing: -0.02em; color: #123B1B">Menorca</span><span style="font-size: 15px; color: #3B4A3E">Pacote · Porto · 2 adultos + 1 criança</span></span>
+        <img class="c-peek" src="/_blob/e85bffa4f55b595bdae55ff505cffba4" alt="" aria-hidden="true" style="object-position: 60% 50%">
+        <span style="font-size: 15px">desde <b style="font-size: 26px; color: #123B1B">2.320 €</b></span>
+        <span style="display: flex; gap: 8px"><a href="Viagens.dc.html" style="text-decoration: none; border: 1.5px solid #123B1B; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 600; color: #123B1B">Saber mais</a><a href="Contactos.dc.html" style="text-decoration: none; background: #123B1B; color: #FFFFFF; border-radius: 999px; padding: 13px 20px; font-size: 15px; font-weight: 600">Reservar</a></span>
+      </div>
+      <div class="c-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 28px 0; border-bottom: 1px solid #D9CDA9">
+        <span style="width: 150px; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; color: #123B1B"><span style="font-size: 26px">Tu escolhes</span>Quando quiseres</span>
+        <span style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px"><span class="c-name" style="font-weight: 700; font-stretch: 100%; font-size: clamp(30px, 3vw, 40px); line-height: 1.05; letter-spacing: -0.02em; color: #6F7C64">A tua viagem</span><span style="font-size: 15px; color: #3B4A3E">À medida · destino, datas e ritmo à tua escolha</span></span>
+        <img class="c-peek" src="/_blob/eb0730a86ea42d4bd19adc436b0d4cb2" alt="" aria-hidden="true" style="object-position: 50% 50%">
+        <a href="Contactos.dc.html" style="text-decoration: none; background: #FCAE1A; color: #123B1B; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 600">Pedir proposta →</a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="mundo" style="padding: clamp(96px, 11vw, 168px) 0 0">
+    <div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 56px) 40px; display: flex; flex-direction: column; gap: 32px">
+      <h2 id="mundo" style="margin: 0; font-weight: 700; font-stretch: 100%; font-size: clamp(40px, 4.6vw, 68px); line-height: calc(1em + 8px); letter-spacing: -0.03em; color: #123B1B; display: flex; flex-direction: column"><span>O mundo,&nbsp;<span style="font-size: clamp(40px, 4.6vw, 68px); letter-spacing: -0.03em; text-wrap-mode: initial">visto de perto.</span></span></h2>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+        <p style="margin: 0; max-width: 46em; font-size: 18px; line-height: 1.55; text-wrap: balance">Há lugares que nos mudam a perspetiva, encontros que ficam connosco e momentos que nos fazem querer continuar a descobrir. É por isso que viajamos.</p>
+        <div style="display: flex; gap: 10px; flex-shrink: 0"><button type="button" class="c-arrow" onClick="{{ stripPrev }}" aria-label="Fotografias anteriores" aria-controls="c-strip" style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #123B1B; background: transparent; color: #123B1B; font: inherit; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center">←</button><button type="button" class="c-arrow" onClick="{{ stripNext }}" aria-label="Fotografias seguintes" aria-controls="c-strip" style="width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #123B1B; background: transparent; color: #123B1B; font: inherit; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center">→</button></div>
+      </div>
+    </div>
+    <div id="c-strip" tabindex="0" aria-label="Fotografias de viagens, desliza na horizontal" style="display: flex; gap: 12px; overflow-x: auto; padding: 0 12px; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 12px">
+      <img src="/_blob/4b9ee478c61649ad2f5749c9a58823ff" alt="Lago entre falésias cobertas de floresta tropical" style="scroll-snap-align: start; flex: 0 0 auto; width: 520px; height: 420px; object-fit: cover; border-radius: 24px">
+      <img src="/_blob/e9523da49c5c37274192d4bd2ffe39c9" alt="Proa de canoa pintada com padrões tradicionais" style="scroll-snap-align: start; flex: 0 0 auto; width: 300px; height: 420px; object-fit: cover; border-radius: 24px">
+      <img src="/_blob/eb0730a86ea42d4bd19adc436b0d4cb2" alt="Barco tradicional ao pôr do sol" style="scroll-snap-align: start; flex: 0 0 auto; width: 440px; height: 420px; object-fit: cover; border-radius: 24px">
+      <img src="/_blob/7e736b55eaa9d26aabc21371d1c7136b" alt="Istambul, com a mesquita sobre o casario" style="scroll-snap-align: start; flex: 0 0 auto; width: 300px; height: 420px; object-fit: cover; object-position: 75% 50%; border-radius: 24px">
+      <img src="/_blob/8587ce6fea4a473009080704035e7929" alt="Barcos num rio de água verde" style="scroll-snap-align: start; flex: 0 0 auto; width: 440px; height: 420px; object-fit: cover; border-radius: 24px">
+    </div>
+  </section>
+
+  <section aria-labelledby="porque" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(96px, 11vw, 168px) clamp(20px, 4vw, 56px) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px 72px; align-items: start">
+    <div class="c-sticky" style="display: flex; flex-direction: column; gap: 32px">
+      <h2 id="porque" style="margin: 0; font-weight: 700; font-stretch: 100%; font-size: clamp(40px, 4.6vw, 68px); line-height: calc(1em + 8px); letter-spacing: -0.03em; color: #123B1B">Porquê viajar com a CAYA?</h2>
+      <img class="c-hide-m" src="/_blob/b07bc55820af5bc799b324cc4328bf2c" alt="Viajante de mochila a ler o painel de partidas no aeroporto" style="width: 100%; height: 420px; object-fit: cover; object-position: 50% 18%; border-radius: 28px">
+    </div>
+    <div style="border-top: 1.5px solid #123B1B">
+      <div style="padding: 36px 0; border-bottom: 1px solid #D9CDA9; display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 28px)"><span aria-hidden="true" style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 16px; background: #EDE3C6; display: flex; align-items: center; justify-content: center"><img src="/_blob/6122be503e0583f81868967c55f3737b" alt="" style="width: 48px; height: 48px"></span><div style="display: flex; flex-direction: column; gap: 12px; min-width: 0"><h3 style="margin: 0; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: #123B1B">Planeamento personalizado</h3><p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5">Cada proposta começa por ouvir quem és, o que procuras e como gostas de viajar.</p></div></div>
+      <div style="padding: 36px 0; border-bottom: 1px solid #D9CDA9; display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 28px)"><span aria-hidden="true" style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 16px; background: #EDE3C6; display: flex; align-items: center; justify-content: center"><img src="/_blob/9ccb4b4a7e083486d7095f4fde3e2aaa" alt="" style="width: 48px; height: 48px"></span><div style="display: flex; flex-direction: column; gap: 12px; min-width: 0"><h3 style="margin: 0; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: #123B1B">Atenção a cada detalhe</h3><p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5">Reservas, documentação e requisitos de entrada organizados, para viajares mais preparado.</p></div></div>
+      <div style="padding: 36px 0; border-bottom: 1px solid #D9CDA9; display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 28px)"><span aria-hidden="true" style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 16px; background: #EDE3C6; display: flex; align-items: center; justify-content: center"><img src="/_blob/8b3d4be3881465a285596ac341a8e1d0" alt="" style="width: 48px; height: 48px"></span><div style="display: flex; flex-direction: column; gap: 12px; min-width: 0"><h3 style="margin: 0; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: #123B1B">Acompanhamento próximo</h3><p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5">Uma relação humana e um ponto de contacto para esclarecer dúvidas e ajudar a gerir imprevistos.</p></div></div>
+      <div style="padding: 36px 0; border-bottom: 1px solid #D9CDA9; display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 28px)"><span aria-hidden="true" style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 16px; background: #EDE3C6; display: flex; align-items: center; justify-content: center"><img src="/_blob/64d1119e5277ba920d5917c4b0076dd7" alt="" style="width: 48px; height: 48px"></span><div style="display: flex; flex-direction: column; gap: 12px; min-width: 0"><h3 style="margin: 0; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: #123B1B">Viajar com consciência</h3><p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5">Incentivamos escolhas que respeitam as culturas locais, valorizam as comunidades e reconhecem a importância da natureza.</p></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cta" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: clamp(96px, 11vw, 168px) clamp(20px, 4vw, 56px) 80px">
+    <div style="background: #FCAE1A; color: #123B1B; border-radius: 28px; box-sizing: border-box; padding: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 40px clamp(40px, 6vw, 96px); align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <h2 id="cta" style="margin: 0; font-weight: 700; font-stretch: 100%; font-size: clamp(34px, 3.4vw, 48px); line-height: 1.08; letter-spacing: -0.03em">Conta-nos a tua história.</h2>
+        <p style="margin: 0; max-width: 440px; font-size: 17px; line-height: 1.55">Diz-nos onde queres ir, quando e com quem. Respondemos com uma proposta feita para ti.</p>
+        <a href="Contactos.dc.html" class="c-cta-btn" style="margin-top: 8px; align-self: flex-start; text-decoration: none; display: inline-flex; align-items: center; gap: 14px; background: #123B1B; color: #FBF4E4; border-radius: 999px; padding: 6px 6px 6px 24px; font-size: 16px; font-weight: 600">Pedir proposta<span class="c-cta-arrow" aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #FCAE1A; color: #123B1B; display: flex; align-items: center; justify-content: center">→</span></a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 28px">
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid rgba(18,59,27,0.3)">
+          <li style="display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(18,59,27,0.3)"><span style="width: 20px; flex-shrink: 0; font-weight: 600; color: #4A3808">1</span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px; font-weight: 600">Contas-nos a tua ideia</b><span style="font-size: 15px">Destino, datas, com quem viajas e como gostas de viajar.</span></span></li>
+          <li style="display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(18,59,27,0.3)"><span style="width: 20px; flex-shrink: 0; font-weight: 600; color: #4A3808">2</span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px; font-weight: 600">Recebes a tua proposta</b><span style="font-size: 15px">Voos, alojamento e experiências combinados à tua medida.</span></span></li>
+          <li style="display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(18,59,27,0.3)"><span style="width: 20px; flex-shrink: 0; font-weight: 600; color: #4A3808">3</span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px; font-weight: 600">Viajas acompanhado</b><span style="font-size: 15px">Um só contacto antes, durante e depois da viagem.</span></span></li>
+        </ol>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px 36px; font-size: 14px">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #4A3808">Telefone</span><a href="tel:+351913105114" style="text-decoration: none; font-size: 16px; font-weight: 600">+351 913 105 114</a></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #4A3808">E-mail</span><a href="mailto:home@cayatravel.pt" style="text-decoration: none; font-size: 16px; font-weight: 600">home@cayatravel.pt</a></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #4A3808">Instagram</span><a href="https://www.instagram.com/cayatravel/" style="text-decoration: none; font-size: 16px; font-weight: 600">@cayatravel</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dc-import name="Footer" hint-size="100%,700px"></dc-import>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8140}}'>
+class Component extends DCLogic {
+renderVals() {
+  const open = !!(this.state && this.state.menu);
+  const menuLinks = [['home','Home','Home.dc.html'],['viagens','Viagens','Viagens.dc.html'],['sobre','Sobre nós','Sobre.dc.html'],['contactos','Contactos','Contactos.dc.html']].map(([id,label,href]) => ({ label, href, current: id === 'home' ? 'page' : 'false' }));
+  const strip = dir => { const el = document.getElementById('c-strip'); if (!el) return; const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; el.scrollBy({ left: dir * Math.max(300, el.clientWidth * 0.6), behavior: rm ? 'auto' : 'smooth' }); };
+  return { stripPrev: () => strip(-1), stripNext: () => strip(1), menuOpen: open, menuExp: open ? 'true' : 'false', menuLabel: open ? 'Fechar' : 'Menu', menuLinks, toggleMenu: () => this.setState({ menu: !open }) };
+}
+}
+</script>
+</body>
+</html>
