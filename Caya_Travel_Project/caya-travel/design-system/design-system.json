@@ -1,0 +1,496 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Fotografia": {
+      "files": {
+        "barcos-rio.jpg": {
+          "blob": "727f0fbfddbbd6150ceb68bebb8dc7be",
+          "name": "barcos-rio.jpg",
+          "size": 153508,
+          "type": "image/jpeg"
+        },
+        "canoa.jpg": {
+          "blob": "bd7f60386e6d65404e6dc29fa4c9173e",
+          "name": "canoa.jpg",
+          "size": 107944,
+          "type": "image/jpeg"
+        },
+        "gruta.jpg": {
+          "blob": "b245072d023fa4a041ecb9c988ef0df4",
+          "name": "gruta.jpg",
+          "size": 105145,
+          "type": "image/jpeg"
+        },
+        "ines-bruno.jpg": {
+          "blob": "187f4299b015855b4f265aea19795ea0",
+          "name": "ines-bruno.jpg",
+          "size": 220660,
+          "type": "image/jpeg"
+        },
+        "istambul.jpg": {
+          "blob": "2fbb8d2771f2a8d14dd0ad1640516fb7",
+          "name": "istambul.jpg",
+          "size": 24333,
+          "type": "image/jpeg"
+        },
+        "lago-falesias.jpg": {
+          "blob": "323830bc506ce3b4d105442a7b2f275b",
+          "name": "lago-falesias.jpg",
+          "size": 76665,
+          "type": "image/jpeg"
+        },
+        "lagoa-veleiros.jpg": {
+          "blob": "7775696298e988a03c561b5fd3eb3933",
+          "name": "lagoa-veleiros.jpg",
+          "size": 125405,
+          "type": "image/jpeg"
+        },
+        "menorca.jpg": {
+          "blob": "8bef2c0cb53e2a1ba0ca5146990e7df0",
+          "name": "menorca.jpg",
+          "size": 44830,
+          "type": "image/jpeg"
+        },
+        "montanha-hero.jpg": {
+          "blob": "5b1579e3959b60a55cb6f2c9623cc0e2",
+          "name": "montanha-hero.jpg",
+          "size": 264339,
+          "type": "image/jpeg"
+        },
+        "pescador.jpg": {
+          "blob": "6954aa5a3e7c9ff53a4e23660cebce79",
+          "name": "pescador.jpg",
+          "size": 122719,
+          "type": "image/jpeg"
+        },
+        "por-do-sol.jpg": {
+          "blob": "65e35548c538ad770876c168cce4cbc2",
+          "name": "por-do-sol.jpg",
+          "size": 73779,
+          "type": "image/jpeg"
+        },
+        "viajante-aeroporto.jpg": {
+          "blob": "a80c43ffd9d91735f55b1c58f2832e6e",
+          "name": "viajante-aeroporto.jpg",
+          "size": 332302,
+          "type": "image/jpeg"
+        }
+      },
+      "name": "Fotografia",
+      "order": [
+        "montanha-hero.jpg",
+        "lagoa-veleiros.jpg",
+        "barcos-rio.jpg",
+        "pescador.jpg",
+        "gruta.jpg",
+        "lago-falesias.jpg",
+        "canoa.jpg",
+        "por-do-sol.jpg",
+        "istambul.jpg",
+        "menorca.jpg",
+        "viajante-aeroporto.jpg",
+        "ines-bruno.jpg"
+      ]
+    },
+    "Icones": {
+      "files": {
+        "criancas.svg": {
+          "blob": "8138b887c95c6d7fd057f32f26dc1301",
+          "name": "criancas.svg",
+          "size": 1994,
+          "type": "image/svg+xml"
+        },
+        "documentos.svg": {
+          "blob": "2931a35b077f4449cf0b0d12d3b30873",
+          "name": "documentos.svg",
+          "size": 1590,
+          "type": "image/svg+xml"
+        },
+        "estadias.svg": {
+          "blob": "03c41e712b1de5d2baa1c679b4fa380f",
+          "name": "estadias.svg",
+          "size": 1471,
+          "type": "image/svg+xml"
+        },
+        "experiencias.svg": {
+          "blob": "68491cb0acf671730f595d8246ec7221",
+          "name": "experiencias.svg",
+          "size": 1316,
+          "type": "image/svg+xml"
+        },
+        "itinerario.svg": {
+          "blob": "5acd9b7b3b6aeacf9f09754071ded3d4",
+          "name": "itinerario.svg",
+          "size": 1321,
+          "type": "image/svg+xml"
+        },
+        "regime.svg": {
+          "blob": "5c1e089c63741a0b33658e9875e6ecdd",
+          "name": "regime.svg",
+          "size": 1810,
+          "type": "image/svg+xml"
+        },
+        "seguros.svg": {
+          "blob": "9ae00616e315234863f15cf99213eacb",
+          "name": "seguros.svg",
+          "size": 1320,
+          "type": "image/svg+xml"
+        },
+        "taxas.svg": {
+          "blob": "dcaccbf6646d738c6a7c1c6b91d40c7d",
+          "name": "taxas.svg",
+          "size": 1662,
+          "type": "image/svg+xml"
+        },
+        "transfers.svg": {
+          "blob": "50b8b8ab97a692103ccf79b8c3339d58",
+          "name": "transfers.svg",
+          "size": 2041,
+          "type": "image/svg+xml"
+        },
+        "voos.svg": {
+          "blob": "b1f6ea4af67af676a57f1c4faf60fe59",
+          "name": "voos.svg",
+          "size": 1384,
+          "type": "image/svg+xml"
+        },
+        "saude.svg": {
+          "blob": "d3b4fe67ae14a620556a2ea320df531b",
+          "name": "saude.svg",
+          "size": 2077,
+          "type": "image/svg+xml"
+        },
+        "alerta.svg": {
+          "blob": "2ed89c7a9e85386d14f2280eed3b07ae",
+          "name": "alerta.svg",
+          "size": 1324,
+          "type": "image/svg+xml"
+        },
+        "bilhete.svg": {
+          "blob": "07f5782789661fda3fcaf8b3e5c616ea",
+          "name": "bilhete.svg",
+          "size": 1703,
+          "type": "image/svg+xml"
+        },
+        "bussola.svg": {
+          "blob": "d0cf23cee0840f74fc354ba4de40611d",
+          "name": "bussola.svg",
+          "size": 1266,
+          "type": "image/svg+xml"
+        },
+        "calendario.svg": {
+          "blob": "5a88c375b8e703fde1077dd84449956f",
+          "name": "calendario.svg",
+          "size": 1743,
+          "type": "image/svg+xml"
+        },
+        "camara.svg": {
+          "blob": "3539f670bdfa5c88d065ff98c3c183f8",
+          "name": "camara.svg",
+          "size": 1404,
+          "type": "image/svg+xml"
+        },
+        "carro.svg": {
+          "blob": "04d604455293a0e51089ac2184a44615",
+          "name": "carro.svg",
+          "size": 1621,
+          "type": "image/svg+xml"
+        },
+        "cidade.svg": {
+          "blob": "82ac10bb1379ac92f778bbe92f971c6b",
+          "name": "cidade.svg",
+          "size": 2022,
+          "type": "image/svg+xml"
+        },
+        "comboio.svg": {
+          "blob": "82326bd26f6f57dde651082ad9dc1570",
+          "name": "comboio.svg",
+          "size": 1477,
+          "type": "image/svg+xml"
+        },
+        "coracao.svg": {
+          "blob": "aeadc766a9a05aaf32102e347173fbcb",
+          "name": "coracao.svg",
+          "size": 1122,
+          "type": "image/svg+xml"
+        },
+        "email.svg": {
+          "blob": "455e8760689c485103963c1602f8d90a",
+          "name": "email.svg",
+          "size": 1286,
+          "type": "image/svg+xml"
+        },
+        "estrela.svg": {
+          "blob": "02df2d54cb3a97f0152debb9446f3468",
+          "name": "estrela.svg",
+          "size": 1110,
+          "type": "image/svg+xml"
+        },
+        "fechar.svg": {
+          "blob": "85d0c39eb3a22d96fd6bca06a72b3037",
+          "name": "fechar.svg",
+          "size": 1104,
+          "type": "image/svg+xml"
+        },
+        "filtro.svg": {
+          "blob": "0e534f18a7c8c09a0b0261f5aa72dc4c",
+          "name": "filtro.svg",
+          "size": 1254,
+          "type": "image/svg+xml"
+        },
+        "globo.svg": {
+          "blob": "be9de491a3a31ca5a20a14277c4a6652",
+          "name": "globo.svg",
+          "size": 1458,
+          "type": "image/svg+xml"
+        },
+        "grupo.svg": {
+          "blob": "2e151398f28ef4082987011c909fcad8",
+          "name": "grupo.svg",
+          "size": 1285,
+          "type": "image/svg+xml"
+        },
+        "informacao.svg": {
+          "blob": "3ae1d2e25cee0f6a37d7d27291445af4",
+          "name": "informacao.svg",
+          "size": 1308,
+          "type": "image/svg+xml"
+        },
+        "localizacao.svg": {
+          "blob": "7f27c1ff87139ed0e975bd43e56c5f10",
+          "name": "localizacao.svg",
+          "size": 1295,
+          "type": "image/svg+xml"
+        },
+        "mais.svg": {
+          "blob": "4dd2c02212b55b3ffc63b93b33649e5b",
+          "name": "mais.svg",
+          "size": 1096,
+          "type": "image/svg+xml"
+        },
+        "mala.svg": {
+          "blob": "9844ccb5d83a628c1ff29eba2c0c9646",
+          "name": "mala.svg",
+          "size": 1488,
+          "type": "image/svg+xml"
+        },
+        "menos.svg": {
+          "blob": "8670108b6e106fb5a8b4fbdfaa3816e8",
+          "name": "menos.svg",
+          "size": 1043,
+          "type": "image/svg+xml"
+        },
+        "mensagem.svg": {
+          "blob": "143a18a0eb9f68bbc91f39735ed55d5f",
+          "name": "mensagem.svg",
+          "size": 1363,
+          "type": "image/svg+xml"
+        },
+        "menu.svg": {
+          "blob": "20c523bdf2ae1cf5879311852654a3d3",
+          "name": "menu.svg",
+          "size": 1151,
+          "type": "image/svg+xml"
+        },
+        "navio.svg": {
+          "blob": "299353a5b0dea35cc42fef794ac2b568",
+          "name": "navio.svg",
+          "size": 1422,
+          "type": "image/svg+xml"
+        },
+        "pagamento.svg": {
+          "blob": "b7e7eae489367aa455acb45ef2e5f912",
+          "name": "pagamento.svg",
+          "size": 1355,
+          "type": "image/svg+xml"
+        },
+        "passaporte.svg": {
+          "blob": "964038ccde88b49d5e74c5f91005a863",
+          "name": "passaporte.svg",
+          "size": 1478,
+          "type": "image/svg+xml"
+        },
+        "pesquisa.svg": {
+          "blob": "e8c89b27b053ba1f741f48610142579a",
+          "name": "pesquisa.svg",
+          "size": 1115,
+          "type": "image/svg+xml"
+        },
+        "pessoa.svg": {
+          "blob": "ff2af57faa31a0ad251ccc3d5bee890f",
+          "name": "pessoa.svg",
+          "size": 1077,
+          "type": "image/svg+xml"
+        },
+        "praia.svg": {
+          "blob": "542754930b0b3d31c578519c86a9457b",
+          "name": "praia.svg",
+          "size": 1194,
+          "type": "image/svg+xml"
+        },
+        "presente.svg": {
+          "blob": "f9ab085a0c815bc9ac0632b564c42f92",
+          "name": "presente.svg",
+          "size": 1485,
+          "type": "image/svg+xml"
+        },
+        "relogio.svg": {
+          "blob": "245a1efb774a8ac345a172f2d9f77503",
+          "name": "relogio.svg",
+          "size": 1168,
+          "type": "image/svg+xml"
+        },
+        "seta-direita.svg": {
+          "blob": "40ca78bd97d70341d6882517b8a485e0",
+          "name": "seta-direita.svg",
+          "size": 1118,
+          "type": "image/svg+xml"
+        },
+        "seta-esquerda.svg": {
+          "blob": "08d5f31527b87210e5457de0d3a804ff",
+          "name": "seta-esquerda.svg",
+          "size": 1118,
+          "type": "image/svg+xml"
+        },
+        "seta-externa.svg": {
+          "blob": "0786258c61833e641c0a50dc0d6d11da",
+          "name": "seta-externa.svg",
+          "size": 1113,
+          "type": "image/svg+xml"
+        },
+        "sol.svg": {
+          "blob": "7520ca5bc2e30f8edc77a3c7feb464de",
+          "name": "sol.svg",
+          "size": 1486,
+          "type": "image/svg+xml"
+        },
+        "suporte.svg": {
+          "blob": "2b7e48fdb755c093a22b9105d278ba35",
+          "name": "suporte.svg",
+          "size": 1299,
+          "type": "image/svg+xml"
+        },
+        "telefone.svg": {
+          "blob": "dba6de6afdb8f7c3cab320a1f9eab1d8",
+          "name": "telefone.svg",
+          "size": 1201,
+          "type": "image/svg+xml"
+        },
+        "visto.svg": {
+          "blob": "dfa24f05fe0d9d25269ca994a7427867",
+          "name": "visto.svg",
+          "size": 1267,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Icones",
+      "order": [
+        "voos.svg",
+        "estadias.svg",
+        "transfers.svg",
+        "regime.svg",
+        "seguros.svg",
+        "saude.svg",
+        "documentos.svg",
+        "itinerario.svg",
+        "experiencias.svg",
+        "taxas.svg",
+        "criancas.svg",
+        "mala.svg",
+        "passaporte.svg",
+        "bilhete.svg",
+        "navio.svg",
+        "comboio.svg",
+        "carro.svg",
+        "praia.svg",
+        "sol.svg",
+        "cidade.svg",
+        "globo.svg",
+        "localizacao.svg",
+        "bussola.svg",
+        "camara.svg",
+        "calendario.svg",
+        "relogio.svg",
+        "pagamento.svg",
+        "presente.svg",
+        "pessoa.svg",
+        "grupo.svg",
+        "coracao.svg",
+        "estrela.svg",
+        "telefone.svg",
+        "email.svg",
+        "mensagem.svg",
+        "suporte.svg",
+        "pesquisa.svg",
+        "menu.svg",
+        "fechar.svg",
+        "seta-direita.svg",
+        "seta-esquerda.svg",
+        "seta-externa.svg",
+        "mais.svg",
+        "menos.svg",
+        "filtro.svg",
+        "visto.svg",
+        "informacao.svg",
+        "alerta.svg"
+      ],
+      "tile": "s"
+    },
+    "Logos": {
+      "files": {
+        "caya-horizontal-branco.png": {
+          "blob": "7ba945f94a97293709c795256dbdc857",
+          "name": "caya-horizontal-branco.png",
+          "size": 43090,
+          "type": "image/png"
+        },
+        "caya-horizontal-verde.png": {
+          "blob": "7c386b29577c8a7b38b2e7715a210d4c",
+          "name": "caya-horizontal-verde.png",
+          "size": 43051,
+          "type": "image/png"
+        },
+        "caya-simbolo-branco.png": {
+          "blob": "e20eb420833c1914fcbefc6b8648da9e",
+          "name": "caya-simbolo-branco.png",
+          "size": 282365,
+          "type": "image/png"
+        },
+        "caya-simbolo-verde.png": {
+          "blob": "ad0f6f7818a236ffb2ea38746e176005",
+          "name": "caya-simbolo-verde.png",
+          "size": 118268,
+          "type": "image/png"
+        }
+      },
+      "name": "Logos",
+      "order": [
+        "caya-simbolo-verde.png",
+        "caya-simbolo-branco.png",
+        "caya-horizontal-verde.png",
+        "caya-horizontal-branco.png"
+      ],
+      "tile": "l"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-11T11:44:52Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Logos",
+    "Icones",
+    "Fotografia"
+  ],
+  "lastChange": "Ícones mais limpos: irregularidade reduzida ao mínimo, contorno suave, inclinação até 1°.",
+  "layout": "files",
+  "libraries": [],
+  "namespace": "CAYA",
+  "sections": {},
+  "title": "CAYA Travel"
+}
