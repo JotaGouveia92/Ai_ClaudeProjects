@@ -1,4 +1,4 @@
-# Drink_Zynk_Project
+# Drink_Zynk
 
 Landing page for **ZYNK**, a sparkling functional energy drink (Lime & Ginger, 330 ml, 0% alc.).
 
