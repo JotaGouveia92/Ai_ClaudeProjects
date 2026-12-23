@@ -9,6 +9,7 @@ from studio_schemas import (
     ApprovalDecision,
     Artifact,
     ArtifactKind,
+    ArtifactRecovery,
     Organization,
     Project,
     ProjectBrief,
@@ -26,6 +27,9 @@ _PROJECT = "id, organization_id, name, created_at"
 _RUN = "id, project_id, workflow, status, error_code, created_at, updated_at"
 _ARTIFACT = "id, project_id, run_id, kind, version, status, content, model, prompt_ref, created_at"
 _APPROVAL = "id, run_id, artifact_id, status, comment, decided_by, decided_at, created_at"
+_RECOVERY = (
+    "id, project_id, method, source_artifact_id, artifact_id, reason, performed_by, performed_at"
+)
 
 
 # Organizations and projects
@@ -220,6 +224,15 @@ async def get_artifact(conn: Connection, artifact_id: UUID) -> Artifact | None:
     return Artifact.model_validate(row) if row else None
 
 
+async def artifact_exists(conn: Connection, org_id: UUID, artifact_id: UUID) -> bool:
+    row = await fetch_one(
+        conn,
+        "select id from studio.artifacts where organization_id = %s and id = %s",
+        (org_id, artifact_id),
+    )
+    return row is not None
+
+
 async def find_artifact_by_step(conn: Connection, run_id: UUID, step_key: str) -> Artifact | None:
     row = await fetch_one(
         conn,
@@ -323,17 +336,14 @@ async def lock_approval(conn: Connection, org_id: UUID, approval_id: UUID) -> Ap
 
 
 async def record_decision(
-    conn: Connection, approval: Approval, decision: ApprovalDecision, user_id: UUID
+    conn: Connection, approval: Approval, decision: ApprovalDecision
 ) -> Approval:
+    """The database stamps who and when from the scope, and updates the artifact to match."""
     row = await fetch_one(
         conn,
-        "update studio.approvals set status = %s, comment = %s, decided_by = %s,"
-        f" decided_at = now() where id = %s returning {_APPROVAL}",
-        (decision.decision, decision.comment or None, user_id, approval.id),
-    )
-    await conn.execute(
-        "update studio.artifacts set status = %s where id = %s",
-        (decision.decision, approval.artifact_id),
+        "update studio.approvals set status = %s, comment = %s"
+        f" where id = %s returning {_APPROVAL}",
+        (decision.decision, decision.comment or None, approval.id),
     )
     # A run that is still finishing its step re-queues itself when it sees the decision.
     await conn.execute(
@@ -342,6 +352,28 @@ async def record_decision(
         (approval.run_id,),
     )
     return Approval.model_validate(row)
+
+
+async def restore_approved_version(conn: Connection, artifact_id: UUID, reason: str) -> Artifact:
+    row = await fetch_one(
+        conn, "select studio.restore_approved_version(%s, %s) as id", (artifact_id, reason)
+    )
+    assert row is not None  # noqa: S101
+    restored = await get_artifact(conn, row["id"])
+    assert restored is not None  # noqa: S101
+    return restored
+
+
+async def list_recoveries(
+    conn: Connection, org_id: UUID, project_id: UUID
+) -> list[ArtifactRecovery]:
+    rows = await fetch_all(
+        conn,
+        f"select {_RECOVERY} from studio.artifact_recoveries"
+        " where organization_id = %s and project_id = %s order by performed_at desc limit 100",
+        (org_id, project_id),
+    )
+    return [ArtifactRecovery.model_validate(r) for r in rows]
 
 
 # Worker side

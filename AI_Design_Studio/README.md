@@ -4,6 +4,7 @@ A multi-tenant platform where specialised AI agents turn a client's brief into a
 
 - [Architecture](docs/architecture.md)
 - [Implementation plan](docs/implementation-plan.md)
+- [Protecting and recovering approved work](docs/recovery.md)
 - [Architecture decisions](docs/adr/)
 
 ## Layout
@@ -59,9 +60,9 @@ pnpm dev          # http://localhost:3000
 ```bash
 eval "$(scripts/test-db.sh)"   # throwaway PostgreSQL for the isolation and workflow tests
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
-pnpm e2e                       # browser tests, after the build. Stop your local Supabase first
+pnpm e2e                       # browser tests, after the build. Stop `pnpm dev` and `pnpm dev:api` first
 ```
 
-`pnpm e2e` starts its own throwaway Supabase and a fake Claude, so it needs no key. The first time, run `pnpm --filter @studio/e2e exec playwright install chromium`.
+`pnpm e2e` creates its own throwaway Supabase on separate ports and a fake Claude, so it needs no key and can run beside your local Supabase. Your `.env` files are not used. Before each server starts, `scripts/e2e_guard.py` refuses any database that is not the one this run created. The first time, run `pnpm --filter @studio/e2e exec playwright install chromium`.
 
 GitHub runs all of this on every pull request that touches the studio. Require the check named **AI Design Studio checks** on `main`.

@@ -94,7 +94,7 @@ class RunService:
                 raise not_found("Approval")
             if approval.status is not ApprovalStatus.PENDING:
                 raise ApiError(409, "already_decided", f"This was already {approval.status}")
-            decided = await repo.record_decision(conn, approval, decision, self._user_id)
+            decided = await repo.record_decision(conn, approval, decision)
             await repo.add_event(
                 conn,
                 self._org_id,

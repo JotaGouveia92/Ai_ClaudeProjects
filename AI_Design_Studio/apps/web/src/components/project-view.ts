@@ -27,15 +27,15 @@ export function projectView(runs: Run[], artifacts: Artifact[], pending: Approva
   const waiting = runs.find((r) => r.id === reviews[0]?.artifact.run_id);
   const statuses = latest ? [latest] : [];
   if (waiting && latest?.status !== "awaiting_approval") statuses.push(waiting);
-  const reference =
-    reviews.length > 0
-      ? undefined
-      : (artifacts.find((a) => a.run_id === latest?.id) ??
-        artifacts.find((a) => a.status === "approved"));
+  // After a success, the newest approved version counts, because a restored one may come from an
+  // older run.
+  const approved = artifacts.find((a) => a.status === "approved");
+  const produced = artifacts.find((a) => a.run_id === latest?.id);
+  const reference = latest?.status === "succeeded" ? approved : (produced ?? approved);
   return {
     statuses,
     reviews,
-    reference,
+    reference: reviews.length > 0 ? undefined : reference,
     working: runs.some((r) => r.status === "queued" || r.status === "running"),
     canStart: !latest || latest.status === "failed",
   };

@@ -47,6 +47,8 @@ Generated code is untrusted. It is built in a disposable sandbox with no network
 
 ## Phase 5: Launch
 
+The production safeguards in [recovery.md](recovery.md), before any real client work.
+
 Publishing with custom domains, billing on the token ledger, audited client data export and erasure, per-person rate limits, backup restore drill, load test, external security review.
 
 ## Dependencies

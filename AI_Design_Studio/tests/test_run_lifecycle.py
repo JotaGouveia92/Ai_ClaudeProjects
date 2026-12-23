@@ -288,6 +288,119 @@ async def test_decision_is_final(studio: Harness) -> None:
     assert error["code"] == "already_decided"
 
 
+async def approve_new_version(studio: Harness) -> dict[str, Any]:
+    run = await studio.start()
+    await studio.runner.run_once()
+    await studio.decide(run["id"], "approved")
+    await studio.runner.run_once()
+    artifacts = await studio.call("GET", f"{studio.project}/artifacts")
+    newest: dict[str, Any] = artifacts[0]
+    return newest
+
+
+async def restore(studio: Harness, artifact: dict[str, Any], **kw: Any) -> Any:
+    return await studio.call(
+        "POST",
+        f"{studio.org}/artifacts/{artifact['id']}/restore",
+        **({"status": 201, "json": {"reason": "Client prefers the first one"}} | kw),
+    )
+
+
+async def test_an_earlier_approved_version_can_be_restored(studio: Harness) -> None:
+    first, second = await approve_new_version(studio), await approve_new_version(studio)
+    restored = await restore(studio, first)
+    assert (restored["version"], restored["status"]) == (3, "approved")
+    assert restored["content"] == first["content"] != second["content"]
+
+    kept = await studio.call("GET", f"{studio.project}/artifacts")
+    assert kept == [restored, second, first], "earlier versions stay exactly as they were"
+
+    (record,) = await studio.call("GET", f"{studio.project}/recoveries")
+    assert record["performed_by"] == str(studio.user)
+    assert record["reason"] == "Client prefers the first one"
+    assert (record["source_artifact_id"], record["artifact_id"]) == (first["id"], restored["id"])
+    approval = (await studio.call("GET", f"{studio.org}/runs/{first['run_id']}/approvals"))[-1]
+    assert (approval["artifact_id"], approval["status"]) == (restored["id"], "approved")
+    assert approval["decided_by"] == str(studio.user)
+    events = await studio.call("GET", f"{studio.org}/runs/{first['run_id']}/events")
+    assert events[-1]["type"] == "artifact.restored"
+    assert (await studio.run_status(first["run_id"]))["status"] == "succeeded"
+
+    assert (await restore(studio, first, status=409))["code"] == "already_current"
+
+
+async def test_restoring_the_same_version_twice_at_once_adds_one(studio: Harness) -> None:
+    first = await approve_new_version(studio)
+    await approve_new_version(studio)
+
+    async def attempt() -> int:
+        response = await studio.http.post(
+            f"{studio.org}/artifacts/{first['id']}/restore",
+            json={"reason": "Back to the first"},
+            headers=studio.headers(),
+        )
+        return response.status_code
+
+    assert sorted(await asyncio.gather(*(attempt() for _ in range(3)))) == [201, 409, 409]
+
+
+async def test_restore_is_refused_without_a_reason_or_while_a_draft_waits(studio: Harness) -> None:
+    first = await approve_new_version(studio)
+    await approve_new_version(studio)
+    for body in ({}, {"reason": "  "}, {"reason": None}):
+        await restore(studio, first, status=422, json=body)
+    run = await studio.start()
+    await studio.runner.run_once()
+    assert (await restore(studio, first, status=409))["code"] == "decision_pending"
+    draft = (await studio.call("GET", f"{studio.project}/artifacts"))[0]
+    assert (await restore(studio, draft, status=409))["code"] == "not_approved"
+    await studio.decide(run["id"], "rejected", "No")
+    await restore(studio, first)
+
+
+async def test_only_owners_and_admins_restore(studio: Harness) -> None:
+    first = await approve_new_version(studio)
+    await approve_new_version(studio)
+    for role, status in (("viewer", 403), ("editor", 403), ("admin", 201)):
+        member = studio.test_db.add_user()
+        studio.sql(
+            "insert into studio.memberships (organization_id, user_id, role) values (%s, %s, %s)",
+            studio.org.rsplit("/", 1)[1],
+            member,
+            role,
+        )
+        await restore(studio, first, user=member, status=status)
+    outsider = studio.test_db.add_user()
+    await restore(studio, first, user=outsider, status=404)
+    await studio.call("GET", f"{studio.project}/recoveries", user=outsider, status=404)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"comment": "Looks good"},
+        {"decision": None},
+        {"decision": ""},
+        {"decision": "pending"},
+        {"decision": "APPROVED"},
+        {"decision": True},
+        {"decision": "rejected"},
+        {"decision": "approved", "decided_by": str(uuid4())},
+    ],
+)
+async def test_a_decision_must_be_explicit_and_valid(studio: Harness, body: Any) -> None:
+    run = await studio.start()
+    await studio.runner.run_once()
+    path = f"{studio.org}/runs/{run['id']}/approvals"
+    (approval,) = await studio.call("GET", path)
+    error = await studio.call(
+        "POST", f"{studio.org}/approvals/{approval['id']}/decision", status=422, json=body
+    )
+    assert error["code"] == "validation_error"
+    assert await studio.call("GET", path) == [approval], "it still waits for a decision"
+
+
 async def test_revisions_are_limited(studio: Harness) -> None:
     run = await studio.start()
     for _ in range(3):

@@ -849,6 +849,136 @@
           }
         }
       }
+    },
+    "/v1/organizations/{org_id}/artifacts/{artifact_id}/restore": {
+      "post": {
+        "tags": [
+          "deliverables"
+        ],
+        "summary": "Restore Artifact Version",
+        "operationId": "restoreArtifactVersion",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Artifact Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactRestore"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Artifact"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{org_id}/projects/{project_id}/recoveries": {
+      "get": {
+        "tags": [
+          "deliverables"
+        ],
+        "summary": "List Artifact Recoveries",
+        "operationId": "listArtifactRecoveries",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArtifactRecovery"
+                  },
+                  "title": "Response Listartifactrecoveries"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1028,6 +1158,91 @@
           "creative_brief"
         ],
         "title": "ArtifactKind"
+      },
+      "ArtifactRecovery": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "method": {
+            "$ref": "#/components/schemas/RecoveryMethod"
+          },
+          "source_artifact_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Artifact Id"
+          },
+          "artifact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Artifact Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "performed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed By"
+          },
+          "performed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Performed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "method",
+          "source_artifact_id",
+          "artifact_id",
+          "reason",
+          "performed_by",
+          "performed_at"
+        ],
+        "title": "ArtifactRecovery",
+        "description": "Audit record. `performed_by` is empty only when an operator used a backup."
+      },
+      "ArtifactRestore": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ArtifactRestore"
       },
       "ArtifactStatus": {
         "type": "string",
@@ -1336,6 +1551,14 @@
         ],
         "title": "ProjectCreate"
       },
+      "RecoveryMethod": {
+        "type": "string",
+        "enum": [
+          "restored_version",
+          "reinstated_from_backup"
+        ],
+        "title": "RecoveryMethod"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -1474,6 +1697,7 @@
           "run.failed",
           "run.retry_scheduled",
           "artifact.created",
+          "artifact.restored",
           "approval.requested",
           "approval.decided"
         ],

@@ -7,6 +7,7 @@ type Schemas = components["schemas"];
 export type Approval = Schemas["Approval"];
 export type ApprovalDecision = Schemas["ApprovalDecision"];
 export type Artifact = Schemas["Artifact"];
+export type ArtifactRecovery = Schemas["ArtifactRecovery"];
 export type CreativeBrief = Schemas["CreativeBrief"];
 export type Organization = Schemas["Organization"];
 export type Problem = Schemas["Problem"];

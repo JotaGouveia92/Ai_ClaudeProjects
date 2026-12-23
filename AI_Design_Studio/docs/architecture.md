@@ -30,7 +30,7 @@ The browser talks only to the Next.js server. The API and worker never call each
 | `api`    | Password for `studio_api`                            | Call Claude (no key, no SDK installed), bypass row level security |
 | `worker` | Anthropic key, password for `studio_worker`          | Bypass row level security, read a tenant without naming it        |
 
-The Supabase secret key, which bypasses row level security, is used nowhere.
+The Supabase secret key, which bypasses row level security, is used nowhere. The API and worker also refuse to work through a database login that bypasses it.
 
 ## Packages
 
@@ -49,7 +49,7 @@ An organization is the tenant. People join through memberships with a role: owne
 
 1. **Service checks** give people a clear answer. Another tenant's data answers 404, so ids cannot be probed.
 2. **Row level security** runs in every query. A transaction sets who is asking, and policies look up membership. With nothing set, queries return no rows.
-3. **Column grants** limit writes. The API role cannot change a token limit, a membership or the text of a brief, even in its own organization.
+3. **Column grants** limit writes. The API role cannot change a token limit, a membership, the text of a brief or a deliverable's status, even in its own organization.
 4. **Composite foreign keys** include the organization id, so a row cannot reference another tenant's project.
 
 Tables live in a `studio` schema that Supabase's Data API does not expose, and its public roles have no privileges there. The worker's one cross-tenant operation is a database function that claims the next run and returns two ids.
@@ -96,7 +96,11 @@ Client text is sent as data in the user message, never mixed into the system pro
 
 ## Deliverables
 
-Every output is a numbered version that records its model, prompt version and run. Database triggers, which apply to every role including the table owner, make content immutable from creation, decisions final, and deletion impossible. A revision is a new version. Prompts work the same way: released files are locked by hash, and the worker refuses to load an edited one.
+Every output is a numbered version that records its model, prompt version and run. Database triggers make content immutable from creation, make decisions final, and refuse deletes and truncation. They also stop the table owner's mistakes, though an owner can remove them on purpose. A revision is a new version. Prompts work the same way: released files are locked by hash, and the worker refuses to load an edited one.
+
+**Decisions.** A draft waits behind a pending approval, which is a request and not an approval. Deciding means `approved` or `rejected`, and a rejection needs a reason. The API contract checks this and so do database constraints. The database stamps the person and the time, then sets the deliverable's status to match. No service role can set that status itself, and a mismatch between the two is refused for every role.
+
+**Recovery.** An organization owner or admin can bring an earlier approved version back as a new version. The history stays, and a permanent record names who did it, when and why. [recovery.md](recovery.md) has the procedures, the limits of the database owner and the safeguards production needs.
 
 Because deletion is blocked, removing a client's data on request needs a deliberate, audited procedure. It is in phase 5 of the plan and must exist before real clients use the platform.
 
@@ -126,6 +130,7 @@ Run events and token use are append-only tables, which gives people a timeline a
 
 ## Known limits
 
+- Restoring an earlier version works through the API and has no button yet.
 - The page polls every three seconds while an agent works. Streaming comes in phase 2.
 - Inviting members, cancelling a run and archiving a project have no interface yet.
 - The token limit is checked before each call, so runs in parallel can pass it by a few calls.

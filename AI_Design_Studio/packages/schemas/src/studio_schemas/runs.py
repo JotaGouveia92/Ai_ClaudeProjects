@@ -43,6 +43,7 @@ class RunEventType(StrEnum):
     RUN_FAILED = "run.failed"
     RUN_RETRY_SCHEDULED = "run.retry_scheduled"
     ARTIFACT_CREATED = "artifact.created"
+    ARTIFACT_RESTORED = "artifact.restored"
     APPROVAL_REQUESTED = "approval.requested"
     APPROVAL_DECIDED = "approval.decided"
 
@@ -70,6 +71,18 @@ class Approval(Contract):
     decided_by: UUID | None
     decided_at: datetime | None
     created_at: datetime
+
+    @model_validator(mode="after")
+    def _decision_is_complete(self) -> Self:
+        """The database enforces the same rule, so this only fails if something bypassed it."""
+        if self.status is ApprovalStatus.PENDING:
+            if (self.comment, self.decided_by, self.decided_at) != (None, None, None):
+                raise ValueError("A pending approval cannot carry a decision")
+        elif self.decided_by is None or self.decided_at is None:
+            raise ValueError("A decision needs a responsible user and a time")
+        elif self.status is ApprovalStatus.REJECTED and not self.comment:
+            raise ValueError("A rejection needs a reason")
+        return self
 
 
 class ApprovalDecision(Contract):
