@@ -101,7 +101,7 @@ Because deletion is blocked, removing a client's data on request needs a deliber
 
 ## Contracts
 
-Pydantic models in `packages/schemas` are the source. FastAPI publishes them as OpenAPI, and TypeScript types are generated from that, so a changed field breaks the web build instead of a customer's page. Unknown fields are rejected. Errors use one shape (RFC 9457) with a stable `code` and a request id. CI regenerates everything and fails on a difference.
+Pydantic models in `packages/schemas` are the source. FastAPI publishes them as OpenAPI, and TypeScript types are generated from that, so a changed field breaks the web build instead of a customer's page. Unknown fields are rejected. Errors use one shape (RFC 9457) with a stable `code` and a request id. The CI workflow regenerates everything and fails on a difference. It does not run automatically yet: see Checks in the [README](../README.md#checks).
 
 ## Design system and Figma
 

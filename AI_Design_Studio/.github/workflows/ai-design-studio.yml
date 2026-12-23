@@ -1,3 +1,6 @@
+# GitHub runs workflows only from .github/workflows at the root of a repository, so this file does
+# not run from here. To switch it on, copy it to the root of Ai_ClaudeProjects. If this folder
+# becomes its own repository, also remove the AI_Design_Studio paths below.
 name: AI Design Studio
 
 on:
