@@ -60,5 +60,3 @@ pnpm dev          # http://localhost:3000
 eval "$(scripts/test-db.sh)"   # throwaway PostgreSQL for the isolation and workflow tests
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
-
-Run these before each merge. `.github/workflows/ai-design-studio.yml` describes the same checks for GitHub Actions, but GitHub ignores workflows outside the repository root, so they do not run automatically while the file is in this folder.
