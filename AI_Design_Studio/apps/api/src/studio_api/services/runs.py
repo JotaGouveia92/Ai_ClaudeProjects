@@ -80,6 +80,12 @@ class RunService:
             await require_member(conn, self._user_id, self._org_id)
             return await repo.list_approvals(conn, self._org_id, run_id)
 
+    async def pending_approvals(self, project_id: UUID) -> list[Approval]:
+        """Everything in the project that waits for a decision, whichever run produced it."""
+        async with self._db.transaction(self._scope) as conn:
+            await require_member(conn, self._user_id, self._org_id)
+            return await repo.list_pending_approvals(conn, self._org_id, project_id)
+
     async def decide(self, approval_id: UUID, decision: ApprovalDecision) -> Approval:
         async with self._db.transaction(self._scope) as conn:
             await require_member(conn, self._user_id, self._org_id, write=True)

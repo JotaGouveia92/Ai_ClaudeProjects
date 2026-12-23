@@ -90,7 +90,7 @@ This repository is public. Never commit a key, a client's content or a real pers
 
 - Design: `docs/architecture.md`. Decisions: `docs/adr/`. What comes next: `docs/implementation-plan.md`.
 - Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. Database tests need
-  `eval "$(scripts/test-db.sh)"` first, and skip without it.
+  `eval "$(scripts/test-db.sh)"` first, and skip without it. `pnpm e2e` runs the browser tests.
 - After changing a Pydantic contract, run `pnpm contracts`. After changing `tokens.json`, run
   `pnpm tokens`. Commit the generated files.
 - Released prompts and applied migrations are never edited. Add `v2.md` and run

@@ -2,6 +2,7 @@ packages:
   - apps/web
   - packages/schemas
   - packages/design-system
+  - e2e
 
 # Dependencies may not run install scripts unless listed here.
 onlyBuiltDependencies:

@@ -101,6 +101,10 @@ async def test_request_shape_and_metering() -> None:
         ({"content": [{"type": "text", "text": "{not json"}]}, AgentErrorCode.OUTPUT_INVALID),
         ({"content": [{"type": "text", "text": '{"summary": 1}'}]}, AgentErrorCode.OUTPUT_INVALID),
         ({"content": []}, AgentErrorCode.OUTPUT_INVALID),
+        (
+            {"content": [{"type": "text", "text": json.dumps(BRIEF | {"summary": "a\x00b"})}]},
+            AgentErrorCode.OUTPUT_INVALID,
+        ),
     ],
 )
 async def test_unusable_answers_are_refused_but_still_metered(

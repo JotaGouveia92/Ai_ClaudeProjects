@@ -13,7 +13,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
 from studio_agents import AgentError, StructuredLLM
 from studio_observability import get_logger, remote_context, tracer
-from studio_persistence import Database, WorkerScope
+from studio_persistence import Database, InvalidDataError, WorkerScope
 from studio_persistence import repositories as repo
 from studio_schemas import (
     ApprovalStatus,
@@ -69,6 +69,11 @@ class RunServices:
         if artifact is None:
             raise LookupError("artifact not found")
         return artifact.content
+
+    async def load_feedback(self, artifact_id: UUID) -> str | None:
+        async with self._db.transaction(self._scope) as conn:
+            approval = await repo.get_approval_for_artifact(conn, artifact_id)
+        return approval.comment if approval else None
 
     async def submit_for_approval(
         self,
@@ -210,8 +215,7 @@ class WorkflowRunner:
         if approval is None or approval.status is ApprovalStatus.PENDING:
             return None
         return {
-            "decision": "approved" if approval.status is ApprovalStatus.APPROVED else "rejected",
-            "comment": approval.comment,
+            "decision": "approved" if approval.status is ApprovalStatus.APPROVED else "rejected"
         }
 
     async def _settle(
@@ -260,7 +264,10 @@ class WorkflowRunner:
     @staticmethod
     def _is_transient(error: BaseException) -> bool:
         # Unknown errors are retried too: the attempt limit stops a deterministic bug.
-        return not isinstance(error, AgentError | ProviderRejectedError | BudgetExceededError)
+        # Data the database cannot store fails every time, and each retry would pay Claude again.
+        return not isinstance(
+            error, AgentError | ProviderRejectedError | BudgetExceededError | InvalidDataError
+        )
 
     @staticmethod
     async def _fail(conn: Any, org_id: UUID, run_id: UUID, code: str) -> None:

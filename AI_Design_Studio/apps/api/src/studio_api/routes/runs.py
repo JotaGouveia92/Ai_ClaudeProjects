@@ -23,6 +23,11 @@ async def list_runs(project_id: UUID, service: Runs) -> list[Run]:
     return await service.list_for_project(project_id)
 
 
+@router.get("/projects/{project_id}/approvals", operation_id="listPendingApprovals")
+async def list_pending_approvals(project_id: UUID, service: Runs) -> list[Approval]:
+    return await service.pending_approvals(project_id)
+
+
 @router.get("/runs/{run_id}", operation_id="getRun")
 async def get_run(run_id: UUID, service: Runs) -> Run:
     return await service.get(run_id)
