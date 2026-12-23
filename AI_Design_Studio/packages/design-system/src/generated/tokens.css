@@ -1,0 +1,69 @@
+/* Generated from tokens/tokens.json by `pnpm tokens`. Do not edit. */
+:root {
+  color-scheme: light dark;
+  --studio-background: #eef1f0;
+  --studio-foreground: #16201e;
+  --studio-surface: #fbfcfc;
+  --studio-muted: #e2e7e5;
+  --studio-muted-foreground: #51605c;
+  --studio-border: #ccd4d1;
+  --studio-input: #7c8b86;
+  --studio-primary: #1d3fbf;
+  --studio-primary-foreground: #ffffff;
+  --studio-attention: #f6d86b;
+  --studio-attention-foreground: #3a2d00;
+  --studio-success: #1c6b48;
+  --studio-destructive: #a8281c;
+  --studio-ring: #1d3fbf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --studio-background: #121716;
+    --studio-foreground: #e6ecea;
+    --studio-surface: #1b2220;
+    --studio-muted: #26302d;
+    --studio-muted-foreground: #9fb0ab;
+    --studio-border: #33403c;
+    --studio-input: #6f807b;
+    --studio-primary: #9db2ff;
+    --studio-primary-foreground: #0d1430;
+    --studio-attention: #e3c14a;
+    --studio-attention-foreground: #2a2000;
+    --studio-success: #7fd1a9;
+    --studio-destructive: #ff9d91;
+    --studio-ring: #9db2ff;
+  }
+}
+/* Clearing Tailwind's palette makes a class outside the design system do nothing. */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --container-*: initial;
+  --color-background: var(--studio-background);
+  --color-foreground: var(--studio-foreground);
+  --color-surface: var(--studio-surface);
+  --color-muted: var(--studio-muted);
+  --color-muted-foreground: var(--studio-muted-foreground);
+  --color-border: var(--studio-border);
+  --color-input: var(--studio-input);
+  --color-primary: var(--studio-primary);
+  --color-primary-foreground: var(--studio-primary-foreground);
+  --color-attention: var(--studio-attention);
+  --color-attention-foreground: var(--studio-attention-foreground);
+  --color-success: var(--studio-success);
+  --color-destructive: var(--studio-destructive);
+  --color-ring: var(--studio-ring);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --container-form: 26rem;
+  --container-prose: 42rem;
+  --container-page: 72rem;
+}

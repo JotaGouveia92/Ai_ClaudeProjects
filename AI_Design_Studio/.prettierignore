@@ -1,0 +1,8 @@
+.next
+.venv
+pnpm-lock.yaml
+packages/schemas/openapi.json
+packages/schemas/ts/api.gen.ts
+packages/design-system/src/generated
+packages/prompts/src/studio_prompts
+CLAUDE.md

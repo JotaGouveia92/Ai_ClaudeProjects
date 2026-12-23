@@ -1,0 +1,344 @@
+"""The whole path: HTTP request, queue, worker, checkpoint, approval, resume."""
+
+import asyncio
+import time
+from collections.abc import AsyncIterator, Callable
+from types import SimpleNamespace
+from typing import Any, Self
+from uuid import UUID, uuid4
+
+import httpx
+import jwt
+import psycopg
+import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
+from studio_agents import Generation
+from studio_api.app import create_app
+from studio_api.auth import TokenVerifier
+from studio_api.settings import ApiSettings
+from studio_orchestration import LLMUsage, RunnerSettings, TransientLLMError, WorkflowRunner
+from studio_schemas import CreativeBrief
+
+pytestmark = pytest.mark.db
+
+ISSUER = "http://auth.test/auth/v1"
+KEY = ec.generate_private_key(ec.SECP256R1())
+SUBMISSION = {
+    "business_name": "Padaria Sol",
+    "description": "A family bakery in Porto that sells sourdough",
+    "goal": "Get people to order online",
+}
+
+
+def brief(summary: str) -> CreativeBrief:
+    return CreativeBrief.model_validate(
+        {
+            "summary": summary,
+            "audience": [{"name": "Neighbours", "needs": ["Fresh bread before work"]}],
+            "goals": ["Online orders"],
+            "primary_call_to_action": "Order your loaf",
+            "tone": ["Warm", "Plain-spoken"],
+            "sections": [{"name": n, "purpose": "p"} for n in ("Hero", "Breads", "Order")],
+            "assumptions": [],
+            "open_questions": [],
+        }
+    )
+
+
+class FakeLLM:
+    """Stands in for Claude, and meters usage the way the real gateway does."""
+
+    def __init__(self) -> None:
+        self.requests: list[str] = []
+        self.failures: list[Exception] = []
+        self.before_return: Callable[[], Any] | None = None
+        self.meter: Any = None
+
+    def bind(self, meter: Any) -> Self:
+        self.meter = meter
+        return self
+
+    async def generate(self, *, user_content: str, prompt: Any, **_: Any) -> Any:
+        await self.meter.check_budget()
+        if self.failures:
+            raise self.failures.pop(0)
+        self.requests.append(user_content)
+        await self.meter.record(
+            LLMUsage("brief_analyst", "fake", prompt.ref, "end_turn", 700, 300, 0, 0, 5)
+        )
+        if self.before_return:
+            await self.before_return()
+        return Generation(output=brief(f"Draft {len(self.requests)}"), model="fake")
+
+
+class Harness:
+    def __init__(self, http: httpx.AsyncClient, runner: Any, llm: FakeLLM, test_db: Any) -> None:
+        self.http, self.runner, self.llm, self.test_db = http, runner, llm, test_db
+        self.user: UUID = test_db.add_user()
+        self.org = self.project = ""
+
+    def headers(self, user: UUID | None = None) -> dict[str, str]:
+        now = int(time.time())
+        claims = {
+            "sub": str(user or self.user),
+            "iss": ISSUER,
+            "aud": "authenticated",
+            "iat": now,
+            "exp": now + 60,
+        }
+        return {"Authorization": f"Bearer {jwt.encode(claims, KEY, algorithm='ES256')}"}
+
+    async def call(self, method: str, path: str, *, status: int = 200, **kw: Any) -> Any:
+        headers = self.headers(kw.pop("user", None)) | kw.pop("headers", {})
+        response = await self.http.request(method, path, headers=headers, **kw)
+        assert response.status_code == status, response.text
+        return response.json()
+
+    async def setup(self) -> None:
+        org = await self.call(
+            "POST",
+            "/v1/organizations",
+            status=201,
+            json={"name": "Studio", "slug": f"s-{uuid4().hex[:10]}"},
+        )
+        self.org = f"/v1/organizations/{org['id']}"
+        project = await self.call("POST", f"{self.org}/projects", status=201, json={"name": "Site"})
+        self.project = f"{self.org}/projects/{project['id']}"
+
+    async def start(self, key: str | None = None, status: int = 202, **kw: Any) -> Any:
+        return await self.call(
+            "POST",
+            f"{self.project}/runs",
+            status=status,
+            json={"brief": SUBMISSION},
+            headers={"Idempotency-Key": key or uuid4().hex},
+            **kw,
+        )
+
+    async def run_status(self, run_id: str) -> Any:
+        return await self.call("GET", f"{self.org}/runs/{run_id}")
+
+    async def decide(self, run_id: str, decision: str, comment: str = "", **kw: Any) -> Any:
+        approvals = await self.call("GET", f"{self.org}/runs/{run_id}/approvals")
+        return await self.call(
+            "POST",
+            f"{self.org}/approvals/{approvals[-1]['id']}/decision",
+            json={"decision": decision, "comment": comment},
+            **kw,
+        )
+
+    def sql(self, statement: str, *params: Any) -> None:
+        with psycopg.connect(self.test_db.admin, autocommit=True) as conn:
+            conn.execute(statement, params)  # type: ignore[call-overload]
+
+
+@pytest.fixture
+async def studio(test_db: Any, worker_db: Any) -> AsyncIterator[Harness]:
+    # Runs left by other tests must not be claimed by this one.
+    with psycopg.connect(test_db.admin, autocommit=True) as conn:
+        conn.execute(
+            "update studio.workflow_runs set status = 'failed' where status in ('queued','running')"
+        )
+    keys = SimpleNamespace(get_signing_key_from_jwt=lambda _: KEY.public_key())
+    app = create_app(
+        ApiSettings(api_database_url="postgresql://x@localhost/x", supabase_url="http://auth.test"),
+        verifier=TokenVerifier(issuer=ISSUER, keys=keys),
+    )
+    from studio_persistence import Database
+
+    db = Database(test_db.api, max_size=4)
+    await db.open()
+    app.state.db = db
+    llm = FakeLLM()
+    pool: Any = AsyncConnectionPool(
+        test_db.worker,
+        open=False,
+        kwargs={
+            "autocommit": True,
+            "row_factory": dict_row,
+            "options": "-c search_path=langgraph",
+        },
+    )
+    async with pool:
+        saver = AsyncPostgresSaver(pool)
+        await saver.setup()
+        runner = WorkflowRunner(worker_db, saver, llm.bind, RunnerSettings(worker_id="w1"))
+        transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+        async with httpx.AsyncClient(transport=transport, base_url="http://api.test") as http:
+            harness = Harness(http, runner, llm, test_db)
+            await harness.setup()
+            yield harness
+    await db.close()
+
+
+async def test_brief_is_drafted_revised_and_approved(studio: Harness) -> None:
+    run = await studio.start()
+    assert run["status"] == "queued"
+
+    assert await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+    assert not await studio.runner.run_once(), "a paused run must not be claimed"
+
+    await studio.decide(run["id"], "rejected", "Mention that it is family-run")
+    assert await studio.runner.run_once()
+    revision = studio.llm.requests[1]
+    assert "family-run" in revision
+    assert "Draft 1" in revision
+
+    await studio.decide(run["id"], "approved")
+    assert await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "succeeded"
+    assert len(studio.llm.requests) == 2
+
+    artifacts = await studio.call("GET", f"{studio.project}/artifacts")
+    assert [(a["version"], a["status"]) for a in artifacts] == [(2, "approved"), (1, "rejected")]
+    assert artifacts[0]["prompt_ref"] == "brief_analyst@v1"
+    events = await studio.call("GET", f"{studio.org}/runs/{run['id']}/events")
+    assert [e["type"] for e in events] == [
+        "run.queued",
+        "run.started",
+        "artifact.created",
+        "approval.requested",
+        "approval.decided",
+        "artifact.created",
+        "approval.requested",
+        "approval.decided",
+        "run.succeeded",
+    ]
+
+
+async def test_decision_is_final(studio: Harness) -> None:
+    run = await studio.start()
+    await studio.runner.run_once()
+    await studio.decide(run["id"], "approved")
+    error = await studio.decide(run["id"], "rejected", "Changed my mind", status=409)
+    assert error["code"] == "already_decided"
+
+
+async def test_revisions_are_limited(studio: Harness) -> None:
+    run = await studio.start()
+    for _ in range(3):
+        await studio.runner.run_once()
+        await studio.decide(run["id"], "rejected", "Again")
+    await studio.runner.run_once()
+    final = await studio.run_status(run["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "revisions_exhausted")
+
+
+async def test_decision_made_before_the_worker_pauses_is_not_lost(studio: Harness) -> None:
+    run = await studio.start()
+    original = studio.runner._settle
+
+    async def approve_first(*args: Any) -> None:
+        await studio.decide(run["id"], "approved")
+        await original(*args)
+
+    studio.runner._settle = approve_first
+    await studio.runner.run_once()
+    studio.runner._settle = original
+    assert (await studio.run_status(run["id"]))["status"] == "queued"
+    await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "succeeded"
+
+
+async def test_crash_after_saving_does_not_pay_twice(studio: Harness) -> None:
+    run = await studio.start()
+    original = studio.runner._settle
+
+    async def crash(*_: Any) -> None:
+        raise SystemError("killed")
+
+    studio.runner._settle = crash
+    with pytest.raises(SystemError):
+        await studio.runner.run_once()
+    studio.runner._settle = original
+    # Lose the checkpoints as well: the worst case, dying between the save and the checkpoint.
+    studio.sql("delete from langgraph.checkpoints where thread_id = %s", run["id"])
+    studio.sql(
+        "update studio.workflow_runs set lease_expires_at = now() - interval '1s' where id = %s",
+        run["id"],
+    )
+    await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+    assert len(studio.llm.requests) == 1
+
+
+async def test_worker_that_lost_its_lease_cannot_write(studio: Harness) -> None:
+    run = await studio.start()
+
+    async def steal() -> None:
+        studio.sql("update studio.workflow_runs set claimed_by = 'w2' where id = %s", run["id"])
+
+    studio.llm.before_return = steal
+    await studio.runner.run_once()
+    assert await studio.call("GET", f"{studio.project}/artifacts") == []
+    assert (await studio.run_status(run["id"]))["status"] == "running"
+
+
+async def test_outage_is_retried_with_a_delay_then_recovers(studio: Harness) -> None:
+    run = await studio.start()
+    studio.llm.failures = [TransientLLMError("overloaded")]
+    await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "queued"
+    assert not await studio.runner.run_once(), "the retry must wait"
+    studio.sql("update studio.workflow_runs set available_at = now() where id = %s", run["id"])
+    await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+
+
+async def test_monthly_token_limit_stops_the_call(studio: Harness) -> None:
+    first = await studio.start()
+    await studio.runner.run_once()
+    studio.sql("update studio.organizations set monthly_token_limit = 1000")
+    second = await studio.start()
+    await studio.runner.run_once()
+    assert (await studio.run_status(first["id"]))["status"] == "awaiting_approval"
+    final = await studio.run_status(second["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "monthly_token_limit_reached")
+    assert len(studio.llm.requests) == 1
+
+
+async def test_repeated_request_returns_the_same_run(studio: Harness) -> None:
+    key = uuid4().hex
+    runs = await asyncio.gather(*(studio.start(key) for _ in range(3)))
+    assert len({r["id"] for r in runs}) == 1
+
+
+async def test_active_run_limit_holds_under_concurrency(studio: Harness) -> None:
+    async def attempt() -> int:
+        response = await studio.http.post(
+            f"{studio.project}/runs",
+            json={"brief": SUBMISSION},
+            headers=studio.headers() | {"Idempotency-Key": uuid4().hex},
+        )
+        return response.status_code
+
+    codes = await asyncio.gather(*(attempt() for _ in range(6)))
+    assert sorted(codes) == [202, 202, 202, 429, 429, 429]
+
+
+async def test_outsiders_get_404_everywhere(studio: Harness) -> None:
+    run = await studio.start()
+    await studio.runner.run_once()
+    outsider = studio.test_db.add_user()
+    for path in (
+        f"{studio.org}/projects",
+        studio.project,
+        f"{studio.project}/artifacts",
+        f"{studio.project}/runs",
+        f"{studio.org}/runs/{run['id']}",
+        f"{studio.org}/runs/{run['id']}/events",
+        f"{studio.org}/runs/{run['id']}/approvals",
+    ):
+        await studio.call("GET", path, user=outsider, status=404)
+    approvals = await studio.call("GET", f"{studio.org}/runs/{run['id']}/approvals")
+    await studio.call(
+        "POST",
+        f"{studio.org}/approvals/{approvals[0]['id']}/decision",
+        user=outsider,
+        status=404,
+        json={"decision": "approved"},
+    )

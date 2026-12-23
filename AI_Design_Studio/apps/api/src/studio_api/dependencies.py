@@ -1,0 +1,29 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Depends, Request
+from studio_persistence import Database
+
+from studio_api.auth import CurrentUser
+from studio_api.services.organizations import OrganizationService
+from studio_api.services.runs import RunService
+
+
+def _database(request: Request) -> Database:
+    db: Database = request.app.state.db
+    return db
+
+
+DatabaseDep = Annotated[Database, Depends(_database)]
+
+
+def _organizations(db: DatabaseDep, user_id: CurrentUser) -> OrganizationService:
+    return OrganizationService(db, user_id)
+
+
+def _runs(db: DatabaseDep, user_id: CurrentUser, org_id: UUID) -> RunService:
+    return RunService(db, user_id, org_id)
+
+
+Organizations = Annotated[OrganizationService, Depends(_organizations)]
+Runs = Annotated[RunService, Depends(_runs)]

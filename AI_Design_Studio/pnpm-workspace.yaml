@@ -1,0 +1,9 @@
+packages:
+  - apps/web
+  - packages/schemas
+  - packages/design-system
+
+# Dependencies may not run install scripts unless listed here.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

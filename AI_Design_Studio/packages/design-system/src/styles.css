@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "./generated/tokens.css";
+
+@source "./components";
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}

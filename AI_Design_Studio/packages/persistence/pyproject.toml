@@ -1,0 +1,16 @@
+[project]
+name = "studio-persistence"
+version = "0.1.0"
+description = "Tenant-scoped database access"
+requires-python = ">=3.13"
+dependencies = [
+  "studio-schemas",
+  "psycopg[binary,pool]>=3.3,<4",
+]
+
+[tool.uv.sources]
+studio-schemas = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
