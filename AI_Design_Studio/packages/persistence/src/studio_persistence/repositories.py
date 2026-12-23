@@ -282,6 +282,21 @@ async def list_approvals(conn: Connection, org_id: UUID, run_id: UUID) -> list[A
     return [Approval.model_validate(r) for r in rows]
 
 
+async def list_pending_approvals(
+    conn: Connection, org_id: UUID, project_id: UUID
+) -> list[Approval]:
+    """Across all runs of a project, newest deliverable first."""
+    rows = await fetch_all(
+        conn,
+        "select p.id, p.run_id, p.artifact_id, p.status, p.comment, p.decided_by, p.decided_at,"
+        " p.created_at from studio.approvals p join studio.artifacts a on a.id = p.artifact_id"
+        " where p.organization_id = %s and a.project_id = %s and p.status = 'pending'"
+        " order by a.kind, a.version desc limit 100",
+        (org_id, project_id),
+    )
+    return [Approval.model_validate(r) for r in rows]
+
+
 async def get_approval_for_artifact(conn: Connection, artifact_id: UUID) -> Approval | None:
     row = await fetch_one(
         conn,

@@ -8,7 +8,9 @@ Monorepo, tenancy, sign-in, contracts, run engine, design tokens, CI, and the br
 
 **Exit check:** a person submits a brief, sends one draft back, approves the next, and no other organization can see any of it.
 
-**Still to do before calling it live:** connect a hosted Supabase project, add an Anthropic key, and judge real Claude output. The flow has been run in a browser with the built containers and a local Supabase, but Claude's answers were stand-ins.
+**Checked on every pull request:** unit, database and contract tests, a browser run of the exit check on a real local Supabase, and the container builds. Claude's answers are fake in all of them.
+
+**Still to do before calling it live:** connect a hosted Supabase project, add an Anthropic key, and judge real Claude output.
 
 ## Phase 2: Strategy and copy
 

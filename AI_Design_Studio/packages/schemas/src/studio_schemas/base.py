@@ -1,14 +1,28 @@
 """Conventions every contract follows."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+
+
+def _has_null(value: Any) -> bool:
+    if isinstance(value, str):
+        return "\x00" in value
+    return isinstance(value, list) and any(_has_null(v) for v in value)
 
 
 class Contract(BaseModel):
     """Unknown fields are rejected and instances are immutable."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=True)
+
+    @field_validator("*")
+    @classmethod
+    def _storable_text(cls, value: Any) -> Any:
+        """PostgreSQL cannot store a null character, so refuse it at the boundary."""
+        if _has_null(value):
+            raise ValueError("Text cannot contain null characters")
+        return value
 
 
 type ShortText = Annotated[str, StringConstraints(min_length=1, max_length=120)]

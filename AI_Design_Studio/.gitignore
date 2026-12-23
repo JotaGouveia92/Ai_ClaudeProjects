@@ -19,3 +19,4 @@ infrastructure/supabase/.temp/
 infrastructure/supabase/.branches/
 
 infrastructure/supabase/signing_keys.json
+e2e/test-results/

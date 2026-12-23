@@ -25,7 +25,7 @@ packages/
 infrastructure/
   supabase/         Migrations and local configuration
   docker/           Container images and compose file
-docs/  scripts/  tests/
+docs/  scripts/  tests/  e2e/
 ```
 
 ## Run it locally
@@ -59,4 +59,9 @@ pnpm dev          # http://localhost:3000
 ```bash
 eval "$(scripts/test-db.sh)"   # throwaway PostgreSQL for the isolation and workflow tests
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm e2e                       # browser tests, after the build. Stop your local Supabase first
 ```
+
+`pnpm e2e` starts its own throwaway Supabase and a fake Claude, so it needs no key. The first time, run `pnpm --filter @studio/e2e exec playwright install chromium`.
+
+GitHub runs all of this on every pull request that touches the studio. Require the check named **AI Design Studio checks** on `main`.

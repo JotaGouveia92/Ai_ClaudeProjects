@@ -1,7 +1,7 @@
 import builtins
 from uuid import UUID
 
-from psycopg.errors import UniqueViolation
+from psycopg.errors import ProgramLimitExceeded, UniqueViolation
 from studio_persistence import Database, UserScope
 from studio_persistence import repositories as repo
 from studio_persistence.database import Connection
@@ -48,6 +48,12 @@ class OrganizationService:
                 return await require_member(conn, self._user_id, org_id)
         except UniqueViolation as exc:
             raise ApiError(409, "slug_taken", "That address is already in use") from exc
+        except ProgramLimitExceeded as exc:
+            raise ApiError(
+                403,
+                "organization_limit_reached",
+                "You already own the maximum number of organizations",
+            ) from exc
 
     async def list_projects(self, org_id: UUID) -> builtins.list[Project]:
         async with self._db.transaction(self._scope) as conn:

@@ -74,9 +74,10 @@ stateDiagram-v2
 - **Starting is idempotent.** The form carries a key, so a double click starts one run.
 - **Claims are leases.** The worker renews its lease while it works. If it dies, another worker takes over from the last checkpoint. A worker that lost its lease cannot write.
 - **Steps do not repeat paid calls.** Each step looks for its own earlier result before calling Claude.
-- **State holds ids, not content.** LangGraph checkpoints have no row level security, so client content stays in tenant tables.
+- **State holds ids, not content.** LangGraph checkpoints have no row level security, so client content stays in tenant tables. That includes a reviewer's comment, which the next step loads by itself. A test searches the checkpoint tables for client text.
 - **Decisions cannot be lost.** Deciding and pausing lock the same row, so a decision made while the worker is still pausing resumes the run.
-- **Failures are sorted.** Outages and rate limits retry with growing delays, up to four attempts. Refusals, invalid output and spent budgets stop at once with a stable code.
+- **Failures are sorted.** Outages and rate limits retry with growing delays, up to four attempts. Refusals, invalid output, spent budgets and data the database cannot store stop at once with a stable code, so none of them is paid for twice.
+- **A person approves what they see.** A project can have several runs waiting. The page pairs each approval with the version it belongs to, and shows them all.
 
 ## Agents
 
@@ -101,7 +102,7 @@ Because deletion is blocked, removing a client's data on request needs a deliber
 
 ## Contracts
 
-Pydantic models in `packages/schemas` are the source. FastAPI publishes them as OpenAPI, and TypeScript types are generated from that, so a changed field breaks the web build instead of a customer's page. Unknown fields are rejected. Errors use one shape (RFC 9457) with a stable `code` and a request id. CI regenerates everything and fails on a difference.
+Pydantic models in `packages/schemas` are the source. FastAPI publishes them as OpenAPI, and TypeScript types are generated from that, so a changed field breaks the web build instead of a customer's page. Unknown fields and null characters, which PostgreSQL cannot store, are rejected. Errors use one shape (RFC 9457) with a stable `code` and a request id. CI regenerates everything and fails on a difference.
 
 ## Design system and Figma
 
@@ -114,7 +115,7 @@ Figma follows the file, not the other way round. The sync itself is phase 3: a j
 - **Tokens:** asymmetric signatures only (ES256 or RS256), with issuer, audience and expiry checked.
 - **Browser:** per-request nonce policy with no inline scripts, HttpOnly SameSite cookies, no framing, no cross-origin API access.
 - **Secrets:** one environment file per process. The web build scans every file a browser downloads for keys. Logs are redacted by field name and by pattern.
-- **Abuse:** 64 KB request limit, three active runs per organization, a monthly token limit, idempotency keys.
+- **Abuse:** 64 KB request limit, three active runs per organization, a monthly token limit, three owned organizations per person, idempotency keys.
 - **Supply chain:** lockfiles enforced, install scripts blocked by default, CI actions pinned by commit, containers run unprivileged and read-only.
 
 ## Observability
@@ -128,4 +129,5 @@ Run events and token use are append-only tables, which gives people a timeline a
 - The page polls every three seconds while an agent works. Streaming comes in phase 2.
 - Inviting members, cancelling a run and archiving a project have no interface yet.
 - The token limit is checked before each call, so runs in parallel can pass it by a few calls.
+- Sign-up is open, so the organization limit holds per email address, not per human being.
 - There is no per-person rate limit in the API. Put one at the edge before a public launch.

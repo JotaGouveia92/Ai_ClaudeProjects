@@ -13,6 +13,7 @@ import psycopg
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 from studio_agents import Generation
@@ -20,6 +21,7 @@ from studio_api.app import create_app
 from studio_api.auth import TokenVerifier
 from studio_api.settings import ApiSettings
 from studio_orchestration import LLMUsage, RunnerSettings, TransientLLMError, WorkflowRunner
+from studio_persistence import InvalidDataError
 from studio_schemas import CreativeBrief
 
 pytestmark = pytest.mark.db
@@ -210,6 +212,74 @@ async def test_brief_is_drafted_revised_and_approved(studio: Harness) -> None:
     ]
 
 
+async def test_checkpoints_hold_no_client_content(studio: Harness) -> None:
+    """They have no row level security, so they may hold ids and counters only."""
+    run = await studio.start()
+    await studio.runner.run_once()
+    await studio.decide(run["id"], "rejected", "MARKER-FEEDBACK")
+    await studio.runner.run_once()
+    assert "MARKER-FEEDBACK" in studio.llm.requests[1]
+    with psycopg.connect(studio.test_db.admin) as conn:
+        dump = " ".join(
+            str(row[0])
+            for table in ("checkpoints", "checkpoint_blobs", "checkpoint_writes")
+            for row in conn.execute(
+                sql.SQL("select encode(convert_to(t::text, 'UTF8'), 'escape') from {} t").format(
+                    sql.Identifier("langgraph", table)
+                )
+            )
+        )
+    assert run["id"] in dump
+    # bytea columns print as hex inside a row, so look for both forms.
+    for text in ("MARKER-FEEDBACK", SUBMISSION["business_name"], "Draft 1"):
+        assert text not in dump
+        assert text.encode().hex() not in dump
+
+
+async def test_null_characters_are_refused_before_a_run_starts(studio: Harness) -> None:
+    error = await studio.call(
+        "POST",
+        f"{studio.project}/runs",
+        status=422,
+        json={"brief": SUBMISSION | {"goal": "Sell\x00bread"}},
+        headers={"Idempotency-Key": uuid4().hex},
+    )
+    assert error["code"] == "validation_error"
+
+
+async def test_unstorable_data_is_not_paid_for_again(studio: Harness) -> None:
+    run = await studio.start()
+    studio.llm.failures = [InvalidDataError("unsupported Unicode escape sequence")]
+    await studio.runner.run_once()
+    final = await studio.run_status(run["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "internal_error")
+
+
+async def test_pending_approvals_cover_every_run_in_the_project(studio: Harness) -> None:
+    first, second = await studio.start(), await studio.start()
+    await studio.runner.run_once()
+    await studio.runner.run_once()
+    await studio.decide(first["id"], "rejected", "Again")
+    await studio.runner.run_once()
+    pending = await studio.call("GET", f"{studio.project}/approvals")
+    artifacts = await studio.call("GET", f"{studio.project}/artifacts")
+    versions = {a["id"]: (a["run_id"], a["version"]) for a in artifacts}
+    assert [versions[p["artifact_id"]] for p in pending] == [(first["id"], 3), (second["id"], 2)]
+
+
+async def test_a_person_can_own_three_organizations(studio: Harness) -> None:
+    async def attempt() -> int:
+        response = await studio.http.post(
+            "/v1/organizations",
+            json={"name": "More", "slug": f"m-{uuid4().hex[:10]}"},
+            headers=studio.headers(),
+        )
+        return response.status_code
+
+    codes = await asyncio.gather(*(attempt() for _ in range(5)))  # The harness already made one.
+    assert sorted(codes) == [201, 201, 403, 403, 403]
+
+
 async def test_decision_is_final(studio: Harness) -> None:
     run = await studio.start()
     await studio.runner.run_once()
@@ -329,6 +399,7 @@ async def test_outsiders_get_404_everywhere(studio: Harness) -> None:
         studio.project,
         f"{studio.project}/artifacts",
         f"{studio.project}/runs",
+        f"{studio.project}/approvals",
         f"{studio.org}/runs/{run['id']}",
         f"{studio.org}/runs/{run['id']}/events",
         f"{studio.org}/runs/{run['id']}/approvals",
