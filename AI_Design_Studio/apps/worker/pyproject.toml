@@ -1,0 +1,26 @@
+[project]
+name = "studio-worker"
+version = "0.1.0"
+description = "Background worker. The only process that holds the Anthropic key"
+requires-python = ">=3.13"
+dependencies = [
+  "studio-orchestration",
+  "studio-observability",
+  "studio-persistence",
+  "anthropic>=2.25,<3",
+  "langgraph-checkpoint-postgres>=3.3,<4",
+  "psycopg[binary,pool]>=3.3,<4",
+  "pydantic-settings>=2.16,<3",
+]
+
+[project.scripts]
+studio-worker = "studio_worker.main:main"
+
+[tool.uv.sources]
+studio-orchestration = { workspace = true }
+studio-observability = { workspace = true }
+studio-persistence = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"

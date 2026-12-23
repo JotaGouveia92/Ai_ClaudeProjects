@@ -1,0 +1,94 @@
+"""Worker entry point. Runs `worker_concurrency` claim loops until told to stop."""
+
+import asyncio
+import os
+import signal
+import socket
+from uuid import uuid4
+
+from anthropic import AsyncAnthropic
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow, dict_row
+from psycopg_pool import AsyncConnectionPool
+from studio_observability import configure_observability, get_logger
+from studio_orchestration import ClaudeGateway, RunnerSettings, WorkflowRunner
+from studio_persistence import Database
+
+from studio_worker.settings import WorkerSettings
+
+log = get_logger(__name__)
+
+
+async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
+    key = settings.anthropic_api_key
+    client = AsyncAnthropic(api_key=key.get_secret_value()) if key else AsyncAnthropic()
+    db = Database(str(settings.worker_database_url), max_size=settings.worker_concurrency * 2 + 2)
+    checkpoint_dsn = settings.worker_checkpoint_database_url or settings.worker_database_url
+    checkpoints: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
+        str(checkpoint_dsn),
+        min_size=1,
+        max_size=settings.worker_concurrency + 1,
+        open=False,
+        kwargs={
+            "autocommit": True,
+            "row_factory": dict_row,
+            "options": "-c search_path=langgraph",
+        },
+    )
+    async with client, checkpoints:
+        await db.open()
+        try:
+            saver = AsyncPostgresSaver(checkpoints)
+            await saver.setup()
+
+            async def loop(index: int) -> None:
+                runner = WorkflowRunner(
+                    db,
+                    saver,
+                    lambda meter: ClaudeGateway(
+                        client, model=settings.anthropic_model, meter=meter
+                    ),
+                    RunnerSettings(
+                        worker_id=f"{socket.gethostname()}:{os.getpid()}:{index}:{uuid4().hex[:8]}"
+                    ),
+                )
+                while not stop.is_set():
+                    try:
+                        busy = await runner.run_once()
+                    except Exception:
+                        log.exception("claim_loop_error")
+                        busy = False
+                    if not busy:
+                        try:
+                            await asyncio.wait_for(stop.wait(), settings.worker_poll_seconds)
+                        except TimeoutError:
+                            continue
+
+            log.info("worker_started", concurrency=settings.worker_concurrency)
+            await asyncio.gather(*(loop(i) for i in range(settings.worker_concurrency)))
+            log.info("worker_stopped")
+        finally:
+            await db.close()
+
+
+def main() -> None:
+    settings = WorkerSettings()
+    configure_observability(
+        "studio-worker",
+        environment=settings.environment,
+        log_level=settings.log_level,
+        otlp_endpoint=settings.otel_exporter_otlp_endpoint,
+    )
+
+    async def run() -> None:
+        stop = asyncio.Event()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            asyncio.get_running_loop().add_signal_handler(sig, stop.set)
+        await serve(settings, stop)
+
+    asyncio.run(run())
+
+
+if __name__ == "__main__":
+    main()

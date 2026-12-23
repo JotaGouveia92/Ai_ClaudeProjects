@@ -1,0 +1,17 @@
+[project]
+name = "studio-agents"
+version = "0.1.0"
+description = "Specialised agents: role, typed input/output, validation rules"
+requires-python = ">=3.13"
+dependencies = [
+  "studio-schemas",
+  "studio-prompts",
+]
+
+[tool.uv.sources]
+studio-schemas = { workspace = true }
+studio-prompts = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"

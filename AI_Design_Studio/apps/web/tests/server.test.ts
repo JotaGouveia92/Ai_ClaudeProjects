@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+
+import { describeRun } from "@/components/run-status";
+import { contentSecurityPolicy } from "@/server/csp";
+import { env } from "@/server/env";
+
+const valid = {
+  APP_URL: "https://studio.example",
+  STUDIO_API_URL: "http://api:8000",
+  SUPABASE_URL: "https://x.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
+};
+
+describe("environment", () => {
+  it("accepts a complete configuration", () => {
+    expect(env(valid)).toEqual(valid);
+  });
+
+  it("refuses a Supabase secret key and does not print it", () => {
+    const attempt = () => env({ ...valid, SUPABASE_PUBLISHABLE_KEY: "sb_secret_abc" });
+    expect(attempt).toThrow(/publishable key/);
+    expect(attempt).not.toThrow(/sb_secret_abc/);
+  });
+
+  it("names every missing variable", () => {
+    expect(() => env({})).toThrow(/APP_URL.*STUDIO_API_URL.*SUPABASE_URL/);
+  });
+});
+
+describe("content security policy", () => {
+  it("allows no inline or evaluated code in production", () => {
+    const policy = contentSecurityPolicy("abc", false);
+    expect(policy).toContain("'nonce-abc'");
+    expect(policy).not.toMatch(/unsafe/);
+    expect(policy).toContain("frame-ancestors 'none'");
+  });
+});
+
+describe("run status", () => {
+  it("explains a known failure and falls back for an unknown one", () => {
+    const failed = (error_code: string) => describeRun({ status: "failed", error_code }).next;
+    expect(failed("monthly_token_limit_reached")).toContain("monthly AI allowance");
+    expect(failed("something_new")).toContain("could not be completed");
+  });
+});

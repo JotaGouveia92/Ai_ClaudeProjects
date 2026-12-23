@@ -1,0 +1,28 @@
+# Local Supabase stack: `pnpm dlx supabase start --workdir infrastructure`
+project_id = "ai-design-studio"
+
+[api]
+enabled = true
+port = 54321
+# `studio` is deliberately absent: tenant tables are reachable only through the API service.
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 100
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/confirm"]
+jwt_expiry = 3600
+minimum_password_length = 12
+# Asymmetric signing, so the API verifies tokens with a public key and holds no secret.
+# Create the file once with: supabase gen signing-key --algorithm ES256
+signing_keys_path = "./signing_keys.json"
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true

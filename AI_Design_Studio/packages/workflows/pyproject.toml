@@ -1,0 +1,18 @@
+[project]
+name = "studio-workflows"
+version = "0.1.0"
+description = "LangGraph workflows with persisted state and approval gates"
+requires-python = ">=3.13"
+dependencies = [
+  "studio-schemas",
+  "studio-agents",
+  "langgraph>=1.3,<2",
+]
+
+[tool.uv.sources]
+studio-schemas = { workspace = true }
+studio-agents = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"

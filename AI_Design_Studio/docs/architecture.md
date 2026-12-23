@@ -1,0 +1,131 @@
+# Architecture
+
+## What the platform has to do
+
+Turn a client's brief into a finished website through specialised AI agents, for many client organizations at once, with a person approving each stage. Three properties drive the design:
+
+- **One organization must never see another's work,** even when application code has a bug.
+- **Agent output is untrusted until it is validated,** and final only once a person approves it.
+- **Work takes minutes to days.** Runs wait for people, so they must survive restarts and deploys.
+
+## System
+
+```mermaid
+flowchart LR
+  B[Browser] -->|HttpOnly session cookie| W[web<br/>Next.js server]
+  W -->|person's access token| A[api<br/>FastAPI]
+  W --> S[Supabase Auth]
+  A -->|public keys| S
+  A -->|studio_api role, RLS| D[(PostgreSQL)]
+  K[worker<br/>LangGraph] -->|studio_worker role, RLS| D
+  K -->|Anthropic key| C[Claude API]
+```
+
+The browser talks only to the Next.js server. The API and worker never call each other: the API queues a run in PostgreSQL and the worker claims it.
+
+| Process  | Holds                                                | Cannot do                                                         |
+| -------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
+| Browser  | Nothing readable by scripts                          | Reach the API, database or Claude                                 |
+| `web`    | Session cookies in transit, Supabase publishable key | Reach the database or Claude                                      |
+| `api`    | Password for `studio_api`                            | Call Claude (no key, no SDK installed), bypass row level security |
+| `worker` | Anthropic key, password for `studio_worker`          | Bypass row level security, read a tenant without naming it        |
+
+The Supabase secret key, which bypasses row level security, is used nowhere.
+
+## Packages
+
+Dependencies point one way, and `import-linter` fails the build when they do not:
+
+`worker → orchestration → workflows → agents → prompts → schemas`
+
+- `agents` is pure definition and validation. It knows a `StructuredLLM` protocol, not Anthropic.
+- `workflows` decides order and approval gates. It reaches storage through a `WorkflowServices` protocol.
+- `orchestration` implements both protocols, and is the only package that imports the Anthropic SDK.
+- `api` may not import any of these. Its routes may not import the database driver either: they call services, which hold the business rules.
+
+## Tenancy
+
+An organization is the tenant. People join through memberships with a role: owner, admin and editor can write, viewer can only read. Isolation has four layers:
+
+1. **Service checks** give people a clear answer. Another tenant's data answers 404, so ids cannot be probed.
+2. **Row level security** runs in every query. A transaction sets who is asking, and policies look up membership. With nothing set, queries return no rows.
+3. **Column grants** limit writes. The API role cannot change a token limit, a membership or the text of a brief, even in its own organization.
+4. **Composite foreign keys** include the organization id, so a row cannot reference another tenant's project.
+
+Tables live in a `studio` schema that Supabase's Data API does not expose, and its public roles have no privileges there. The worker's one cross-tenant operation is a database function that claims the next run and returns two ids.
+
+`tests/test_tenant_isolation.py` attacks the database directly, below the application code. It also fails if a new table arrives without row level security.
+
+## A run, step by step
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued: person submits a brief
+  queued --> running: worker claims it
+  running --> awaiting_approval: draft saved
+  awaiting_approval --> queued: person decides
+  running --> queued: temporary failure, retried later
+  running --> succeeded: approved
+  running --> failed: not recoverable
+  succeeded --> [*]
+  failed --> [*]
+```
+
+- **Starting is idempotent.** The form carries a key, so a double click starts one run.
+- **Claims are leases.** The worker renews its lease while it works. If it dies, another worker takes over from the last checkpoint. A worker that lost its lease cannot write.
+- **Steps do not repeat paid calls.** Each step looks for its own earlier result before calling Claude.
+- **State holds ids, not content.** LangGraph checkpoints have no row level security, so client content stays in tenant tables.
+- **Decisions cannot be lost.** Deciding and pausing lock the same row, so a decision made while the worker is still pausing resumes the run.
+- **Failures are sorted.** Outages and rate limits retry with growing delays, up to four attempts. Refusals, invalid output and spent budgets stop at once with a stable code.
+
+## Agents
+
+An agent is an `AgentSpec`: role, typed input, typed output, prompt version and at least one validation rule. An agent without rules cannot be constructed. Every call goes through the same path:
+
+1. Validate the input.
+2. Check the organization's monthly token limit.
+3. Call Claude with the output schema enforced by the API.
+4. Record token use, including for answers that turn out unusable.
+5. Check the stop reason, validate against the Pydantic model, then run the agent's own rules.
+6. If a rule fails, send the problem back once. If it fails again, stop.
+
+Client text is sent as data in the user message, never mixed into the system prompt. The current agent has no tools, so text that tries to instruct it has nothing to act on. The interface renders agent output as plain text.
+
+**Model.** The default is `claude-opus-5-6` at medium effort, set by `ANTHROPIC_MODEL`. Anthropic keeps requests to this model for 30 days, which belongs in your privacy terms with clients. Server-side fallback is on: if a safety classifier declines a request, Anthropic retries it on another permitted model, and the model that answered is stored with the result.
+
+## Deliverables
+
+Every output is a numbered version that records its model, prompt version and run. Database triggers, which apply to every role including the table owner, make content immutable from creation, decisions final, and deletion impossible. A revision is a new version. Prompts work the same way: released files are locked by hash, and the worker refuses to load an edited one.
+
+Because deletion is blocked, removing a client's data on request needs a deliberate, audited procedure. It is in phase 5 of the plan and must exist before real clients use the platform.
+
+## Contracts
+
+Pydantic models in `packages/schemas` are the source. FastAPI publishes them as OpenAPI, and TypeScript types are generated from that, so a changed field breaks the web build instead of a customer's page. Unknown fields are rejected. Errors use one shape (RFC 9457) with a stable `code` and a request id. CI regenerates everything and fails on a difference.
+
+## Design system and Figma
+
+`packages/design-system/tokens/tokens.json` is the canonical source, in the W3C design token format that Figma tools exchange. It generates the CSS variables and Tailwind theme. Tailwind's own palette, type scale, radii and container widths are removed, so a class outside the system does nothing. A test rejects arbitrary values in components and pages, and checks contrast in light and dark themes.
+
+Figma follows the file, not the other way round. The sync itself is phase 3: a job that writes the tokens to Figma variables, and proposes a designer's Figma changes as a pull request.
+
+## Security summary
+
+- **Tokens:** asymmetric signatures only (ES256 or RS256), with issuer, audience and expiry checked.
+- **Browser:** per-request nonce policy with no inline scripts, HttpOnly SameSite cookies, no framing, no cross-origin API access.
+- **Secrets:** one environment file per process. The web build scans every file a browser downloads for keys. Logs are redacted by field name and by pattern.
+- **Abuse:** 64 KB request limit, three active runs per organization, a monthly token limit, idempotency keys.
+- **Supply chain:** lockfiles enforced, install scripts blocked by default, CI actions pinned by commit, containers run unprivileged and read-only.
+
+## Observability
+
+Logs are JSON with request, organization, run and trace ids. The API stores its trace context on the run, so a browser request and the worker's later Claude calls share one trace. Spans carry model, prompt version, token counts and timing, never prompts or outputs. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to export them.
+
+Run events and token use are append-only tables, which gives people a timeline and finance a ledger that does not depend on logs.
+
+## Known limits
+
+- The page polls every three seconds while an agent works. Streaming comes in phase 2.
+- Inviting members, cancelling a run and archiving a project have no interface yet.
+- The token limit is checked before each call, so runs in parallel can pass it by a few calls.
+- There is no per-person rate limit in the API. Put one at the edge before a public launch.
