@@ -10,7 +10,7 @@ from studio_schemas import Problem
 from studio_api.auth import TokenVerifier
 from studio_api.errors import install_error_handlers
 from studio_api.middleware import RequestContextMiddleware
-from studio_api.routes import health, organizations, runs
+from studio_api.routes import deliverables, health, organizations, runs
 from studio_api.settings import ApiSettings
 
 
@@ -43,6 +43,7 @@ def create_app(settings: ApiSettings, *, verifier: TokenVerifier | None = None) 
     app.include_router(health.router)
     app.include_router(organizations.router)
     app.include_router(runs.router)
+    app.include_router(deliverables.router)
     # No CORS: browsers never call this service. The Next.js server does.
     app.add_middleware(RequestContextMiddleware)
     FastAPIInstrumentor.instrument_app(app, excluded_urls="healthz,readyz")

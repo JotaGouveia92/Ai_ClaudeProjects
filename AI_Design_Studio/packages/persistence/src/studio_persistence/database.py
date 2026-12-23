@@ -25,6 +25,23 @@ class WorkerScope:
     organization_id: UUID
 
 
+class PrivilegedRoleError(Exception):
+    """The service was given an administrator's login instead of its own restricted role."""
+
+
+async def refuse_privileged_role(conn: AsyncConnection[Any]) -> None:
+    """Row level security and the protection of approved work do not bind the database owner."""
+    cursor = await conn.execute(
+        "select 1 from pg_roles r where r.rolname = current_user and (r.rolsuper or r.rolbypassrls"
+        " or exists (select from pg_namespace n where n.nspname = 'studio'"
+        " and pg_has_role(r.oid, n.nspowner, 'member')))"
+    )
+    privileged = await cursor.fetchone() is not None
+    await conn.rollback()
+    if privileged:
+        raise PrivilegedRoleError("connect as studio_api or studio_worker, not as an administrator")
+
+
 class Database:
     def __init__(self, dsn: str, *, max_size: int = 10) -> None:
         # prepare_threshold=None keeps this compatible with Supabase's transaction pooler.
@@ -33,6 +50,7 @@ class Database:
             min_size=1,
             max_size=max_size,
             open=False,
+            configure=refuse_privileged_role,
             kwargs={"row_factory": dict_row, "prepare_threshold": None},
         )
 

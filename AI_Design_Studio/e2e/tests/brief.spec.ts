@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
-const inbox = "http://127.0.0.1:54324/api/v1";
+const inbox = `${process.env.E2E_INBOX_URL}/api/v1`;
 
 async function signInLink(email: string): Promise<string> {
   let link: string | undefined;

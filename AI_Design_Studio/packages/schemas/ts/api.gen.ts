@@ -211,6 +211,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organizations/{org_id}/artifacts/{artifact_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Artifact Version */
+        post: operations["restoreArtifactVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/organizations/{org_id}/projects/{project_id}/recoveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Artifact Recoveries */
+        get: operations["listArtifactRecoveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -300,6 +334,44 @@ export interface components {
          * @enum {string}
          */
         ArtifactKind: "creative_brief";
+        /**
+         * ArtifactRecovery
+         * @description Audit record. `performed_by` is empty only when an operator used a backup.
+         */
+        ArtifactRecovery: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            method: components["schemas"]["RecoveryMethod"];
+            /** Source Artifact Id */
+            source_artifact_id: string | null;
+            /**
+             * Artifact Id
+             * Format: uuid
+             */
+            artifact_id: string;
+            /** Reason */
+            reason: string;
+            /** Performed By */
+            performed_by: string | null;
+            /**
+             * Performed At
+             * Format: date-time
+             */
+            performed_at: string;
+        };
+        /** ArtifactRestore */
+        ArtifactRestore: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * ArtifactStatus
          * @enum {string}
@@ -427,6 +499,11 @@ export interface components {
             name: components["schemas"]["ShortText"];
         };
         /**
+         * RecoveryMethod
+         * @enum {string}
+         */
+        RecoveryMethod: "restored_version" | "reinstated_from_backup";
+        /**
          * Role
          * @description What a member may do. The same rules are enforced again by database policies.
          * @enum {string}
@@ -489,7 +566,7 @@ export interface components {
          * RunEventType
          * @enum {string}
          */
-        RunEventType: "run.queued" | "run.started" | "run.succeeded" | "run.failed" | "run.retry_scheduled" | "artifact.created" | "approval.requested" | "approval.decided";
+        RunEventType: "run.queued" | "run.started" | "run.succeeded" | "run.failed" | "run.retry_scheduled" | "artifact.created" | "artifact.restored" | "approval.requested" | "approval.decided";
         /**
          * RunStatus
          * @enum {string}
@@ -988,6 +1065,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+            /** @description Problem details */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    restoreArtifactVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                artifact_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactRestore"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Artifact"];
+                };
+            };
+            /** @description Problem details */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listArtifactRecoveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactRecovery"][];
                 };
             };
             /** @description Problem details */

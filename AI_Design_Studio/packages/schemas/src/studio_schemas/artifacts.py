@@ -64,3 +64,25 @@ class Artifact(Contract):
     model: str
     prompt_ref: str
     created_at: datetime
+
+
+class ArtifactRestore(Contract):
+    reason: str = Field(min_length=1, max_length=2_000)
+
+
+class RecoveryMethod(StrEnum):
+    RESTORED_VERSION = "restored_version"
+    REINSTATED_FROM_BACKUP = "reinstated_from_backup"
+
+
+class ArtifactRecovery(Contract):
+    """Audit record. `performed_by` is empty only when an operator used a backup."""
+
+    id: UUID
+    project_id: UUID
+    method: RecoveryMethod
+    source_artifact_id: UUID | None
+    artifact_id: UUID
+    reason: str
+    performed_by: UUID | None
+    performed_at: datetime

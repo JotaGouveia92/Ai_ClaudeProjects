@@ -50,6 +50,19 @@ describe("project view", () => {
     expect(view.reference?.version).toBe(2);
   });
 
+  it("shows a restored version even when it comes from an older run", () => {
+    const view = projectView(
+      [run("second", "succeeded"), run("first", "succeeded")],
+      [
+        artifact("c", "first", 3, "approved"),
+        artifact("b", "second", 2, "approved"),
+        artifact("a", "first", 1, "approved"),
+      ],
+      [],
+    );
+    expect(view.reference?.version).toBe(3);
+  });
+
   it("lets a person start only when there is no run, or the last one failed", () => {
     expect(projectView([], [], []).canStart).toBe(true);
     expect(projectView([run("r", "failed")], [], []).canStart).toBe(true);

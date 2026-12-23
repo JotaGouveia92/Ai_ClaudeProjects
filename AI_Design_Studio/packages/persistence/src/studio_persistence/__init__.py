@@ -2,6 +2,19 @@
 
 from psycopg import DataError as InvalidDataError
 
-from studio_persistence.database import Database, UserScope, WorkerScope
+from studio_persistence.database import (
+    Database,
+    PrivilegedRoleError,
+    UserScope,
+    WorkerScope,
+    refuse_privileged_role,
+)
 
-__all__ = ["Database", "InvalidDataError", "UserScope", "WorkerScope"]
+__all__ = [
+    "Database",
+    "InvalidDataError",
+    "PrivilegedRoleError",
+    "UserScope",
+    "WorkerScope",
+    "refuse_privileged_role",
+]

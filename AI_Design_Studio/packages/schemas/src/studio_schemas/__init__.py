@@ -3,11 +3,14 @@
 from studio_schemas.artifacts import (
     Artifact,
     ArtifactKind,
+    ArtifactRecovery,
+    ArtifactRestore,
     ArtifactStatus,
     AudienceSegment,
     CreativeBrief,
     PageSection,
     ProjectBrief,
+    RecoveryMethod,
 )
 from studio_schemas.base import Contract
 from studio_schemas.errors import Problem
@@ -38,6 +41,8 @@ __all__ = [
     "ApprovalStatus",
     "Artifact",
     "ArtifactKind",
+    "ArtifactRecovery",
+    "ArtifactRestore",
     "ArtifactStatus",
     "AudienceSegment",
     "Contract",
@@ -49,6 +54,7 @@ __all__ = [
     "Project",
     "ProjectBrief",
     "ProjectCreate",
+    "RecoveryMethod",
     "Role",
     "Run",
     "RunCreate",

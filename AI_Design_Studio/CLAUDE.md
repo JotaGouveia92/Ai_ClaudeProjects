@@ -96,6 +96,9 @@ This repository is public. Never commit a key, a client's content or a real pers
 - Released prompts and applied migrations are never edited. Add `v2.md` and run
   `uv run python scripts/lock_prompts.py`, or add a new migration.
 - A new table needs row level security, policies for `studio_api` and `studio_worker`, column
-  grants, and an entry in `tests/test_tenant_isolation.py`.
+  grants, and an entry in `tests/test_tenant_isolation.py`. One that holds approved work or audit
+  records also needs the `always` guards from migration `20261223000003`.
+- A new setting that points a service at a database or an outside address must also be set in
+  `scripts/e2e.sh`, and an address checked in `scripts/e2e_guard.py`.
 - A new agent is an `AgentSpec` with a role, input, output, prompt and rules. Copy
   `packages/agents/src/studio_agents/brief_analyst.py`. Agents get no database or SDK access.

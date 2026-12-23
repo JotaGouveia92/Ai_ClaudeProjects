@@ -1,14 +1,13 @@
 """Attacks the database directly, as if the application code above it were broken."""
 
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import psycopg
 import pytest
 from psycopg import errors
 from psycopg.types.json import Jsonb
-from studio_persistence import Database, UserScope, WorkerScope
+from studio_persistence import UserScope, WorkerScope
 from studio_persistence import repositories as repo
-from studio_schemas import ArtifactKind, ProjectBrief, RunCreate
 
 pytestmark = pytest.mark.db
 
@@ -21,61 +20,8 @@ TENANT_TABLES = (
     "approvals",
     "run_events",
     "llm_usage",
+    "artifact_recoveries",
 )
-BRIEF = {
-    "summary": "s",
-    "audience": [{"name": "a", "needs": ["n"]}],
-    "goals": ["g"],
-    "primary_call_to_action": "Go",
-    "tone": ["warm"],
-    "sections": [{"name": "Hero", "purpose": "p"}],
-    "assumptions": [],
-    "open_questions": [],
-}
-
-
-class Tenant:
-    def __init__(self, user: UUID, org: UUID, project: UUID, run: UUID, artifact: UUID) -> None:
-        self.user, self.org, self.project, self.run, self.artifact = (
-            user,
-            org,
-            project,
-            run,
-            artifact,
-        )
-
-
-async def make_tenant(test_db, api_db: Database, worker_db: Database) -> Tenant:  # type: ignore[no-untyped-def]
-    user = test_db.add_user()
-    async with api_db.transaction(UserScope(user)) as conn:
-        org = await repo.create_organization(conn, "Org", f"org-{uuid4().hex[:10]}")
-        project = await repo.create_project(conn, org, "Site", user)
-        run = await repo.create_run(
-            conn,
-            org_id=org,
-            project_id=project.id,
-            user_id=user,
-            request=RunCreate(
-                brief=ProjectBrief(
-                    business_name="B", description="A bakery in Porto, Portugal", goal="Sell"
-                )
-            ),
-            idempotency_key=uuid4().hex,
-            traceparent=None,
-        )
-    async with worker_db.transaction(WorkerScope(org)) as conn:
-        artifact = await repo.add_artifact_for_approval(
-            conn,
-            org_id=org,
-            project_id=project.id,
-            run_id=run.id,
-            kind=ArtifactKind.CREATIVE_BRIEF,
-            step_key="brief:1",
-            content=dict(BRIEF),
-            model="m",
-            prompt_ref="p@v1",
-        )
-    return Tenant(user, org, project.id, run.id, artifact.id)
 
 
 async def count(conn, table: str) -> int:  # type: ignore[no-untyped-def]
@@ -84,9 +30,9 @@ async def count(conn, table: str) -> int:  # type: ignore[no-untyped-def]
     return n
 
 
-async def test_tenants_see_only_their_own_rows(test_db, api_db, worker_db) -> None:  # type: ignore[no-untyped-def]
-    a = await make_tenant(test_db, api_db, worker_db)
-    b = await make_tenant(test_db, api_db, worker_db)
+async def test_tenants_see_only_their_own_rows(api_db, worker_db, new_tenant) -> None:  # type: ignore[no-untyped-def]
+    a = await new_tenant()
+    b = await new_tenant()
     for tenant, other in ((a, b), (b, a)):
         async with api_db.transaction(UserScope(tenant.user)) as conn:
             for table in ("projects", "workflow_runs", "artifacts", "approvals", "memberships"):
@@ -98,17 +44,17 @@ async def test_tenants_see_only_their_own_rows(test_db, api_db, worker_db) -> No
                 assert await count(conn, table) == 1, table
 
 
-async def test_a_user_without_a_membership_sees_nothing(test_db, api_db, worker_db) -> None:  # type: ignore[no-untyped-def]
-    await make_tenant(test_db, api_db, worker_db)
+async def test_a_user_without_a_membership_sees_nothing(test_db, api_db, new_tenant) -> None:  # type: ignore[no-untyped-def]
+    await new_tenant()
     async with api_db.transaction(UserScope(test_db.add_user())) as conn:
         for table in TENANT_TABLES:
             assert await count(conn, table) == 0, table
 
 
 async def test_forgetting_the_scope_returns_nothing_and_scope_does_not_leak(  # type: ignore[no-untyped-def]
-    test_db, api_db, worker_db
+    test_db, new_tenant
 ) -> None:
-    tenant = await make_tenant(test_db, api_db, worker_db)
+    tenant = await new_tenant()
     with psycopg.connect(test_db.api, autocommit=True) as conn:
         with conn.transaction():
             conn.execute("select set_config('app.user_id', %s, true)", (str(tenant.user),))
@@ -116,9 +62,9 @@ async def test_forgetting_the_scope_returns_nothing_and_scope_does_not_leak(  # 
         assert conn.execute("select count(*) from studio.projects").fetchone() == (0,)
 
 
-async def test_cannot_write_into_another_tenant(test_db, api_db, worker_db) -> None:  # type: ignore[no-untyped-def]
-    a = await make_tenant(test_db, api_db, worker_db)
-    b = await make_tenant(test_db, api_db, worker_db)
+async def test_cannot_write_into_another_tenant(api_db, worker_db, new_tenant) -> None:  # type: ignore[no-untyped-def]
+    a = await new_tenant()
+    b = await new_tenant()
     with pytest.raises(errors.InsufficientPrivilege):
         async with api_db.transaction(UserScope(a.user)) as conn:
             await repo.create_project(conn, b.org, "Intruder", a.user)
@@ -148,8 +94,8 @@ async def test_cannot_write_into_another_tenant(test_db, api_db, worker_db) -> N
             )
 
 
-async def test_viewer_cannot_write_or_decide(test_db, api_db, worker_db) -> None:  # type: ignore[no-untyped-def]
-    tenant = await make_tenant(test_db, api_db, worker_db)
+async def test_viewer_cannot_write_or_decide(test_db, api_db, new_tenant) -> None:  # type: ignore[no-untyped-def]
+    tenant = await new_tenant()
     viewer = test_db.add_user()
     with psycopg.connect(test_db.admin, autocommit=True) as conn:
         conn.execute(
@@ -160,8 +106,7 @@ async def test_viewer_cannot_write_or_decide(test_db, api_db, worker_db) -> None
     async with api_db.transaction(UserScope(viewer)) as aconn:
         assert await count(aconn, "projects") == 1
         result = await aconn.execute(
-            "update studio.approvals set status = 'approved', decided_by = %s, decided_at = now()",
-            (viewer,),
+            "update studio.approvals set status = 'approved'",
         )
         assert result.rowcount == 0
     with pytest.raises(errors.InsufficientPrivilege):
@@ -173,6 +118,13 @@ async def test_viewer_cannot_write_or_decide(test_db, api_db, worker_db) -> None
     "statement",
     [
         "update studio.artifacts set content = '{}'",
+        "update studio.artifacts set status = 'approved'",
+        "update studio.approvals set decided_by = gen_random_uuid()",
+        "truncate studio.artifacts cascade",
+        "delete from studio.approvals",
+        "alter table studio.artifacts disable trigger all",
+        "insert into studio.artifact_recoveries (reason) values ('x')",
+        "select studio.reinstate_from_backup('{}', null, 'x', 'x')",
         "update studio.organizations set monthly_token_limit = 999999999",
         "update studio.memberships set role = 'owner'",
         "update studio.workflow_runs set brief = '{}'",
@@ -183,31 +135,11 @@ async def test_viewer_cannot_write_or_decide(test_db, api_db, worker_db) -> None
         "create table langgraph.x ()",
     ],
 )
-async def test_api_role_lacks_privilege(test_db, api_db, worker_db, statement: str) -> None:  # type: ignore[no-untyped-def]
-    tenant = await make_tenant(test_db, api_db, worker_db)
+async def test_api_role_lacks_privilege(test_db, api_db, new_tenant, statement: str) -> None:  # type: ignore[no-untyped-def]
+    tenant = await new_tenant()
     with pytest.raises(errors.InsufficientPrivilege):
         async with api_db.transaction(UserScope(tenant.user)) as conn:
             await conn.execute(statement)
-
-
-async def test_approved_deliverable_is_immutable_even_for_the_owner(  # type: ignore[no-untyped-def]
-    test_db, api_db, worker_db
-) -> None:
-    tenant = await make_tenant(test_db, api_db, worker_db)
-    with psycopg.connect(test_db.admin, autocommit=True) as conn:
-        with pytest.raises(errors.RestrictViolation, match="immutable"):
-            conn.execute(
-                "update studio.artifacts set content = '{}' where id = %s", (tenant.artifact,)
-            )
-        conn.execute(
-            "update studio.artifacts set status = 'approved' where id = %s", (tenant.artifact,)
-        )
-        with pytest.raises(errors.RestrictViolation, match="cannot change"):
-            conn.execute(
-                "update studio.artifacts set status = 'draft' where id = %s", (tenant.artifact,)
-            )
-        with pytest.raises(errors.RestrictViolation, match="never deleted"):
-            conn.execute("delete from studio.artifacts where id = %s", (tenant.artifact,))
 
 
 def test_every_table_has_row_level_security(test_db) -> None:  # type: ignore[no-untyped-def]

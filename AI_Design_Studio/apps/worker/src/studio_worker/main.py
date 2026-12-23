@@ -13,7 +13,7 @@ from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 from studio_observability import configure_observability, get_logger
 from studio_orchestration import ClaudeGateway, RunnerSettings, WorkflowRunner
-from studio_persistence import Database
+from studio_persistence import Database, refuse_privileged_role
 
 from studio_worker.settings import WorkerSettings
 
@@ -30,6 +30,7 @@ async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
         min_size=1,
         max_size=settings.worker_concurrency + 1,
         open=False,
+        configure=refuse_privileged_role,
         kwargs={
             "autocommit": True,
             "row_factory": dict_row,

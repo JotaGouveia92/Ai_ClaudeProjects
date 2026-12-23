@@ -117,6 +117,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @studio/e2e exec playwright install --with-deps chromium
       - run: pnpm --filter @studio/web build
+      # If the tests ever read these, they cannot connect and the job fails.
+      - name: Leave settings behind that the browser tests must ignore
+        run: |
+          for app in api worker; do
+            for name in API_DATABASE_URL WORKER_DATABASE_URL WORKER_CHECKPOINT_DATABASE_URL; do
+              echo "$name=postgresql://nobody:nothing@db.invalid/postgres"
+            done > "apps/$app/.env"
+          done
       - name: Sign in, submit a brief and approve it on a real Supabase
         run: scripts/e2e.sh
 
