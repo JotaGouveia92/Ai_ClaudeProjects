@@ -2,6 +2,8 @@
 
 2026-12-23, commit `f7102ac` on `main`
 
+**Update, 2026-12-24:** the two defects described here are fixed in [PR #6](https://github.com/JotaGouveia92/Ai_ClaudeProjects/pull/6), which waits for the owner's approval. The rest is unchanged.
+
 The foundation is complete on `main` and ready to start the real Anthropic integration. It is not ready for real clients. No real Claude output has been produced yet, and two defects in the Claude path should be fixed before the first live evaluation.
 
 ## Where each requested point is answered

@@ -2,7 +2,7 @@
 
 2026-12-23, based on commit `f7102ac`
 
-**Proposal, not started and not approved. Assessment: READY WITH CONDITIONS,** explained at the end. Phase 3 takes a client's brief to an approved page design using real Claude output, with a person approving every stage. It works on its own or connected to Figma in both directions.
+**Status on 2026-12-24: the owner authorized Stage A only (PRs 1 and 2).** They are open as [#6](https://github.com/JotaGouveia92/Ai_ClaudeProjects/pull/6) and [#7](https://github.com/JotaGouveia92/Ai_ClaudeProjects/pull/7) and wait for the owner's approval. Stages B, C and D are not authorized. The rest of this document is the proposal as reviewed on 2026-12-23, assessed READY WITH CONDITIONS as explained at the end. Phase 3 takes a client's brief to an approved page design using real Claude output, with a person approving every stage. It works on its own or connected to Figma in both directions.
 
 What exists today, with real test results, is in the [Foundation Completion Report](../reports/foundation-completion-report.md).
 
@@ -374,4 +374,4 @@ Phase 3 does not make the platform ready for clients. The [Foundation Completion
 
 The live runs happen on the owner's computer, because the key stays there.
 
-Nothing has been implemented, no implementation pull request has been opened, and `main` has not changed since PR #3.
+When this proposal was written, nothing had been implemented. The status at the top says what has happened since.
