@@ -1,19 +1,15 @@
 """Turns a client's submission into a creative brief. The reference for every later agent."""
 
-import re
-
 from studio_schemas import Contract, CreativeBrief, ProjectBrief
 
 from studio_agents.core import AgentSpec
+from studio_agents.rules import PLACEHOLDER_PROBLEM, has_placeholder
 
 
 class BriefAnalystInput(Contract):
     submission: ProjectBrief
     previous_brief: CreativeBrief | None = None
     reviewer_feedback: str | None = None
-
-
-_PLACEHOLDER = re.compile(r"lorem ipsum|\bTBD\b|\bTODO\b|\[[^\]]*\]|<[^>]+>", re.IGNORECASE)
 
 
 def _section_count(_: BriefAnalystInput, out: CreativeBrief) -> str | None:
@@ -36,9 +32,7 @@ def _no_placeholders(_: BriefAnalystInput, out: CreativeBrief) -> str | None:
     texts = [out.summary, out.primary_call_to_action, *out.goals, *out.tone]
     texts += [t for s in out.sections for t in (s.name, s.purpose)]
     texts += [t for a in out.audience for t in (a.name, *a.needs)]
-    if any(_PLACEHOLDER.search(t) for t in texts):
-        return "Replace placeholder text and markup with real content."
-    return None
+    return PLACEHOLDER_PROBLEM if has_placeholder(texts) else None
 
 
 BRIEF_ANALYST = AgentSpec(

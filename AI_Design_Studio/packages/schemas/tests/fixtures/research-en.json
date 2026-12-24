@@ -6,6 +6,7 @@
   "evidence": [
     {
       "id": "interview-01",
+      "material_id": "interview-notes",
       "source_type": "user_provided",
       "source_label": "Interview notes supplied by the client",
       "captured_at": "2026-12-24T10:00:00Z",
