@@ -136,9 +136,56 @@ async def test_feedback_is_reported_as_not_handled() -> None:
     assert any("Move prices up." in item.recommendation for item in strategy.items)
 
 
-async def test_an_agent_without_a_local_answer_fails_instead_of_calling_anyone() -> None:
+@pytest.mark.parametrize(
+    ("language", "deadline", "limit", "button"),
+    [
+        ("en", "Deadline given by the client: March", "Out of scope", "Get in touch"),
+        ("pt-PT", "Prazo indicado pelo cliente: March", "Fora do âmbito", "Entrar em contacto"),
+    ],
+)
+async def test_the_brief_keeps_what_the_client_said(
+    language: str, deadline: str, limit: str, button: str
+) -> None:
     submission = ProjectBrief(
-        business_name="Oficina", description="A repair shop for bicycles", goal="Bookings"
+        business_name="Oficina",
+        description="A repair shop for bicycles",
+        goal="Bookings",
+        audience="Commuters",
+        language=language,
+        deadline="March",
+        out_of_scope="Online shop",
     )
+    given = BriefAnalystInput(submission=submission)
+    brief = (await execute(BRIEF_ANALYST, given, LocalProvider())).output
+    assert brief.summary == "Oficina: A repair shop for bicycles"
+    assert brief.goals == ["Bookings"]
+    assert brief.audience[0].needs[0] == "Commuters"
+    assert brief.assumptions[0] == deadline
+    assert brief.assumptions[1].startswith(limit)
+    assert brief.primary_call_to_action == button
+
+
+async def test_the_brief_survives_markup_and_the_longest_texts() -> None:
+    for text in ("<b>TODO</b> [fill in] lorem ipsum", "x" * 600):
+        submission = ProjectBrief(
+            business_name=text[:120],
+            description=text * 10,
+            goal=text,
+            audience=text,
+            deadline=text[:120],
+            out_of_scope=text,
+        )
+        given = BriefAnalystInput(submission=submission, reviewer_feedback=text)
+        assert (await execute(BRIEF_ANALYST, given, LocalProvider())).model == LOCAL_MODEL
+
+
+async def test_an_agent_without_a_local_answer_fails_instead_of_calling_anyone() -> None:
     with pytest.raises(NoLocalAnswerError):
-        await execute(BRIEF_ANALYST, BriefAnalystInput(submission=submission), LocalProvider())
+        await LocalProvider().generate(
+            agent="copywriter",
+            prompt=BRIEF_ANALYST.prompt,
+            user_content="{}",
+            output_model=CreativeBrief,
+            effort="medium",
+            max_tokens=1,
+        )

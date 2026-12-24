@@ -38,6 +38,11 @@ def check_urls() -> None:
         raise UnsafeTargetError("ANTHROPIC_API_KEY is not the fake one")
 
 
+def check_provider(worker: WorkerSettings) -> None:
+    if worker.ai_provider != "local":
+        raise UnsafeTargetError("AI_PROVIDER is not the free local one")
+
+
 def database_urls(settings: BaseSettings) -> dict[str, str]:
     """Every database a service is configured with, including settings added later."""
     return {
@@ -75,10 +80,12 @@ def check() -> None:
         raise UnsafeTargetError("unset PGHOSTADDR, PGSERVICE and PGOPTIONS")
     check_urls()
     try:
-        services: tuple[BaseSettings, ...] = (ApiSettings(), WorkerSettings())
+        worker = WorkerSettings()
+        services: tuple[BaseSettings, ...] = (ApiSettings(), worker)
     except ValidationError as exc:
         fields = ", ".join(str(e["loc"][0]) for e in exc.errors() if e["loc"])
         raise UnsafeTargetError(f"invalid settings: {fields}") from None
+    check_provider(worker)
     databases: dict[str, str] = {}
     for settings in services:
         if getattr(settings, "otel_exporter_otlp_endpoint", None):

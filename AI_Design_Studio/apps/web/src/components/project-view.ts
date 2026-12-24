@@ -1,17 +1,31 @@
 import type { Approval, Artifact, Run } from "@studio/schemas";
 
+import { type Stage, stages } from "./stages";
+
 type Review = { artifact: Artifact; approvalId: string };
+type StageState = "upcoming" | "working" | "review" | "approved" | "outdated";
 
 type ProjectView = {
+  /** Where the project stands, one entry per specialist. */
+  stages: { stage: Stage; state: StageState }[];
   /** The latest run, and an older one when it is the one waiting for a person. */
-  statuses: Run[];
+  statuses: { run: Run; stage: Stage }[];
   /** Every version that waits for a decision, each with the approval that decides it. */
   reviews: Review[];
-  /** What to show when nothing waits for a decision. */
-  reference: Artifact | undefined;
+  /** Per stage, what to show when nothing in it waits for a decision. */
+  references: Artifact[];
   working: boolean;
   canStart: boolean;
+  /** Material only helps until the research is approved. */
+  canAddMaterial: boolean;
 };
+
+/** The stage a run is in: the one after its last approved version. */
+function currentStage(run: Run, artifacts: Artifact[]): Stage {
+  const own = artifacts.filter((a) => a.run_id === run.id);
+  const open = stages.find((s) => !own.some((a) => a.kind === s.kind && a.status === "approved"));
+  return run.workflow === "landing_page" ? stages[0]! : (open ?? stages.at(-1)!);
+}
 
 /**
  * Decides what the project page shows. A decision is final, so an approval is only ever paired
@@ -25,18 +39,48 @@ export function projectView(runs: Run[], artifacts: Artifact[], pending: Approva
   });
   const latest = runs[0];
   const waiting = runs.find((r) => r.id === reviews[0]?.artifact.run_id);
-  const statuses = latest ? [latest] : [];
-  if (waiting && latest?.status !== "awaiting_approval") statuses.push(waiting);
-  // After a success, the newest approved version counts, because a restored one may come from an
-  // older run.
-  const approved = artifacts.find((a) => a.status === "approved");
-  const produced = artifacts.find((a) => a.run_id === latest?.id);
-  const reference = latest?.status === "succeeded" ? approved : (produced ?? approved);
+  const shown = latest ? [latest] : [];
+  if (waiting && latest?.status !== "awaiting_approval") shown.push(waiting);
+  const statuses = shown.map((run) => ({ run, stage: currentStage(run, artifacts) }));
+  const busy = runs.filter((r) => r.status === "queued" || r.status === "running");
+  const busyStages = new Set(busy.map((run) => currentStage(run, artifacts).kind));
+
+  const approvedOf = (stage: Stage) =>
+    artifacts.find((a) => a.kind === stage.kind && a.status === "approved");
+  const stateOf = (stage: Stage): StageState => {
+    if (reviews.some((r) => r.artifact.kind === stage.kind)) return "review";
+    if (busyStages.has(stage.kind)) return "working";
+    const approved = approvedOf(stage);
+    if (!approved) return "upcoming";
+    return approved.outdated ? "outdated" : "approved";
+  };
+  const states = stages.map((stage) => ({ stage, state: stateOf(stage) }));
+
+  const references = states.flatMap(({ stage, state }) => {
+    if (state === "review") return [];
+    // After a success, the newest approved version counts, because a restored one may come from
+    // an older run.
+    const produced = artifacts.find((a) => a.kind === stage.kind && a.run_id === latest?.id);
+    const approved = approvedOf(stage);
+    const reference = latest?.status === "succeeded" ? approved : (produced ?? approved);
+    return reference ? [reference] : [];
+  });
+
+  const finished = latest?.status === "succeeded";
+  const canStart =
+    !latest ||
+    latest.status === "failed" ||
+    // Started before research and page plan existed, or no longer based on the approved work.
+    (finished && latest.workflow === "landing_page") ||
+    (finished && states.some(({ state }) => state === "outdated"));
+  const research = states.find(({ stage }) => stage.kind === "research_dossier")!;
   return {
+    stages: states,
     statuses,
     reviews,
-    reference: reviews.length > 0 ? undefined : reference,
-    working: runs.some((r) => r.status === "queued" || r.status === "running"),
-    canStart: !latest || latest.status === "failed",
+    references,
+    working: busy.length > 0,
+    canStart,
+    canAddMaterial: canStart || research.state !== "approved",
   };
 }

@@ -6,7 +6,11 @@ import { redirect } from "next/navigation";
 import { type ActionState, api, write } from "@/server/api";
 
 // Actions translate forms into API calls. Rules and permissions live in the API.
-const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
+const text = (form: FormData, name: string) =>
+  // Browsers send a line break as two characters but count it as one against `maxLength`.
+  String(form.get(name) ?? "")
+    .replace(/\r\n/g, "\n")
+    .trim();
 
 function slugify(name: string): string {
   return name
@@ -61,15 +65,34 @@ export async function startRun(
         header: { "idempotency-key": text(form, "key") },
       },
       body: {
-        workflow: "landing_page",
+        workflow: "site_design",
         brief: {
           business_name: text(form, "business_name"),
           description: text(form, "description"),
           goal: text(form, "goal"),
           audience: text(form, "audience"),
           language: text(form, "language"),
+          deadline: text(form, "deadline"),
+          out_of_scope: text(form, "out_of_scope"),
         },
       },
+    }),
+  );
+  if (result.error !== undefined) return { error: result.error };
+  revalidatePath(`/studio/${orgId}/${projectId}`);
+  return {};
+}
+
+export async function addMaterial(
+  { orgId, projectId }: ProjectRef,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const client = await api();
+  const result = await write(
+    client.POST("/v1/organizations/{org_id}/projects/{project_id}/materials", {
+      params: { path: { org_id: orgId, project_id: projectId } },
+      body: { source_label: text(form, "source_label"), content: text(form, "content") },
     }),
   );
   if (result.error !== undefined) return { error: result.error };

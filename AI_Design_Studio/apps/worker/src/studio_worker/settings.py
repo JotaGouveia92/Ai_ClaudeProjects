@@ -21,6 +21,9 @@ class WorkerSettings(BaseSettings):
     # LangGraph needs a session-mode connection. Defaults to the one above.
     worker_checkpoint_database_url: PostgresDsn | None = None
 
+    # "local" answers on this computer for free. "anthropic" costs money on every step, so it is
+    # never a default and never a fallback: someone has to write it here on purpose.
+    ai_provider: Literal["local", "anthropic"] = "local"
     # Optional in development, where the SDK can use an `ant auth login` profile instead.
     anthropic_api_key: SecretStr | None = None
     # Anthropic's own address when empty. Only development may use another one.
@@ -37,8 +40,8 @@ class WorkerSettings(BaseSettings):
         return (value.strip() or None) if isinstance(value, str) else value
 
     @model_validator(mode="after")
-    def _deployed_environments_are_strict(self) -> Self:
-        if self.environment == "development":
+    def _paid_provider_is_strict_when_deployed(self) -> Self:
+        if self.environment == "development" or self.ai_provider == "local":
             return self
         if self.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY is required outside development")

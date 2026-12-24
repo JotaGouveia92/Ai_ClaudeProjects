@@ -1,19 +1,30 @@
 """Source of truth for every contract that crosses a process or package boundary."""
 
 from studio_schemas.artifacts import (
+    SIMULATED_MODEL,
     Artifact,
     ArtifactKind,
     ArtifactRecovery,
     ArtifactRestore,
+    ArtifactSource,
     ArtifactStatus,
     AudienceSegment,
+    BriefArtifact,
     CreativeBrief,
+    DossierArtifact,
     PageSection,
     ProjectBrief,
     RecoveryMethod,
+    StrategyArtifact,
+    parse_artifact,
 )
 from studio_schemas.base import Contract
 from studio_schemas.errors import Problem
+from studio_schemas.materials import (
+    MAX_PROJECT_MATERIALS,
+    MaterialCreate,
+    ProjectMaterial,
+)
 from studio_schemas.research import (
     EvidenceItem,
     EvidenceSourceType,
@@ -51,6 +62,8 @@ from studio_schemas.tenancy import (
 )
 
 __all__ = [
+    "MAX_PROJECT_MATERIALS",
+    "SIMULATED_MODEL",
     "WRITE_ROLES",
     "Approval",
     "ApprovalDecision",
@@ -59,13 +72,17 @@ __all__ = [
     "ArtifactKind",
     "ArtifactRecovery",
     "ArtifactRestore",
+    "ArtifactSource",
     "ArtifactStatus",
     "AudienceSegment",
+    "BriefArtifact",
     "Contract",
     "CreativeBrief",
+    "DossierArtifact",
     "EvidenceItem",
     "EvidenceSourceType",
     "JourneyStep",
+    "MaterialCreate",
     "NavigationLink",
     "Organization",
     "OrganizationCreate",
@@ -74,6 +91,7 @@ __all__ = [
     "Project",
     "ProjectBrief",
     "ProjectCreate",
+    "ProjectMaterial",
     "RecoveryMethod",
     "RemovedSection",
     "ResearchAssumption",
@@ -85,6 +103,7 @@ __all__ = [
     "RunEvent",
     "RunEventType",
     "RunStatus",
+    "StrategyArtifact",
     "StrategySection",
     "SuppliedMaterial",
     "TraceabilityKind",
@@ -92,4 +111,5 @@ __all__ = [
     "UXStrategy",
     "UXStrategyItem",
     "WorkflowName",
+    "parse_artifact",
 ]

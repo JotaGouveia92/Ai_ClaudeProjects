@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Browser tests against the real services and a throwaway Supabase. Claude's answers are fake.
-# Needs Docker, psql, a built web app (`pnpm build`) and ports 3000, 8000 and 9999 free.
+# Browser tests against the real services and a throwaway Supabase. The free
+# local provider answers the agents. Needs Docker, psql, a built web app (`pnpm build`) and ports
+# 3000 and 8000 free.
 #
 # The database is created here, on its own ports and with a random token inside. Every service
 # passes scripts/e2e_guard.py first, which refuses any database without that token.
@@ -44,5 +45,6 @@ export SUPABASE_PUBLISHABLE_KEY
 export API_DATABASE_URL=postgresql://studio_api:e2e@$db
 export WORKER_DATABASE_URL=postgresql://studio_worker:e2e@$db WORKER_POLL_SECONDS=0.5
 export WORKER_CHECKPOINT_DATABASE_URL=$WORKER_DATABASE_URL OTEL_EXPORTER_OTLP_ENDPOINT=
-export ANTHROPIC_API_KEY=fake ANTHROPIC_BASE_URL=http://127.0.0.1:9999
+# The provider is local. If that ever changed, this key and address could not reach Anthropic.
+export AI_PROVIDER=local ANTHROPIC_API_KEY=fake ANTHROPIC_BASE_URL=http://127.0.0.1:9999
 pnpm --filter @studio/e2e e2e "$@"

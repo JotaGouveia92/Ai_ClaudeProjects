@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { describeRun } from "@/components/run-status";
+import { stages } from "@/components/stages";
 import { contentSecurityPolicy } from "@/server/csp";
 import { env } from "@/server/env";
 
@@ -38,10 +39,18 @@ describe("content security policy", () => {
 
 describe("run status", () => {
   it("explains a known failure and falls back for an unknown one", () => {
-    const failed = (error_code: string) => describeRun({ status: "failed", error_code }).next;
+    const failed = (error_code: string) =>
+      describeRun({ status: "failed", error_code, workflow: "site_design" }, stages[0]!).next;
     expect(failed("monthly_token_limit_reached")).toContain("monthly AI allowance");
     expect(failed("ai_key_missing")).toContain("no key yet");
     expect(failed("agent_output_invalid")).toContain("after one correction");
     expect(failed("something_new")).toContain("could not be completed");
+  });
+
+  it("names the specialist at work and what the person should read", () => {
+    const next = (status: "running" | "awaiting_approval") =>
+      describeRun({ status, error_code: null, workflow: "site_design" }, stages[2]!).next;
+    expect(next("running")).toContain("UX strategist");
+    expect(next("awaiting_approval")).toContain("page plan");
   });
 });

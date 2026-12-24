@@ -21,6 +21,8 @@ TENANT_TABLES = (
     "run_events",
     "llm_usage",
     "artifact_recoveries",
+    "project_materials",
+    "artifact_sources",
 )
 
 
@@ -129,6 +131,10 @@ async def test_viewer_cannot_write_or_decide(test_db, api_db, new_tenant) -> Non
         "update studio.memberships set role = 'owner'",
         "update studio.workflow_runs set brief = '{}'",
         "delete from studio.artifacts",
+        "update studio.project_materials set content = 'x'",
+        "delete from studio.project_materials",
+        "delete from studio.artifact_sources",
+        "insert into studio.artifact_sources (artifact_id) values (gen_random_uuid())",
         "delete from studio.run_events",
         "insert into studio.memberships values (gen_random_uuid(), gen_random_uuid(), 'owner')",
         "select * from studio.claim_next_run('x', 60, 3)",

@@ -13,13 +13,13 @@ A multi-tenant platform where specialised AI agents turn a client's brief into a
 apps/
   web/              Next.js. Server-rendered, holds the session, calls the API
   api/              FastAPI. Auth, tenancy, contracts. No AI code or AI key
-  worker/           Runs workflows. The only holder of the Anthropic key
+  worker/           Runs workflows. The only process that may hold an AI key
 packages/
   schemas/          Pydantic contracts, and the TypeScript types generated from them
   agents/           Agent definitions: role, input, output, prompt, validation rules
   prompts/          Versioned prompts, locked by hash
   workflows/        LangGraph graphs with approval gates
-  orchestration/    Claude gateway, run execution, retries, budgets
+  orchestration/    Claude gateway, local provider, run execution, retries, budgets
   persistence/      Tenant-scoped database access
   observability/    JSON logs, redaction, OpenTelemetry
   design-system/    Design tokens and React components
@@ -49,7 +49,7 @@ cp apps/api/.env.example apps/api/.env
 cp apps/worker/.env.example apps/worker/.env
 
 pnpm dev:api      # http://localhost:8000/docs
-pnpm dev:worker   # needs ANTHROPIC_API_KEY, or `ant auth login`
+pnpm dev:worker   # free local simulator, no key needed
 pnpm dev          # http://localhost:3000
 ```
 
@@ -63,6 +63,6 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm e2e                       # browser tests, after the build. Stop `pnpm dev` and `pnpm dev:api` first
 ```
 
-`pnpm e2e` creates its own throwaway Supabase on separate ports and a fake Claude, so it needs no key and can run beside your local Supabase. Your `.env` files are not used. Before each server starts, `scripts/e2e_guard.py` refuses any database that is not the one this run created. The first time, run `pnpm --filter @studio/e2e exec playwright install chromium`.
+`pnpm e2e` creates its own throwaway Supabase on separate ports and uses the free local provider, so it needs no key and can run beside your local Supabase. Your `.env` files are not used. Before each server starts, `scripts/e2e_guard.py` refuses any database that is not the one this run created. The first time, run `pnpm --filter @studio/e2e exec playwright install chromium`.
 
 GitHub runs all of this on every pull request that touches the studio. Require the check named **AI Design Studio checks** on `main`.

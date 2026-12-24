@@ -11,9 +11,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from studio_agents import (
+    BRIEF_ANALYST,
     RESEARCH_SYNTHESIZER,
     SITE_STRATEGIST,
     AgentSpec,
+    BriefAnalystInput,
     Effort,
     Generation,
     ResearchSynthesizerInput,
@@ -22,10 +24,14 @@ from studio_agents import (
 )
 from studio_prompts import Prompt
 from studio_schemas import (
+    SIMULATED_MODEL,
+    AudienceSegment,
     Contract,
+    CreativeBrief,
     EvidenceItem,
     JourneyStep,
     NavigationLink,
+    PageSection,
     ResearchAssumption,
     ResearchDossier,
     ResearchFinding,
@@ -36,8 +42,7 @@ from studio_schemas import (
     UXStrategyItem,
 )
 
-LOCAL_MODEL = "local-deterministic"
-"""Stored with every output, so nobody can mistake it for a real model's work."""
+LOCAL_MODEL = SIMULATED_MODEL
 
 
 class NoLocalAnswerError(LookupError):
@@ -68,6 +73,16 @@ class LocalProvider:
 
 @dataclass(frozen=True, slots=True)
 class _Phrases:
+    no_description: str
+    visitors: str
+    visitor_needs: tuple[str, str]
+    goal: str
+    button: str
+    tone: tuple[str, str]
+    sections: tuple[tuple[str, str], ...]
+    deadline: str
+    out_of_scope: str
+    ask_proof: str
     unread_material: str
     from_brief: str
     confirm: str
@@ -81,6 +96,22 @@ class _Phrases:
 
 
 _EN = _Phrases(
+    no_description="The client described the business.",
+    visitors="Visitors",
+    visitor_needs=("Understand quickly what is offered", "Know what the next step is"),
+    goal="Get visitors to make contact",
+    button="Get in touch",
+    tone=("Clear", "Close"),
+    sections=(
+        ("Opening", "Say what is offered and lead to the button"),
+        ("What we offer", "Explain the offer in plain words"),
+        ("Why choose us", "Give reasons to trust the business"),
+        ("Common questions", "Answer what stops people from deciding"),
+        ("Contact", "Make the next step easy to take"),
+    ),
+    deadline="Deadline given by the client: ",
+    out_of_scope="Out of scope for this project: ",
+    ask_proof="What proof can the client supply, such as reviews or real photographs?",
     unread_material="The client supplied this passage as context.",
     from_brief="Recorded as an assumption in the approved brief.",
     confirm="Can the client confirm this?",
@@ -97,6 +128,22 @@ _EN = _Phrases(
     access="Keep one heading order, visible focus and a single column on small screens.",
 )
 _PT = _Phrases(
+    no_description="O cliente descreveu o negócio.",
+    visitors="Visitantes",
+    visitor_needs=("Perceber depressa o que é oferecido", "Saber qual é o passo seguinte"),
+    goal="Levar os visitantes a entrar em contacto",
+    button="Entrar em contacto",
+    tone=("Claro", "Próximo"),
+    sections=(
+        ("Abertura", "Dizer o que é oferecido e levar ao botão"),
+        ("O que oferecemos", "Explicar a oferta em palavras simples"),
+        ("Porquê escolher-nos", "Dar razões para confiar no negócio"),
+        ("Perguntas frequentes", "Responder ao que impede a decisão"),
+        ("Contacto", "Tornar fácil o passo seguinte"),
+    ),
+    deadline="Prazo indicado pelo cliente: ",
+    out_of_scope="Fora do âmbito deste projeto: ",
+    ask_proof="Que provas pode o cliente fornecer, como avaliações ou fotografias reais?",
     unread_material="O cliente forneceu este excerto como contexto.",
     from_brief="Registado como suposição no brief aprovado.",
     confirm="O cliente pode confirmar?",
@@ -121,6 +168,32 @@ def _phrases(language: str) -> _Phrases:
 def _clean(texts: list[str]) -> list[str]:
     """The brief may carry `[brackets]` that the agents' own rules would refuse."""
     return [text for text in texts if not has_placeholder([text])]
+
+
+def _brief(given: BriefAnalystInput) -> CreativeBrief:
+    told = given.submission
+    say = _phrases(told.language)
+    summary = _clean([f"{told.business_name}: {told.description}"[:1_200]])
+    limits = [say.deadline + told.deadline] if told.deadline else []
+    limits += [(say.out_of_scope + told.out_of_scope)[:600]] if told.out_of_scope else []
+    questions = [say.ask_proof]
+    if given.reviewer_feedback:
+        questions += _clean([say.pending_feedback + given.reviewer_feedback[:500]])
+    return CreativeBrief(
+        summary=(summary or [say.no_description])[0],
+        audience=[
+            AudienceSegment(
+                name=say.visitors,
+                needs=[*_clean([told.audience] if told.audience else []), *say.visitor_needs],
+            )
+        ],
+        goals=_clean([told.goal]) or [say.goal],
+        primary_call_to_action=say.button,
+        tone=list(say.tone),
+        sections=[PageSection(name=name, purpose=purpose) for name, purpose in say.sections],
+        assumptions=limits,
+        open_questions=questions,
+    )
 
 
 def _research(given: ResearchSynthesizerInput) -> ResearchDossier:
@@ -246,5 +319,9 @@ def _answer[InT: Contract, OutT: Contract](
 
 
 _ANSWERS: Mapping[str, Callable[[Any], Contract]] = dict(
-    [_answer(RESEARCH_SYNTHESIZER, _research), _answer(SITE_STRATEGIST, _strategy)]
+    [
+        _answer(BRIEF_ANALYST, _brief),
+        _answer(RESEARCH_SYNTHESIZER, _research),
+        _answer(SITE_STRATEGIST, _strategy),
+    ]
 )

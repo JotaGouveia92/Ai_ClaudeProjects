@@ -1,66 +1,26 @@
-"""Landing page workflow, first stage: brief -> human approval.
+"""The first workflow: brief -> human approval. New runs use `site_design`.
 
-State holds ids and counters only. Client content stays in tenant tables protected by row level
-security, and is loaded through `WorkflowServices` when a step needs it.
+It stays, unchanged, so that runs paused in it can finish. State holds ids and counters only.
+Client content stays in tenant tables protected by row level security, and is loaded through
+`WorkflowServices` when a step needs it.
 """
 
-from dataclasses import dataclass
-from typing import Any, Literal, NotRequired, Protocol, TypedDict
+from typing import Any, NotRequired, TypedDict
 from uuid import UUID
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import interrupt
-from studio_agents import BRIEF_ANALYST, BriefAnalystInput, StructuredLLM, execute
-from studio_schemas import ArtifactKind, CreativeBrief, ProjectBrief
+from studio_agents import BRIEF_ANALYST, BriefAnalystInput, execute
+from studio_schemas import ArtifactKind
 
-MAX_REVISIONS = 3
-
-type Outcome = Literal["approved", "revisions_exhausted"]
+from studio_workflows.services import MAX_REVISIONS, Outcome, Resume, WorkflowContext
 
 
 class LandingPageState(TypedDict):
     revision: int
     artifact_id: NotRequired[str]
     outcome: NotRequired[Outcome]
-
-
-class Resume(TypedDict):
-    """Value the runner passes in after a person decides.
-
-    LangGraph stores it, so it never carries the comment. The next step loads that itself.
-    """
-
-    decision: Literal["approved", "rejected"]
-
-
-class WorkflowServices(Protocol):
-    """Persistence as the workflow sees it, already bound to one run and one tenant."""
-
-    async def find_artifact(self, step_key: str) -> UUID | None: ...
-
-    async def load_brief(self, artifact_id: UUID) -> CreativeBrief: ...
-
-    async def load_feedback(self, artifact_id: UUID) -> str | None:
-        """The comment a person left when they decided on this artifact."""
-        ...
-
-    async def submit_for_approval(
-        self,
-        *,
-        kind: ArtifactKind,
-        step_key: str,
-        content: CreativeBrief,
-        model: str,
-        prompt_ref: str,
-    ) -> UUID: ...
-
-
-@dataclass(frozen=True, slots=True)
-class WorkflowContext:
-    submission: ProjectBrief
-    services: WorkflowServices
-    llm: StructuredLLM
 
 
 async def analyze_brief(

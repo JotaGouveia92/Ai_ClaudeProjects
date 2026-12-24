@@ -18,17 +18,17 @@ flowchart LR
   A -->|public keys| S
   A -->|studio_api role, RLS| D[(PostgreSQL)]
   K[worker<br/>LangGraph] -->|studio_worker role, RLS| D
-  K -->|Anthropic key| C[Claude API]
+  K -.->|only if AI_PROVIDER=anthropic| C[Claude API]
 ```
 
 The browser talks only to the Next.js server. The API and worker never call each other: the API queues a run in PostgreSQL and the worker claims it.
 
-| Process  | Holds                                                | Cannot do                                                         |
-| -------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
-| Browser  | Nothing readable by scripts                          | Reach the API, database or Claude                                 |
-| `web`    | Session cookies in transit, Supabase publishable key | Reach the database or Claude                                      |
-| `api`    | Password for `studio_api`                            | Call Claude (no key, no SDK installed), bypass row level security |
-| `worker` | Anthropic key, password for `studio_worker`          | Bypass row level security, read a tenant without naming it        |
+| Process  | Holds                                                 | Cannot do                                                         |
+| -------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| Browser  | Nothing readable by scripts                           | Reach the API, database or Claude                                 |
+| `web`    | Session cookies in transit, Supabase publishable key  | Reach the database or Claude                                      |
+| `api`    | Password for `studio_api`                             | Call Claude (no key, no SDK installed), bypass row level security |
+| `worker` | Password for `studio_worker`, Anthropic key if chosen | Bypass row level security, read a tenant without naming it        |
 
 The Supabase secret key, which bypasses row level security, is used nowhere. The API and worker also refuse to work through a database login that bypasses it.
 
@@ -56,6 +56,12 @@ Tables live in a `studio` schema that Supabase's Data API does not expose, and i
 
 `tests/test_tenant_isolation.py` attacks the database directly, below the application code. It also fails if a new table arrives without row level security.
 
+## The guided steps
+
+A run goes through three specialists: creative brief, research, page plan. Each stage checks that the work it builds on is approved, generates one version, and waits for a person, up to three versions. The database refuses a deliverable whose approved sources are missing, records what each one was made from, and later work is marked out of date when a source gets a newer approved version. See [ADR 0011](adr/0011-guided-steps.md).
+
+People can paste material into a project until the research is approved. It is untrusted client text, isolated by organization like everything else.
+
 ## A run, step by step
 
 ```mermaid
@@ -65,7 +71,7 @@ stateDiagram-v2
   running --> awaiting_approval: draft saved
   awaiting_approval --> queued: person decides
   running --> queued: temporary failure, retried later
-  running --> succeeded: approved
+  running --> succeeded: last stage approved
   running --> failed: not recoverable
   succeeded --> [*]
   failed --> [*]
@@ -92,7 +98,9 @@ An agent is an `AgentSpec`: role, typed input, typed output, prompt version and 
 
 Client text is sent as data in the user message, never mixed into the system prompt. The current agent has no tools, so text that tries to instruct it has nothing to act on. The interface renders agent output as plain text.
 
-**Model.** The default is `claude-opus-5-6` at medium effort, set by `ANTHROPIC_MODEL`. Anthropic keeps requests to this model for 30 days, which belongs in your privacy terms with clients. Server-side fallback is on: if a safety classifier declines a request, Anthropic retries it on another permitted model, and the model that answered is stored with the result.
+**Provider.** `AI_PROVIDER` defaults to `local`, a free simulator on the same computer, and no client for a paid service is created. A key alone does not change that. Simulated outputs are labelled on screen.
+
+**Model.** With `AI_PROVIDER=anthropic`, the default is `claude-opus-5-6` at medium effort, set by `ANTHROPIC_MODEL`. Anthropic keeps requests to this model for 30 days, which belongs in your privacy terms with clients. Server-side fallback is on: if a safety classifier declines a request, Anthropic retries it on another permitted model, and the model that answered is stored with the result.
 
 ## Deliverables
 

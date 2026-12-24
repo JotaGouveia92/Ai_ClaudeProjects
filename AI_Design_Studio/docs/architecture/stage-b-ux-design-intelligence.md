@@ -84,12 +84,12 @@ The ResearchSynthesizer is not an autonomous web crawler in Stage B. It organise
 - Add deterministic fixture provider implementing the existing `StructuredLLM` protocol.
 - Add versioned prompts and unit tests; do not add provider network calls.
 - Extend the B1 contracts where the agents need it: page sections, menu and journey in the strategy, references to findings, evidence tied to the supplied material, dates with a time zone.
-- Not connected to the worker or the interface yet. See [ADR 0010](../adr/0010-local-provider.md).
+- Connected to the worker and the interface in B3.1. See [ADR 0010](../adr/0010-local-provider.md).
 
 ### B3 — Multi-stage workflow
 
-- Extend the LangGraph workflow with one persisted approval gate per artifact.
-- Add Copywriter, Art Director and UI Designer stages.
+- **B3.1, built:** brief, research and page plan on screen, each with its own approval, supplied material, and the free simulator as the worker's default. See [ADR 0011](../adr/0011-guided-steps.md).
+- **B3.2:** add the Copywriter and Art Director stages. The UI Designer moves to B4, with the components it designs with.
 - Preserve idempotency, revision limits, immutable artifacts, tenant isolation, and safe checkpoint state.
 
 ### B4 — Design-system components and preview

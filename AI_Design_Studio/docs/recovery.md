@@ -55,6 +55,8 @@ This can only happen after someone with the owner login switched the protection 
 
    The rows return with their original ids, dates and decision. The same transaction records the operator, the reason, the time and the database login. It fails if the decision is missing or does not match.
 
+   A lost research dossier or page plan also lost the record of what it was made from. Read its rows from `studio.artifact_sources` in the backup and insert them with the same ids, or the interface cannot tell when it is out of date.
+
 4. Run the protection check below, start the worker, and delete the separate database: it holds client data.
 
 If the run or project is missing too, use C.
@@ -73,7 +75,9 @@ from (values ('artifacts', 'guard_artifact'), ('artifacts', 'block_truncate'),
              ('approvals', 'guard_approval'), ('approvals', 'block_truncate'),
              ('run_events', 'append_only'), ('run_events', 'block_truncate'),
              ('llm_usage', 'append_only'), ('llm_usage', 'block_truncate'),
-             ('artifact_recoveries', 'append_only'), ('artifact_recoveries', 'block_truncate')
+             ('artifact_recoveries', 'append_only'), ('artifact_recoveries', 'block_truncate'),
+             ('project_materials', 'append_only'), ('project_materials', 'block_truncate'),
+             ('artifact_sources', 'append_only'), ('artifact_sources', 'block_truncate')
      ) as t (tbl, name)
 where not exists (
   select from pg_trigger g

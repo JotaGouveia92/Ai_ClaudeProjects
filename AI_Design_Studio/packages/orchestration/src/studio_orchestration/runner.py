@@ -2,7 +2,7 @@
 
 import asyncio
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import timedelta
@@ -18,14 +18,31 @@ from studio_persistence import Database, InvalidDataError, WorkerScope
 from studio_persistence import repositories as repo
 from studio_schemas import (
     ApprovalStatus,
+    Artifact,
     ArtifactKind,
+    ArtifactStatus,
+    BriefArtifact,
     CreativeBrief,
+    DossierArtifact,
+    EvidenceSourceType,
     ProjectBrief,
+    ResearchDossier,
     Run,
     RunEventType,
     RunStatus,
+    StrategyArtifact,
+    SuppliedMaterial,
+    UXStrategy,
+    WorkflowName,
 )
-from studio_workflows import Resume, WorkflowContext, build_landing_page_graph
+from studio_workflows import (
+    MissingApprovalError,
+    Resume,
+    StageContent,
+    WorkflowContext,
+    build_landing_page_graph,
+    build_site_design_graph,
+)
 
 from studio_orchestration.gateway import (
     BudgetExceededError,
@@ -65,12 +82,42 @@ class RunServices:
             artifact = await repo.find_artifact_by_step(conn, self._run.id, step_key)
         return artifact.id if artifact else None
 
-    async def load_brief(self, artifact_id: UUID) -> CreativeBrief:
+    async def _load[T: Artifact](self, artifact_id: UUID, expected: type[T]) -> T:
         async with self._db.transaction(self._scope) as conn:
             artifact = await repo.get_artifact(conn, artifact_id)
-        if artifact is None:
+        if not isinstance(artifact, expected):
             raise LookupError("artifact not found")
-        return artifact.content
+        return artifact
+
+    async def is_approved(self, artifact_id: UUID) -> bool:
+        async with self._db.transaction(self._scope) as conn:
+            artifact = await repo.get_artifact(conn, artifact_id)
+        return artifact is not None and artifact.status is ArtifactStatus.APPROVED
+
+    async def load_brief(self, artifact_id: UUID) -> CreativeBrief:
+        return (await self._load(artifact_id, BriefArtifact)).content
+
+    async def load_dossier(self, artifact_id: UUID) -> ResearchDossier:
+        return (await self._load(artifact_id, DossierArtifact)).content
+
+    async def load_strategy(self, artifact_id: UUID) -> UXStrategy:
+        return (await self._load(artifact_id, StrategyArtifact)).content
+
+    async def load_materials(self) -> list[SuppliedMaterial]:
+        async with self._db.transaction(self._scope) as conn:
+            materials = await repo.list_materials(
+                conn, self._scope.organization_id, self._run.project_id
+            )
+        return [
+            SuppliedMaterial(
+                id=str(material.id),
+                source_type=EvidenceSourceType.USER_PROVIDED,
+                source_label=material.source_label,
+                captured_at=material.created_at,
+                text=material.content,
+            )
+            for material in materials
+        ]
 
     async def load_feedback(self, artifact_id: UUID) -> str | None:
         async with self._db.transaction(self._scope) as conn:
@@ -82,9 +129,10 @@ class RunServices:
         *,
         kind: ArtifactKind,
         step_key: str,
-        content: CreativeBrief,
+        content: StageContent,
         model: str,
         prompt_ref: str,
+        sources: Sequence[UUID] = (),
     ) -> UUID:
         org_id, run_id = self._scope.organization_id, self._run.id
         async with self._db.transaction(self._scope) as conn:
@@ -100,6 +148,7 @@ class RunServices:
                 content=content.model_dump(mode="json"),
                 model=model,
                 prompt_ref=prompt_ref,
+                sources=sources,
             )
             detail: dict[str, str | int | None] = {
                 "artifact_id": str(artifact.id),
@@ -122,7 +171,12 @@ class WorkflowRunner:
         self._db = db
         self._llm_factory = llm_factory
         self._settings = settings
-        self._graph = build_landing_page_graph().compile(checkpointer=checkpointer)
+        self._graphs: dict[WorkflowName, Any] = {
+            WorkflowName.LANDING_PAGE: build_landing_page_graph().compile(
+                checkpointer=checkpointer
+            ),
+            WorkflowName.SITE_DESIGN: build_site_design_graph().compile(checkpointer=checkpointer),
+        }
 
     async def run_once(self) -> bool:
         """Claim and execute one run. False when there was nothing to do."""
@@ -187,7 +241,8 @@ class WorkflowRunner:
             services=RunServices(self._db, scope, run, self._settings.worker_id),
             llm=self._llm_factory(self._meter(scope, run.id)),
         )
-        snapshot = await self._graph.aget_state(config)
+        graph = self._graphs[run.workflow]
+        snapshot = await graph.aget_state(config)
         graph_input: Any
         if not snapshot.created_at:
             async with self._db.transaction(scope) as conn:
@@ -203,8 +258,8 @@ class WorkflowRunner:
         if snapshot.created_at and not snapshot.next:
             values = snapshot.values
         else:
-            await self._graph.ainvoke(graph_input, config, context=context, durability="sync")
-            after = await self._graph.aget_state(config)
+            await graph.ainvoke(graph_input, config, context=context, durability="sync")
+            after = await graph.aget_state(config)
             if after.next:
                 return None
             values = after.values
@@ -271,7 +326,12 @@ class WorkflowRunner:
         # Unknown errors are retried too: the attempt limit stops a deterministic bug.
         # Data the database cannot store fails every time, and each retry would pay Claude again.
         return not isinstance(
-            error, AgentError | ProviderRejectedError | BudgetExceededError | InvalidDataError
+            error,
+            AgentError
+            | ProviderRejectedError
+            | BudgetExceededError
+            | InvalidDataError
+            | MissingApprovalError,
         )
 
     @staticmethod

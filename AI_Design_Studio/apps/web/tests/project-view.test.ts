@@ -1,11 +1,19 @@
-import type { Approval, Artifact, Run } from "@studio/schemas";
+import type { Approval, Artifact, ResearchDossier, Run } from "@studio/schemas";
 import { describe, expect, it } from "vitest";
 
 import { projectView } from "@/components/project-view";
+import { referenceTexts } from "@/components/references";
 
-const run = (id: string, status: Run["status"]) => ({ id, status }) as Run;
-const artifact = (id: string, run_id: string, version: number, status = "draft") =>
-  ({ id, run_id, version, status }) as Artifact;
+const run = (id: string, status: Run["status"], workflow: Run["workflow"] = "site_design") =>
+  ({ id, status, workflow }) as Run;
+const artifact = (
+  id: string,
+  run_id: string,
+  version: number,
+  status = "draft",
+  kind: Artifact["kind"] = "creative_brief",
+  outdated = false,
+) => ({ id, run_id, version, status, kind, outdated }) as Artifact;
 const approval = (id: string, artifact_id: string) => ({ id, artifact_id }) as Approval;
 
 describe("project view", () => {
@@ -23,7 +31,7 @@ describe("project view", () => {
       [3, "approve-c"],
       [2, "approve-b"],
     ]);
-    expect(view.reference).toBeUndefined();
+    expect(view.references).toEqual([]);
   });
 
   it("keeps an older draft reviewable after a newer run finishes", () => {
@@ -33,7 +41,7 @@ describe("project view", () => {
       [approval("approve-a", "a")],
     );
     expect(view.reviews).toHaveLength(1);
-    expect(view.statuses.map((r) => r.id)).toEqual(["second", "first"]);
+    expect(view.statuses.map(({ run }) => run.id)).toEqual(["second", "first"]);
   });
 
   it("offers no decision for a version it cannot show", () => {
@@ -47,7 +55,7 @@ describe("project view", () => {
       [artifact("c", "first", 3, "rejected"), artifact("b", "second", 2, "approved")],
       [],
     );
-    expect(view.reference?.version).toBe(2);
+    expect(view.references.map((a) => a.version)).toEqual([2]);
   });
 
   it("shows a restored version even when it comes from an older run", () => {
@@ -60,12 +68,59 @@ describe("project view", () => {
       ],
       [],
     );
-    expect(view.reference?.version).toBe(3);
+    expect(view.references.map((a) => a.version)).toEqual([3]);
   });
 
   it("lets a person start only when there is no run, or the last one failed", () => {
     expect(projectView([], [], []).canStart).toBe(true);
     expect(projectView([run("r", "failed")], [], []).canStart).toBe(true);
     expect(projectView([run("r", "succeeded")], [], []).canStart).toBe(false);
+  });
+
+  it("follows the project through its stages", () => {
+    const states = (...args: Parameters<typeof projectView>) =>
+      projectView(...args).stages.map(({ state }) => state);
+    const brief = artifact("b", "r", 1, "approved");
+    const research = artifact("d", "r", 1, "draft", "research_dossier");
+    expect(states([], [], [])).toEqual(["upcoming", "upcoming", "upcoming"]);
+    expect(states([run("r", "running")], [brief], [])).toEqual(["approved", "working", "upcoming"]);
+    expect(
+      states([run("r", "awaiting_approval")], [brief, research], [approval("x", "d")]),
+    ).toEqual(["approved", "review", "upcoming"]);
+  });
+
+  it("takes material until the research is approved", () => {
+    const brief = artifact("b", "r", 1, "approved");
+    const research = artifact("d", "r", 1, "approved", "research_dossier");
+    const working = [run("r", "running")];
+    expect(projectView([], [], []).canAddMaterial).toBe(true);
+    expect(projectView(working, [brief], []).canAddMaterial).toBe(true);
+    expect(projectView(working, [research, brief], []).canAddMaterial).toBe(false);
+  });
+
+  it("offers a new start when approved work is out of date or predates the research stage", () => {
+    const old = artifact("d", "r", 1, "approved", "research_dossier", true);
+    const view = projectView([run("r", "succeeded")], [old], []);
+    expect(view.stages[1]!.state).toBe("outdated");
+    expect(view.canStart).toBe(true);
+    expect(projectView([run("r", "succeeded", "landing_page")], [], []).canStart).toBe(true);
+  });
+});
+
+describe("references in a page plan", () => {
+  it("show the goal or need itself, once, and fall back to the reason", () => {
+    const dossier = { business_goals: ["Sell."], audience_needs: ["Price", "Trust"] };
+    const reference = (kind: string, target_id: string) => ({ kind, target_id, rationale: "Why" });
+    expect(
+      referenceTexts(
+        [
+          reference("audience_need", "need-2"),
+          reference("business_goal", "goal-1"),
+          reference("business_goal", "goal-1"),
+          reference("finding", "gone"),
+        ] as Parameters<typeof referenceTexts>[0],
+        dossier as ResearchDossier,
+      ),
+    ).toEqual(["Trust", "Sell", "Why"]);
   });
 });
