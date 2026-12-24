@@ -5,6 +5,7 @@ A multi-tenant platform where specialised AI agents turn a client's brief into a
 - [Architecture](docs/architecture.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [Protecting and recovering approved work](docs/recovery.md)
+- [Evaluating real Claude output](docs/evaluation.md)
 - [Architecture decisions](docs/adr/)
 
 ## Layout
@@ -20,6 +21,7 @@ packages/
   prompts/          Versioned prompts, locked by hash
   workflows/        LangGraph graphs with approval gates
   orchestration/    Claude gateway, run execution, retries, budgets
+  evaluation/       Invented briefs and scoring, to judge real Claude output. Not deployed
   persistence/      Tenant-scoped database access
   observability/    JSON logs, redaction, OpenTelemetry
   design-system/    Design tokens and React components

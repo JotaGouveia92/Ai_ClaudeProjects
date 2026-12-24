@@ -12,6 +12,7 @@ members = [
     "ai-design-studio",
     "studio-agents",
     "studio-api",
+    "studio-evaluation",
     "studio-observability",
     "studio-orchestration",
     "studio-persistence",
@@ -39,6 +40,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "ruff" },
+    { name = "studio-evaluation" },
 ]
 
 [package.metadata]
@@ -56,6 +58,7 @@ dev = [
     { name = "pytest", specifier = ">=9.2" },
     { name = "pytest-asyncio", specifier = ">=1.5" },
     { name = "ruff", specifier = ">=0.17" },
+    { name = "studio-evaluation", editable = "packages/evaluation" },
 ]
 
 [[package]]
@@ -1834,6 +1837,27 @@ requires-dist = [
     { name = "studio-persistence", editable = "packages/persistence" },
     { name = "studio-schemas", editable = "packages/schemas" },
     { name = "uvicorn", specifier = ">=0.58" },
+]
+
+[[package]]
+name = "studio-evaluation"
+version = "0.1.0"
+source = { editable = "packages/evaluation" }
+dependencies = [
+    { name = "anthropic" },
+    { name = "pydantic-settings" },
+    { name = "studio-agents" },
+    { name = "studio-orchestration" },
+    { name = "studio-schemas" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anthropic", specifier = ">=2.25,<3" },
+    { name = "pydantic-settings", specifier = ">=2.16,<3" },
+    { name = "studio-agents", editable = "packages/agents" },
+    { name = "studio-orchestration", editable = "packages/orchestration" },
+    { name = "studio-schemas", editable = "packages/schemas" },
 ]
 
 [[package]]

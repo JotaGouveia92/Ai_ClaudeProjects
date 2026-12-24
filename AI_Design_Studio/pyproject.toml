@@ -14,6 +14,7 @@ dev = [
   "pytest>=9.2",
   "pytest-asyncio>=1.5",
   "ruff>=0.17",
+  "studio-evaluation",
 ]
 
 [tool.uv]
@@ -26,6 +27,7 @@ exclude = ["packages/design-system"]
 [tool.uv.sources]
 studio-api = { workspace = true }
 studio-worker = { workspace = true }
+studio-evaluation = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -39,6 +41,7 @@ select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "T20", "RUF"]
 "**/tests/**" = ["S101", "S105", "S106", "S603", "S607"]
 "tests/**" = ["S101", "S105", "S106", "S603", "S607"]
 "scripts/**" = ["T20"]
+"packages/evaluation/src/studio_evaluation/cli.py" = ["T20"]
 # Only the module's own column-list constants are interpolated. Values are always bound.
 "packages/persistence/src/studio_persistence/repositories.py" = ["S608"]
 
@@ -52,10 +55,10 @@ explicit_package_bases = true
 files = [
   "apps/api/src", "apps/worker/src", "scripts", "packages/schemas/src", "packages/prompts/src",
   "packages/observability/src", "packages/persistence/src", "packages/agents/src",
-  "packages/workflows/src", "packages/orchestration/src",
+  "packages/workflows/src", "packages/orchestration/src", "packages/evaluation/src",
 ]
 namespace_packages = true
-mypy_path = "apps/api/src:apps/worker/src:packages/schemas/src:packages/prompts/src:packages/observability/src:packages/persistence/src:packages/agents/src:packages/workflows/src:packages/orchestration/src"
+mypy_path = "apps/api/src:apps/worker/src:packages/schemas/src:packages/prompts/src:packages/observability/src:packages/persistence/src:packages/agents/src:packages/workflows/src:packages/orchestration/src:packages/evaluation/src"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -66,7 +69,7 @@ markers = ["db: needs a real PostgreSQL server (see tests/conftest.py)"]
 
 [tool.importlinter]
 root_packages = [
-  "studio_api", "studio_worker", "studio_orchestration", "studio_workflows",
+  "studio_api", "studio_worker", "studio_evaluation", "studio_orchestration", "studio_workflows",
   "studio_agents", "studio_prompts", "studio_persistence", "studio_observability", "studio_schemas",
 ]
 include_external_packages = true
@@ -75,7 +78,7 @@ include_external_packages = true
 name = "Dependencies point one way: worker > orchestration > workflows > agents > prompts > schemas"
 type = "layers"
 layers = [
-  "studio_worker", "studio_orchestration", "studio_workflows",
+  "studio_worker | studio_evaluation", "studio_orchestration", "studio_workflows",
   "studio_agents", "studio_prompts", "studio_schemas",
 ]
 
@@ -85,7 +88,7 @@ type = "forbidden"
 source_modules = ["studio_api"]
 forbidden_modules = [
   "anthropic", "langgraph", "studio_agents", "studio_workflows",
-  "studio_orchestration", "studio_prompts", "studio_worker",
+  "studio_orchestration", "studio_prompts", "studio_worker", "studio_evaluation",
 ]
 
 [[tool.importlinter.contracts]]

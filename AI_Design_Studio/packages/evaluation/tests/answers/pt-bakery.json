@@ -1,0 +1,43 @@
+{
+  "summary": "A Padaria Maré Alta, em Matosinhos, quer que as pessoas do bairro encomendem o pão pela internet e o levantem na loja no dia seguinte. A página deve deixar claro que não há entregas e que as encomendas fecham às 18h.",
+  "audience": [
+    {
+      "name": "Famílias do bairro",
+      "needs": [
+        "Ter a certeza de que o pão de que gostam ainda existe quando chegam",
+        "Saber até que horas podem encomendar"
+      ]
+    },
+    {
+      "name": "Quem passa a caminho do trabalho",
+      "needs": ["Levantar sem esperar na fila"]
+    }
+  ],
+  "goals": ["Receber encomendas para levantar na loja", "Evitar pedidos de entrega em casa"],
+  "primary_call_to_action": "Encomendar pão para amanhã",
+  "tone": ["Próximo, como ao balcão", "Simples e direto"],
+  "sections": [
+    {
+      "name": "Abertura",
+      "purpose": "Mostrar o pão e dizer que se encomenda hoje e se levanta amanhã"
+    },
+    {
+      "name": "O nosso pão",
+      "purpose": "Apresentar o pão de fermentação lenta, a broa de milho e a regueifa ao domingo"
+    },
+    {
+      "name": "Como encomendar",
+      "purpose": "Explicar a hora limite das 18h e onde levantar"
+    },
+    {
+      "name": "A família",
+      "purpose": "Contar que a padaria é da mesma família desde 1987"
+    },
+    {
+      "name": "Onde estamos",
+      "purpose": "Ajudar a encontrar a loja"
+    }
+  ],
+  "assumptions": ["O pagamento é feito na loja, ao levantar"],
+  "open_questions": ["Há uma quantidade máxima por encomenda?"]
+}

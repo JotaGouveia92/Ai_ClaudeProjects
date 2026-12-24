@@ -100,5 +100,8 @@ This repository is public. Never commit a key, a client's content or a real pers
   records also needs the `always` guards from migration `20261223000003`.
 - A new setting that points a service at a database or an outside address must also be set in
   `scripts/e2e.sh`, and an address checked in `scripts/e2e_guard.py`.
+- `uv run studio-eval` shows what an evaluation would cost. `--live` spends money, so run it only
+  when the owner has authorized that run. The root `conftest.py` blocks the internet in every
+  Python test. Do not weaken it.
 - A new agent is an `AgentSpec` with a role, input, output, prompt and rules. Copy
   `packages/agents/src/studio_agents/brief_analyst.py`. Agents get no database or SDK access.

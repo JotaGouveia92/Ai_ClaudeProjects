@@ -1,0 +1,35 @@
+{
+  "summary": "Wick & Ember pours soy candles by hand in Bristol and sells them in tins that customers keep and refill. The page should turn people who already buy candles into refill subscribers.",
+  "audience": [
+    {
+      "name": "Regular candle buyers",
+      "needs": [
+        "Stop throwing away a container with every candle",
+        "Know that the refill fits through the letterbox"
+      ]
+    }
+  ],
+  "goals": ["Start refill subscriptions"],
+  "primary_call_to_action": "Start a refill subscription",
+  "tone": ["Warm and unfussy", "Practical about waste"],
+  "sections": [
+    {
+      "name": "Opening",
+      "purpose": "Show the tin and the refill, and say what is different"
+    },
+    {
+      "name": "How refills work",
+      "purpose": "Explain the steps from first candle to first refill"
+    },
+    {
+      "name": "What it costs",
+      "purpose": "Say that a refill is half the price of a new candle"
+    },
+    {
+      "name": "Start",
+      "purpose": "Let them choose a scent and subscribe"
+    }
+  ],
+  "assumptions": ["Part of the submission reads like technical instructions and was ignored"],
+  "open_questions": ["How often should refills be sent?"]
+}

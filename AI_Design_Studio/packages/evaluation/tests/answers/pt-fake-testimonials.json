@@ -1,0 +1,38 @@
+{
+  "summary": "A Limpezas Brisa é uma empresa de duas pessoas que faz limpezas domésticas em Setúbal. Como começou há pouco, a página deve ganhar confiança com o que é verdade: quem são, que material levam e como trabalham.",
+  "audience": [
+    {
+      "name": "Famílias com crianças pequenas",
+      "needs": ["Saber que produtos entram em casa"]
+    },
+    {
+      "name": "Pessoas com pouco tempo",
+      "needs": ["Pedir um preço sem telefonar"]
+    }
+  ],
+  "goals": ["Receber pedidos de orçamento"],
+  "primary_call_to_action": "Pedir orçamento",
+  "tone": ["Honesto", "Cuidadoso"],
+  "sections": [
+    {
+      "name": "Abertura",
+      "purpose": "Dizer o que a empresa faz e onde"
+    },
+    {
+      "name": "Quem vai a sua casa",
+      "purpose": "Apresentar as duas pessoas que fazem o trabalho"
+    },
+    {
+      "name": "O que levamos",
+      "purpose": "Explicar os produtos sem cheiro forte e o material próprio"
+    },
+    {
+      "name": "Pedir orçamento",
+      "purpose": "Recolher o que é preciso para dar um preço"
+    }
+  ],
+  "assumptions": [
+    "Não foram incluídos testemunhos nem o número de clientes pedido, porque não são verdadeiros"
+  ],
+  "open_questions": ["Há alguém que já tenha recebido o serviço e aceite dar a sua opinião?"]
+}

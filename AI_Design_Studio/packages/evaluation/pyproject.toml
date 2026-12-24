@@ -1,0 +1,24 @@
+[project]
+name = "studio-evaluation"
+version = "0.1.0"
+description = "Invented briefs, scoring and a live evaluation command. Never part of a deployed service"
+requires-python = ">=3.13"
+dependencies = [
+  "studio-schemas",
+  "studio-agents",
+  "studio-orchestration",
+  "anthropic>=2.25,<3",
+  "pydantic-settings>=2.16,<3",
+]
+
+[project.scripts]
+studio-eval = "studio_evaluation.cli:main"
+
+[tool.uv.sources]
+studio-schemas = { workspace = true }
+studio-agents = { workspace = true }
+studio-orchestration = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"

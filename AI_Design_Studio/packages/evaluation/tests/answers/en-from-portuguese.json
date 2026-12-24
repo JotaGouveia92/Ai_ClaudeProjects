@@ -1,0 +1,28 @@
+{
+  "summary": "Quinta do Vale Fundo makes organic olive oil in Moura, in the Alentejo, in batches of 800 numbered bottles. The page should get people in the United Kingdom to reserve a bottle before the October harvest, because each batch sells out by December.",
+  "audience": [
+    {
+      "name": "Keen home cooks in the UK",
+      "needs": ["Know when the oil arrives", "Understand why they should reserve early"]
+    }
+  ],
+  "goals": ["Reservations before the harvest"],
+  "primary_call_to_action": "Reserve your bottle",
+  "tone": ["Calm and exact", "Rooted in one place"],
+  "sections": [
+    {
+      "name": "Opening",
+      "purpose": "Say what the oil is and that the batch is numbered"
+    },
+    {
+      "name": "The year at the farm",
+      "purpose": "Show what happens before and after the harvest"
+    },
+    {
+      "name": "Reserve",
+      "purpose": "Take the reservation and explain what happens next"
+    }
+  ],
+  "assumptions": ["Payment is taken when the bottle ships"],
+  "open_questions": ["What does a bottle cost, with postage?"]
+}
