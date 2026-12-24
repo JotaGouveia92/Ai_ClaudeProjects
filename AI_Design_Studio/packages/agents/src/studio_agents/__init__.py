@@ -7,6 +7,7 @@ from studio_agents.core import (
     AgentSpec,
     Effort,
     Generation,
+    SchemaMismatchError,
     StructuredLLM,
     execute,
 )
@@ -19,6 +20,7 @@ __all__ = [
     "BriefAnalystInput",
     "Effort",
     "Generation",
+    "SchemaMismatchError",
     "StructuredLLM",
     "execute",
 ]

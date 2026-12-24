@@ -40,6 +40,8 @@ describe("run status", () => {
   it("explains a known failure and falls back for an unknown one", () => {
     const failed = (error_code: string) => describeRun({ status: "failed", error_code }).next;
     expect(failed("monthly_token_limit_reached")).toContain("monthly AI allowance");
+    expect(failed("ai_key_missing")).toContain("no key yet");
+    expect(failed("agent_output_invalid")).toContain("after one correction");
     expect(failed("something_new")).toContain("could not be completed");
   });
 });

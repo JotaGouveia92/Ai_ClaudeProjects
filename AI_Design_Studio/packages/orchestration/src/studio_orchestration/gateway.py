@@ -1,15 +1,18 @@
 """The only module that talks to Anthropic."""
 
 import json
+import math
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Protocol
 
 import anthropic
 from anthropic import AsyncAnthropic
+from anthropic.lib.credentials import WorkloadIdentityError
 from pydantic import ValidationError
-from studio_agents import AgentError, AgentErrorCode, Effort, Generation
+from studio_agents import AgentError, AgentErrorCode, Effort, Generation, SchemaMismatchError
 from studio_observability import get_logger, tracer
 from studio_prompts import Prompt
 from studio_schemas import Contract
@@ -19,14 +22,29 @@ _tracer = tracer(__name__)
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 _RETRYABLE_STATUS = {408, 409, 429}
+_MAX_REPORTED_PROBLEMS = 20
 
 
 class TransientLLMError(Exception):
     """Worth trying again later: rate limits, overload, network trouble."""
 
+    def __init__(self, message: str = "", *, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after  # Seconds Anthropic asked us to wait, if it said.
+
+
+class RejectionCode(StrEnum):
+    KEY_MISSING = "ai_key_missing"
+    SPEND_LIMIT = "ai_spend_limit_reached"
+    REJECTED = "ai_provider_rejected"
+
 
 class ProviderRejectedError(Exception):
     """The request or credentials were refused. Retrying cannot help."""
+
+    def __init__(self, message: str = "", *, code: RejectionCode = RejectionCode.REJECTED) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 class BudgetExceededError(Exception):
@@ -65,6 +83,20 @@ class UsageMeter:
     record: Callable[[LLMUsage], Awaitable[None]]
 
 
+def create_client(*, api_key: str | None, base_url: str | None) -> AsyncAnthropic:
+    """The run queue does the retrying: it waits without holding a worker, and is recorded.
+
+    A sign-in from `ant auth login` keeps one SDK retry, which renews an expired token.
+    """
+    if api_key:
+        return AsyncAnthropic(api_key=api_key, base_url=base_url, max_retries=0)
+    return AsyncAnthropic(base_url=base_url, max_retries=1)
+
+
+def has_credentials(client: AsyncAnthropic) -> bool:
+    return bool(client.api_key or client.auth_token or client.credentials)
+
+
 class ClaudeGateway:
     """Implements `studio_agents.StructuredLLM`."""
 
@@ -83,6 +115,8 @@ class ClaudeGateway:
         effort: Effort,
         max_tokens: int,
     ) -> Generation[OutT]:
+        if not has_credentials(self._client):
+            raise ProviderRejectedError("no credentials", code=RejectionCode.KEY_MISSING)
         await self._meter.check_budget()
         with _tracer.start_as_current_span(f"agent {agent}") as span:
             # Metadata only. Prompts and outputs are client content and stay out of traces.
@@ -116,10 +150,27 @@ class ClaudeGateway:
             except anthropic.APIConnectionError as exc:
                 raise TransientLLMError(type(exc).__name__) from exc
             except anthropic.APIStatusError as exc:
-                log.warning("claude_api_error", status=exc.status_code, request_id=exc.request_id)
+                log.warning(
+                    "claude_api_error",
+                    status=exc.status_code,
+                    error_code=exc.error_code,
+                    request_id=exc.request_id,
+                )
+                if exc.error_code == "enforced_spend_limit_reached":
+                    raise ProviderRejectedError(
+                        type(exc).__name__, code=RejectionCode.SPEND_LIMIT
+                    ) from exc
                 if exc.status_code in _RETRYABLE_STATUS or exc.status_code >= 500:
-                    raise TransientLLMError(type(exc).__name__) from exc
+                    raise TransientLLMError(
+                        type(exc).__name__,
+                        retry_after=_seconds(exc.response.headers.get("retry-after")),
+                    ) from exc
                 raise ProviderRejectedError(type(exc).__name__) from exc
+            except (anthropic.CredentialsError, WorkloadIdentityError) as exc:
+                # A sign-in that expired or cannot be read.
+                raise ProviderRejectedError(
+                    type(exc).__name__, code=RejectionCode.KEY_MISSING
+                ) from exc
 
             # After a fallback, top-level usage covers only the attempt that answered.
             attempts: Sequence[_TokenCounts] = response.usage.iterations or [response.usage]
@@ -151,20 +202,47 @@ class ClaudeGateway:
             case "end_turn":
                 pass
             case "refusal":
-                raise AgentError(AgentErrorCode.REFUSED, "Declined by a safety classifier")
+                details = response.stop_details
+                # The category only. The explanation could describe what the client wrote.
+                category = details.category if details and details.type == "refusal" else None
+                log.warning("agent_refused", agent=agent, category=category)
+                raise AgentError(
+                    AgentErrorCode.REFUSED,
+                    "Declined by a safety classifier",
+                    refusal_category=category,
+                )
             case "max_tokens":
                 raise AgentError(AgentErrorCode.TRUNCATED, "Output hit the token limit")
             case "schema_enforcement_failed":
-                raise TransientLLMError("schema_enforcement_failed")
+                raise SchemaMismatchError(["The answer did not follow the required JSON schema."])
             case other:
                 raise AgentError(AgentErrorCode.OUTPUT_INVALID, f"Unexpected stop reason {other}")
 
         text = next((b.text for b in reversed(response.content) if b.type == "text"), "")
         try:
             output = output_model.model_validate(json.loads(text))
-        except (json.JSONDecodeError, ValidationError) as exc:
-            # The exception text can quote client content, so it is not passed on.
-            raise AgentError(
-                AgentErrorCode.OUTPUT_INVALID, "Output does not match its schema"
-            ) from exc
+        except json.JSONDecodeError as exc:
+            raise SchemaMismatchError(["The answer was not one complete JSON object."]) from exc
+        except ValidationError as exc:
+            # Claude's API does not enforce text lengths or list maximums, so this is where an
+            # answer over a limit is caught.
+            raise SchemaMismatchError(_describe(exc)) from exc
         return Generation(output=output, model=response.model)
+
+
+def _describe(error: ValidationError) -> list[str]:
+    """Where each problem is and what the limit is, without quoting the answer."""
+    problems = []
+    for item in error.errors(include_url=False)[:_MAX_REPORTED_PROBLEMS]:
+        where = ".".join(str(part) for part in item["loc"]) or "answer"
+        actual = f", not {len(item['input'])}" if item["type"] == "string_too_long" else ""
+        problems.append(f"{where}: {item['msg']}{actual}")
+    return problems
+
+
+def _seconds(header: str | None) -> float | None:
+    try:
+        seconds = float(header or "")
+    except ValueError:
+        return None
+    return seconds if math.isfinite(seconds) and seconds > 0 else None

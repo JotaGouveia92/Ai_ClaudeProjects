@@ -1,11 +1,17 @@
-from typing import Literal, Self
+import os
+from typing import Any, Literal, Self
 
-from pydantic import Field, PostgresDsn, SecretStr, model_validator
+from pydantic import AnyHttpUrl, Field, PostgresDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ANTHROPIC_URL = "https://api.anthropic.com"
 
 
 class WorkerSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="apps/worker/.env", extra="ignore")
+    # A refused setting is reported by name. Its value can be a key or a password.
+    model_config = SettingsConfigDict(
+        env_file="apps/worker/.env", extra="ignore", hide_input_in_errors=True
+    )
 
     environment: Literal["development", "staging", "production"] = "development"
     log_level: str = "INFO"
@@ -17,13 +23,27 @@ class WorkerSettings(BaseSettings):
 
     # Optional in development, where the SDK can use an `ant auth login` profile instead.
     anthropic_api_key: SecretStr | None = None
+    # Anthropic's own address when empty. Only development may use another one.
+    anthropic_base_url: AnyHttpUrl | None = None
     anthropic_model: str = "claude-opus-5-6"
 
     worker_concurrency: int = Field(default=2, ge=1, le=32)
     worker_poll_seconds: float = Field(default=2.0, gt=0)
 
+    @field_validator("anthropic_api_key", "anthropic_base_url", mode="before")
+    @classmethod
+    def _blank_means_missing(cls, value: Any) -> Any:
+        """`ANTHROPIC_API_KEY=` in an .env file is a key nobody filled in."""
+        return (value.strip() or None) if isinstance(value, str) else value
+
     @model_validator(mode="after")
-    def _deployed_environments_need_a_key(self) -> Self:
-        if self.environment != "development" and self.anthropic_api_key is None:
+    def _deployed_environments_are_strict(self) -> Self:
+        if self.environment == "development":
+            return self
+        if self.anthropic_api_key is None:
             raise ValueError("ANTHROPIC_API_KEY is required outside development")
+        if self.anthropic_base_url not in (None, AnyHttpUrl(ANTHROPIC_URL)):
+            raise ValueError(f"ANTHROPIC_BASE_URL must be {ANTHROPIC_URL} outside development")
+        if os.environ.get("ANTHROPIC_CUSTOM_HEADERS"):
+            raise ValueError("ANTHROPIC_CUSTOM_HEADERS is not allowed outside development")
         return self

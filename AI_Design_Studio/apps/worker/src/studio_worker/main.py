@@ -6,23 +6,37 @@ import signal
 import socket
 from uuid import uuid4
 
-from anthropic import AsyncAnthropic
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
+from pydantic import AnyHttpUrl
 from studio_observability import configure_observability, get_logger
-from studio_orchestration import ClaudeGateway, RunnerSettings, WorkflowRunner
+from studio_orchestration import (
+    ClaudeGateway,
+    RunnerSettings,
+    WorkflowRunner,
+    create_client,
+    has_credentials,
+)
 from studio_persistence import Database, refuse_privileged_role
 
-from studio_worker.settings import WorkerSettings
+from studio_worker.settings import ANTHROPIC_URL, WorkerSettings
 
 log = get_logger(__name__)
 
 
 async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
     key = settings.anthropic_api_key
-    client = AsyncAnthropic(api_key=key.get_secret_value()) if key else AsyncAnthropic()
+    base_url = settings.anthropic_base_url
+    if settings.environment != "development":
+        base_url = base_url or AnyHttpUrl(ANTHROPIC_URL)
+    client = create_client(
+        api_key=key.get_secret_value() if key else None,
+        base_url=str(base_url) if base_url else None,
+    )
+    if not has_credentials(client):
+        log.error("ai_key_missing", fix="Set ANTHROPIC_API_KEY in apps/worker/.env and restart")
     db = Database(str(settings.worker_database_url), max_size=settings.worker_concurrency * 2 + 2)
     checkpoint_dsn = settings.worker_checkpoint_database_url or settings.worker_database_url
     checkpoints: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(

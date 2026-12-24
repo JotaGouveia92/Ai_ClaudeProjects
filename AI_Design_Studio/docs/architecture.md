@@ -76,7 +76,7 @@ stateDiagram-v2
 - **Steps do not repeat paid calls.** Each step looks for its own earlier result before calling Claude.
 - **State holds ids, not content.** LangGraph checkpoints have no row level security, so client content stays in tenant tables. That includes a reviewer's comment, which the next step loads by itself. A test searches the checkpoint tables for client text.
 - **Decisions cannot be lost.** Deciding and pausing lock the same row, so a decision made while the worker is still pausing resumes the run.
-- **Failures are sorted.** Outages and rate limits retry with growing delays, up to four attempts. Refusals, invalid output, spent budgets and data the database cannot store stop at once with a stable code, so none of them is paid for twice.
+- **Failures are sorted.** Outages and rate limits retry up to four times with growing delays, or longer when Anthropic asks for it, up to an hour. The queue does all the retrying, so one attempt is one request. Refusals, a missing key, a spending limit, spent budgets and data the database cannot store stop at once with a stable code, so none of them is paid for twice. An invalid answer gets one correction, then stops.
 - **A person approves what they see.** A project can have several runs waiting. The page pairs each approval with the version it belongs to, and shows them all.
 
 ## Agents
@@ -88,7 +88,7 @@ An agent is an `AgentSpec`: role, typed input, typed output, prompt version and 
 3. Call Claude with the output schema enforced by the API.
 4. Record token use, including for answers that turn out unusable.
 5. Check the stop reason, validate against the Pydantic model, then run the agent's own rules.
-6. If a rule fails, send the problem back once. If it fails again, stop.
+6. If the answer breaks its schema or a rule, send the problems back once. If the next answer is also wrong, stop. Anthropic does not enforce text lengths or list maximums, so an answer over a limit is caught here.
 
 Client text is sent as data in the user message, never mixed into the system prompt. The current agent has no tools, so text that tries to instruct it has nothing to act on. The interface renders agent output as plain text.
 
@@ -118,7 +118,7 @@ Figma follows the file, not the other way round. The sync itself is phase 3: a j
 
 - **Tokens:** asymmetric signatures only (ES256 or RS256), with issuer, audience and expiry checked.
 - **Browser:** per-request nonce policy with no inline scripts, HttpOnly SameSite cookies, no framing, no cross-origin API access.
-- **Secrets:** one environment file per process. The web build scans every file a browser downloads for keys. Logs are redacted by field name and by pattern.
+- **Secrets:** one environment file per process. Outside development the worker needs its own key and accepts only Anthropic's official address. A refused setting is reported without its value. The web build scans every file a browser downloads for keys. Logs are redacted by field name and by pattern.
 - **Abuse:** 64 KB request limit, three active runs per organization, a monthly token limit, three owned organizations per person, idempotency keys.
 - **Supply chain:** lockfiles enforced, install scripts blocked by default, CI actions pinned by commit, containers run unprivileged and read-only.
 
@@ -131,7 +131,7 @@ Run events and token use are append-only tables, which gives people a timeline a
 ## Known limits
 
 - Restoring an earlier version works through the API and has no button yet.
-- The page polls every three seconds while an agent works. Streaming comes in phase 2.
+- The page polls every three seconds while an agent works. Event streaming is planned for phase 3.
 - Inviting members, cancelling a run and archiving a project have no interface yet.
 - The token limit is checked before each call, so runs in parallel can pass it by a few calls.
 - Sign-up is open, so the organization limit holds per email address, not per human being.
