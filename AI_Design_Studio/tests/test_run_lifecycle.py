@@ -3,6 +3,7 @@
 import asyncio
 import time
 from collections.abc import AsyncIterator, Callable
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Self
 from uuid import UUID, uuid4
@@ -16,11 +17,18 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
-from studio_agents import Generation
+from studio_agents import AgentError, AgentErrorCode, Generation, SchemaMismatchError
 from studio_api.app import create_app
 from studio_api.auth import TokenVerifier
 from studio_api.settings import ApiSettings
-from studio_orchestration import LLMUsage, RunnerSettings, TransientLLMError, WorkflowRunner
+from studio_orchestration import (
+    ClaudeGateway,
+    LLMUsage,
+    RunnerSettings,
+    TransientLLMError,
+    WorkflowRunner,
+    create_client,
+)
 from studio_persistence import InvalidDataError
 from studio_schemas import CreativeBrief
 
@@ -470,6 +478,78 @@ async def test_outage_is_retried_with_a_delay_then_recovers(studio: Harness) -> 
     studio.sql("update studio.workflow_runs set available_at = now() where id = %s", run["id"])
     await studio.runner.run_once()
     assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+
+
+async def last_event(studio: Harness, run: Any) -> tuple[str, dict[str, Any]]:
+    event = (await studio.call("GET", f"{studio.org}/runs/{run['id']}/events"))[-1]
+    return event["type"], event["detail"]
+
+
+@pytest.mark.parametrize(("asked", "waited"), [(None, 15), (5, 15), (120.2, 121), (90_000, 3600)])
+async def test_a_retry_waits_as_long_as_anthropic_asks(
+    studio: Harness, asked: float | None, waited: int
+) -> None:
+    run = await studio.start()
+    studio.llm.failures = [TransientLLMError("rate limited", retry_after=asked)]
+    await studio.runner.run_once()
+    kind, detail = await last_event(studio, run)
+    assert (kind, detail) == ("run.retry_scheduled", {"attempt": 1, "delay_seconds": waited})
+
+
+async def test_an_outage_ends_after_four_attempts(studio: Harness) -> None:
+    run = await studio.start()
+    studio.llm.failures = [TransientLLMError("overloaded") for _ in range(9)]
+    for _ in range(6):
+        await studio.runner.run_once()
+        studio.sql("update studio.workflow_runs set available_at = now() where id = %s", run["id"])
+    assert len(studio.llm.failures) == 5
+    final = await studio.run_status(run["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "ai_provider_unavailable")
+
+
+async def test_an_over_long_answer_is_corrected_within_the_run(studio: Harness) -> None:
+    run = await studio.start()
+    studio.llm.failures = [SchemaMismatchError(["summary: at most 1200 characters, not 1300"])]
+    await studio.runner.run_once()
+    assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+    assert "at most 1200 characters, not 1300" in studio.llm.requests[0]
+
+
+async def test_answers_that_stay_too_long_stop_the_run_and_leave_no_trace(studio: Harness) -> None:
+    run = await studio.start()
+    studio.llm.failures = [SchemaMismatchError(["MARKER-PROBLEM"]) for _ in range(2)]
+    await studio.runner.run_once()
+    final = await studio.run_status(run["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "agent_output_invalid")
+    assert await studio.call("GET", f"{studio.project}/artifacts") == []
+    with psycopg.connect(studio.test_db.admin) as conn:
+        rows = conn.execute("select blob from langgraph.checkpoint_writes").fetchall()
+    assert rows
+    assert not any(b"MARKER-PROBLEM" in bytes(row[0]) for row in rows)
+
+
+async def test_a_missing_key_stops_the_run_at_once_with_a_reason(
+    studio: Harness, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("ANTHROPIC_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    client = create_client(api_key=None, base_url=None)
+    studio.runner._llm_factory = lambda meter: ClaudeGateway(client, model="m", meter=meter)
+    run = await studio.start()
+    await studio.runner.run_once()
+    final = await studio.run_status(run["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "ai_key_missing")
+    assert await last_event(studio, run) == ("run.failed", {"error_code": "ai_key_missing"})
+
+
+async def test_a_refusal_records_its_category(studio: Harness) -> None:
+    run = await studio.start()
+    studio.llm.failures = [AgentError(AgentErrorCode.REFUSED, "no", refusal_category="cyber")]
+    await studio.runner.run_once()
+    expected = {"error_code": "agent_refused", "refusal_category": "cyber"}
+    assert await last_event(studio, run) == ("run.failed", expected)
 
 
 async def test_monthly_token_limit_stops_the_call(studio: Harness) -> None:

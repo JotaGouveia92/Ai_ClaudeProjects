@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Polls while an agent is working. Event streaming replaces this in phase 2 of the plan. */
+/** Polls while an agent is working. Event streaming replaces this in phase 3 of the plan. */
 export function RefreshWhileActive({ active }: { active: boolean }) {
   const router = useRouter();
   useEffect(() => {

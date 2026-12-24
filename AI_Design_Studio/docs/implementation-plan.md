@@ -2,7 +2,7 @@
 
 Each phase ends with something a person can use, and ships only when its exit check passes.
 
-## Phase 1: Foundation (this change)
+## Phase 1: Foundation (done)
 
 Monorepo, tenancy, sign-in, contracts, run engine, design tokens, CI, and the brief analyst with its approval gate.
 
@@ -10,29 +10,33 @@ Monorepo, tenancy, sign-in, contracts, run engine, design tokens, CI, and the br
 
 **Checked on every pull request:** unit, database and contract tests, a browser run of the exit check on a real local Supabase, and the container builds. Claude's answers are fake in all of them.
 
-**Still to do before calling it live:** connect a hosted Supabase project, add an Anthropic key, and judge real Claude output.
+## Phase 2: Database integrity (done)
 
-## Phase 2: Strategy and copy
+Decisions tied to the version a person saw, approved work protected in the database, audited recovery, and browser tests that can only reach their own database. See [recovery.md](recovery.md).
 
-| Agent           | Input                   | Output                             | Example rules                        |
-| --------------- | ----------------------- | ---------------------------------- | ------------------------------------ |
-| Site strategist | Approved creative brief | Page structure and content plan    | Every section maps to a goal         |
-| Copywriter      | Approved plan           | Copy for each section, by language | Length limits, no unsupported claims |
+## Phase 3: Real AI Engine (in progress)
 
-Also: an evaluation set of real briefs scored on every prompt change, event streaming instead of polling, run cancellation, member invitations.
+A brief becomes an approved page design using real Claude output, on its own or connected to Figma. Each stage starts only when the owner approves it.
 
-**Exit check:** new prompt versions beat the current one on the evaluation set before release.
+| Stage                 | Builds                                                                                              | Status                             |
+| --------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| A. Real Claude        | Gateway fixes, and an evaluation set of invented briefs                                             | Authorized on 2026-12-24           |
+| B. Standalone product | Cost limits, cancelling, the multi-stage engine, four new agents, a component library and a preview | Waits for the owner, after stage A |
+| C. Figma-connected    | A plugin that draws approved designs in Figma and returns changes as drafts                         | Waits for the owner, after stage B |
+| D. Test environment   | Hosting safeguards and release steps                                                                | Waits for the owner                |
 
-## Phase 3: Design
+The agents planned for stage B:
 
-| Agent        | Input                   | Output                             | Example rules                        |
-| ------------ | ----------------------- | ---------------------------------- | ------------------------------------ |
-| Art director | Approved brief and copy | Token overrides and composition    | Contrast passes, only known tokens   |
-| UI designer  | Approved direction      | Layout tree of approved components | Only registered components and props |
+| Agent           | Input                   | Output                             | Example rules                                  |
+| --------------- | ----------------------- | ---------------------------------- | ---------------------------------------------- |
+| Site strategist | Approved creative brief | Page structure and content plan    | Every section maps to a goal                   |
+| Copywriter      | Approved plan           | Copy for each section, by language | Length limits, no unsupported claims           |
+| Art director    | Approved brief and copy | Project token values, mood         | Contrast passes, only known tokens             |
+| UI designer     | Approved direction      | Layout tree of approved components | Only registered components, approved copy kept |
 
-Also: two-way Figma sync through `tokens.json`, a component registry agents can query, isolated live preview.
+**Exit check:** one landing page goes from brief to approved preview with real Claude, renders at phone, tablet and desktop widths using only design-system components, and survives a round trip through Figma.
 
-**Exit check:** a generated page renders at phone, tablet and desktop widths using only design-system components.
+Generated website code, publishing, billing and real client data are not part of this phase.
 
 ## Phase 4: Build and quality
 
@@ -55,11 +59,11 @@ Publishing with custom domains, billing on the token ledger, audited client data
 
 | Needed                                | For                | From     |
 | ------------------------------------- | ------------------ | -------- |
-| Supabase project                      | First live run     | You      |
+| Hosted Supabase project               | Staging            | You      |
 | Anthropic API key with a spend limit  | First live run     | You      |
 | Hosting for `web`, `api` and `worker` | Staging            | Decision |
 | Email sender for sign-in links        | First outside user | Decision |
-| Figma access token and file           | Phase 3            | You      |
+| Figma desktop app and account         | Phase 3, stage C   | You      |
 
 ## Risks
 
@@ -68,5 +72,5 @@ Publishing with custom domains, billing on the token ledger, audited client data
 | The code is in a public repository               | No secrets or client content in git. Move to a private repository if the code itself should stay proprietary |
 | Client text tries to instruct an agent           | Data and instructions are separated, agents have no tools, output is schema-checked, a person approves       |
 | AI cost grows faster than revenue                | Token limit per organization, ledger per agent, prompt caching                                               |
-| Output quality drifts with a new model or prompt | Versions stored with every output, evaluation set in phase 2                                                 |
+| Output quality drifts with a new model or prompt | Versions stored with every output, evaluation set in phase 3                                                 |
 | Generated code attacks the platform              | Sandbox and separate domain, before any code is generated                                                    |

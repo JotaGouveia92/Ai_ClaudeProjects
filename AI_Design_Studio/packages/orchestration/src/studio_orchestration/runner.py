@@ -1,7 +1,8 @@
 """Executes one claimed run until it finishes, fails or needs a person."""
 
 import asyncio
-from collections.abc import Callable
+import math
+from collections.abc import Callable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import timedelta
@@ -35,6 +36,7 @@ from studio_orchestration.gateway import (
 )
 
 log = get_logger(__name__)
+_MAX_RETRY_DELAY_SECONDS = 3_600
 _tracer = tracer(__name__)
 
 
@@ -247,7 +249,7 @@ class WorkflowRunner:
                     await self._fail(conn, org_id, run.id, outcome)
                 return
             if self._is_transient(error) and attempt < self._settings.max_attempts:
-                delay = timedelta(seconds=min(15 * 2 ** (attempt - 1), 300))
+                delay = _retry_delay(error, attempt)
                 log.warning("run_retry", error=type(error).__name__, attempt=attempt)
                 await repo.release_run(conn, run.id, RunStatus.QUEUED, delay=delay)
                 await repo.add_event(
@@ -258,8 +260,11 @@ class WorkflowRunner:
                     {"attempt": attempt, "delay_seconds": int(delay.total_seconds())},
                 )
                 return
-            log.error("run_failed", error=type(error).__name__)
-            await self._fail(conn, org_id, run.id, _error_code(error))
+            code = _error_code(error)
+            log.error("run_failed", error=type(error).__name__, error_code=code)
+            category = error.refusal_category if isinstance(error, AgentError) else None
+            extra = {"refusal_category": category} if category else {}
+            await self._fail(conn, org_id, run.id, code, extra)
 
     @staticmethod
     def _is_transient(error: BaseException) -> bool:
@@ -270,9 +275,13 @@ class WorkflowRunner:
         )
 
     @staticmethod
-    async def _fail(conn: Any, org_id: UUID, run_id: UUID, code: str) -> None:
+    async def _fail(
+        conn: Any, org_id: UUID, run_id: UUID, code: str, extra: Mapping[str, str] | None = None
+    ) -> None:
         await repo.release_run(conn, run_id, RunStatus.FAILED, error_code=code)
-        await repo.add_event(conn, org_id, run_id, RunEventType.RUN_FAILED, {"error_code": code})
+        await repo.add_event(
+            conn, org_id, run_id, RunEventType.RUN_FAILED, {"error_code": code, **(extra or {})}
+        )
 
     def _meter(self, scope: WorkerScope, run_id: UUID) -> UsageMeter:
         async def check_budget() -> None:
@@ -301,6 +310,14 @@ class WorkflowRunner:
         return UsageMeter(check_budget=check_budget, record=record)
 
 
+def _retry_delay(error: BaseException, attempt: int) -> timedelta:
+    """Growing delays, or longer when Anthropic asks for it."""
+    delay = float(min(15 * 2 ** (attempt - 1), 300))
+    if isinstance(error, TransientLLMError) and error.retry_after:
+        delay = max(delay, min(error.retry_after, _MAX_RETRY_DELAY_SECONDS))
+    return timedelta(seconds=math.ceil(delay))
+
+
 def _error_code(error: BaseException) -> str:
     """Stable codes for people and clients. Never the exception text."""
     match error:
@@ -309,7 +326,7 @@ def _error_code(error: BaseException) -> str:
         case BudgetExceededError():
             return "monthly_token_limit_reached"
         case ProviderRejectedError():
-            return "ai_provider_rejected"
+            return error.code.value
         case TransientLLMError():
             return "ai_provider_unavailable"
         case _:

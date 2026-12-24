@@ -7,7 +7,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class ApiSettings(BaseSettings):
     """The API holds no AI key and no Supabase secret key, by design."""
 
-    model_config = SettingsConfigDict(env_file="apps/api/.env", extra="ignore")
+    # A refused setting is reported by name. Its value can be a password.
+    model_config = SettingsConfigDict(
+        env_file="apps/api/.env", extra="ignore", hide_input_in_errors=True
+    )
 
     environment: Literal["development", "staging", "production"] = "development"
     log_level: str = "INFO"

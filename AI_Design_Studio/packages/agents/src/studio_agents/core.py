@@ -70,18 +70,34 @@ class AgentErrorCode(StrEnum):
 class AgentError(Exception):
     """A result that must not be used. Retrying the same request is not expected to help."""
 
-    def __init__(self, code: AgentErrorCode, message: str) -> None:
+    def __init__(
+        self, code: AgentErrorCode, message: str, *, refusal_category: str | None = None
+    ) -> None:
         super().__init__(message)
         self.code = code
+        self.refusal_category = refusal_category
+
+
+class SchemaMismatchError(AgentError):
+    """An answer that is not valid JSON or breaks its schema, such as a text over its limit.
+
+    `problems` is written for the agent to act on. It stays out of the message, which LangGraph
+    may store in checkpoints that have no row level security.
+    """
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        super().__init__(AgentErrorCode.OUTPUT_INVALID, "Output does not match its schema")
+        self.problems = tuple(problems)
 
 
 async def execute[InT: Contract, OutT: Contract](
     spec: AgentSpec[InT, OutT], payload: InT, llm: StructuredLLM
 ) -> Generation[OutT]:
-    """Run an agent. On broken rules it gets one chance to correct its own output."""
+    """Run an agent. It gets one chance to correct an answer that breaks its schema or a rule."""
     checked = spec.input_model.model_validate(payload.model_dump())
     request = checked.model_dump_json()
     problems: Sequence[str] = ()
+    failure: AgentError
     for _attempt in range(2):
         content = request
         if problems:
@@ -90,15 +106,20 @@ async def execute[InT: Contract, OutT: Contract](
                 f"{request}\n\nYour previous output was rejected by automatic checks. "
                 f"Produce a complete new one that fixes these problems:\n{listed}"
             )
-        result = await llm.generate(
-            agent=spec.name,
-            prompt=spec.prompt,
-            user_content=content,
-            output_model=spec.output_model,
-            effort=spec.effort,
-            max_tokens=spec.max_tokens,
-        )
+        try:
+            result = await llm.generate(
+                agent=spec.name,
+                prompt=spec.prompt,
+                user_content=content,
+                output_model=spec.output_model,
+                effort=spec.effort,
+                max_tokens=spec.max_tokens,
+            )
+        except SchemaMismatchError as exc:
+            problems, failure = exc.problems, exc
+            continue
         problems = [p for rule in spec.rules if (p := rule(checked, result.output))]
         if not problems:
             return result
-    raise AgentError(AgentErrorCode.OUTPUT_INVALID, "; ".join(problems))
+        failure = AgentError(AgentErrorCode.OUTPUT_INVALID, "; ".join(problems))
+    raise failure
