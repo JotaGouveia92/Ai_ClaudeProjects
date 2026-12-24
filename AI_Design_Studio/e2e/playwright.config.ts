@@ -14,7 +14,6 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: "http://localhost:3000", ...(channel ? { channel } : {}) },
   webServer: [
-    { command: "node e2e/fake-claude.mjs", url: "http://127.0.0.1:9999", env: { PORT: "9999" } },
     {
       command: `${guard} uv run uvicorn --factory studio_api.app:app_from_env --no-access-log --port 8000`,
       url: "http://127.0.0.1:8000/readyz",

@@ -2,11 +2,16 @@
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, TypeAdapter, computed_field
 
 from studio_schemas.base import Contract, MediumText, ShortText
+from studio_schemas.research import ResearchDossier, UXStrategy
+
+SIMULATED_MODEL = "local-deterministic"
+"""Stored with every output of the local provider, so nobody mistakes it for a real model's."""
 
 
 class ProjectBrief(Contract):
@@ -17,6 +22,8 @@ class ProjectBrief(Contract):
     goal: MediumText
     audience: str = Field(default="", max_length=600)
     language: str = Field(default="en", pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
+    deadline: str = Field(default="", max_length=120)
+    out_of_scope: str = Field(default="", max_length=600)
 
 
 class AudienceSegment(Contract):
@@ -43,7 +50,11 @@ class CreativeBrief(Contract):
 
 
 class ArtifactKind(StrEnum):
+    """In the order the studio works. Each stage builds on the approved ones before it."""
+
     CREATIVE_BRIEF = "creative_brief"
+    RESEARCH_DOSSIER = "research_dossier"
+    UX_STRATEGY = "ux_strategy"
 
 
 class ArtifactStatus(StrEnum):
@@ -52,18 +63,57 @@ class ArtifactStatus(StrEnum):
     REJECTED = "rejected"
 
 
-class Artifact(Contract):
+class ArtifactSource(Contract):
+    """An approved version that a deliverable was made from."""
+
+    artifact_id: UUID
+    kind: ArtifactKind
+    version: int = Field(ge=1)
+
+
+class _ArtifactRecord(Contract):
     id: UUID
     project_id: UUID
     run_id: UUID
-    kind: ArtifactKind
     version: int = Field(ge=1)
     status: ArtifactStatus
-    # One contract today. Becomes a union discriminated by kind when more agents land.
-    content: CreativeBrief
     model: str
     prompt_ref: str
     created_at: datetime
+    sources: list[ArtifactSource]
+    # A source has a newer approved version. The deliverable stays as it was approved.
+    outdated: bool
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def simulated(self) -> bool:
+        """Written by the free local provider, not by a real model."""
+        return self.model == SIMULATED_MODEL
+
+
+class BriefArtifact(_ArtifactRecord):
+    kind: Literal[ArtifactKind.CREATIVE_BRIEF]
+    content: CreativeBrief
+
+
+class DossierArtifact(_ArtifactRecord):
+    kind: Literal[ArtifactKind.RESEARCH_DOSSIER]
+    content: ResearchDossier
+
+
+class StrategyArtifact(_ArtifactRecord):
+    kind: Literal[ArtifactKind.UX_STRATEGY]
+    content: UXStrategy
+
+
+type Artifact = Annotated[
+    BriefArtifact | DossierArtifact | StrategyArtifact, Field(discriminator="kind")
+]
+_artifact: TypeAdapter[Artifact] = TypeAdapter(Artifact)
+
+
+def parse_artifact(row: Any) -> Artifact:
+    return _artifact.validate_python(row)
 
 
 class ArtifactRestore(Contract):

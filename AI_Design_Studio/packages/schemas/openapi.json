@@ -387,6 +387,134 @@
         }
       }
     },
+    "/v1/organizations/{org_id}/projects/{project_id}/materials": {
+      "get": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "List Materials",
+        "operationId": "listMaterials",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectMaterial"
+                  },
+                  "title": "Response Listmaterials"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "materials"
+        ],
+        "summary": "Add Material",
+        "operationId": "addMaterial",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectMaterial"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/organizations/{org_id}/projects/{project_id}/runs": {
       "post": {
         "tags": [
@@ -1092,72 +1220,35 @@
         "title": "ApprovalStatus"
       },
       "Artifact": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BriefArtifact"
           },
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
+          {
+            "$ref": "#/components/schemas/DossierArtifact"
           },
-          "run_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Run Id"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/ArtifactKind"
-          },
-          "version": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Version"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ArtifactStatus"
-          },
-          "content": {
-            "$ref": "#/components/schemas/CreativeBrief"
-          },
-          "model": {
-            "type": "string",
-            "title": "Model"
-          },
-          "prompt_ref": {
-            "type": "string",
-            "title": "Prompt Ref"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+          {
+            "$ref": "#/components/schemas/StrategyArtifact"
           }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "id",
-          "project_id",
-          "run_id",
-          "kind",
-          "version",
-          "status",
-          "content",
-          "model",
-          "prompt_ref",
-          "created_at"
         ],
-        "title": "Artifact"
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "creative_brief": "#/components/schemas/BriefArtifact",
+            "research_dossier": "#/components/schemas/DossierArtifact",
+            "ux_strategy": "#/components/schemas/StrategyArtifact"
+          }
+        }
       },
       "ArtifactKind": {
         "type": "string",
         "enum": [
-          "creative_brief"
+          "creative_brief",
+          "research_dossier",
+          "ux_strategy"
         ],
-        "title": "ArtifactKind"
+        "title": "ArtifactKind",
+        "description": "In the order the studio works. Each stage builds on the approved ones before it."
       },
       "ArtifactRecovery": {
         "properties": {
@@ -1244,6 +1335,32 @@
         ],
         "title": "ArtifactRestore"
       },
+      "ArtifactSource": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Artifact Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ArtifactKind"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "kind",
+          "version"
+        ],
+        "title": "ArtifactSource",
+        "description": "An approved version that a deliverable was made from."
+      },
       "ArtifactStatus": {
         "type": "string",
         "enum": [
@@ -1275,6 +1392,89 @@
           "needs"
         ],
         "title": "AudienceSegment"
+      },
+      "BriefArtifact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "type": "string",
+            "title": "Prompt Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated"
+          },
+          "kind": {
+            "type": "string",
+            "const": "creative_brief",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/CreativeBrief"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "Written by the free local provider, not by a real model.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "run_id",
+          "version",
+          "status",
+          "model",
+          "prompt_ref",
+          "created_at",
+          "sources",
+          "outdated",
+          "kind",
+          "content",
+          "simulated"
+        ],
+        "title": "BriefArtifact"
       },
       "CreativeBrief": {
         "properties": {
@@ -1355,10 +1555,234 @@
         "title": "CreativeBrief",
         "description": "Output of the brief analyst, and input to every later design stage."
       },
+      "DossierArtifact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "type": "string",
+            "title": "Prompt Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated"
+          },
+          "kind": {
+            "type": "string",
+            "const": "research_dossier",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ResearchDossier"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "Written by the free local provider, not by a real model.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "run_id",
+          "version",
+          "status",
+          "model",
+          "prompt_ref",
+          "created_at",
+          "sources",
+          "outdated",
+          "kind",
+          "content",
+          "simulated"
+        ],
+        "title": "DossierArtifact"
+      },
+      "EvidenceItem": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "material_id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/EvidenceSourceType"
+          },
+          "source_label": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "source_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Reference"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Captured At"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LongText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "material_id",
+          "source_type",
+          "source_label",
+          "captured_at",
+          "claim",
+          "confidence"
+        ],
+        "title": "EvidenceItem",
+        "description": "A claim with explicit provenance. Confidence is not a truth guarantee."
+      },
+      "EvidenceSourceType": {
+        "type": "string",
+        "enum": [
+          "user_provided",
+          "internal_fixture",
+          "local_document"
+        ],
+        "title": "EvidenceSourceType"
+      },
+      "JourneyStep": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "visitor_goal": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "section_ids": {
+            "items": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Section Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "visitor_goal",
+          "section_ids"
+        ],
+        "title": "JourneyStep"
+      },
+      "LongText": {
+        "type": "string",
+        "maxLength": 8000,
+        "minLength": 1
+      },
+      "MaterialCreate": {
+        "properties": {
+          "source_label": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "content": {
+            "$ref": "#/components/schemas/LongText"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_label",
+          "content"
+        ],
+        "title": "MaterialCreate"
+      },
       "MediumText": {
         "type": "string",
         "maxLength": 600,
         "minLength": 1
+      },
+      "NavigationLink": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "section_id": {
+            "$ref": "#/components/schemas/Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "section_id"
+        ],
+        "title": "NavigationLink",
+        "description": "An entry in the page's menu. It leads to a section of the same page."
       },
       "Organization": {
         "properties": {
@@ -1526,6 +1950,18 @@
             "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
             "title": "Language",
             "default": "en"
+          },
+          "deadline": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Deadline",
+            "default": ""
+          },
+          "out_of_scope": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Out Of Scope",
+            "default": ""
           }
         },
         "additionalProperties": false,
@@ -1551,6 +1987,41 @@
         ],
         "title": "ProjectCreate"
       },
+      "ProjectMaterial": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "source_label": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "content": {
+            "$ref": "#/components/schemas/LongText"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "source_label",
+          "content",
+          "created_at"
+        ],
+        "title": "ProjectMaterial"
+      },
       "RecoveryMethod": {
         "type": "string",
         "enum": [
@@ -1558,6 +2029,154 @@
           "reinstated_from_backup"
         ],
         "title": "RecoveryMethod"
+      },
+      "RemovedSection": {
+        "properties": {
+          "brief_section": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MediumText"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "brief_section",
+          "reason"
+        ],
+        "title": "RemovedSection",
+        "description": "A section of the approved brief that the strategy leaves out, and why."
+      },
+      "ResearchAssumption": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "validation_question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediumText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "reason"
+        ],
+        "title": "ResearchAssumption"
+      },
+      "ResearchDossier": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+            "title": "Language"
+          },
+          "project_context": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "business_goals": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Business Goals"
+          },
+          "audience_needs": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Audience Needs"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Evidence"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchFinding"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Findings"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchAssumption"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Assumptions"
+          },
+          "open_questions": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Open Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "language",
+          "project_context",
+          "business_goals",
+          "audience_needs"
+        ],
+        "title": "ResearchDossier",
+        "description": "Research inputs and outputs, with facts kept separate from assumptions."
+      },
+      "ResearchFinding": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "evidence_ids": {
+            "items": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Evidence Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "evidence_ids"
+        ],
+        "title": "ResearchFinding"
       },
       "Role": {
         "type": "string",
@@ -1725,10 +2344,271 @@
         "minLength": 3,
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
       },
+      "StrategyArtifact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "type": "string",
+            "title": "Prompt Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated"
+          },
+          "kind": {
+            "type": "string",
+            "const": "ux_strategy",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/UXStrategy"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "Written by the free local provider, not by a real model.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "run_id",
+          "version",
+          "status",
+          "model",
+          "prompt_ref",
+          "created_at",
+          "sources",
+          "outdated",
+          "kind",
+          "content",
+          "simulated"
+        ],
+        "title": "StrategyArtifact"
+      },
+      "StrategySection": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "name": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "key_message": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "content_needed": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Content Needed"
+          },
+          "brief_section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShortText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "traceability": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityReference"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Traceability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "key_message",
+          "content_needed",
+          "traceability"
+        ],
+        "title": "StrategySection",
+        "description": "One part of the page, in the order a visitor meets it."
+      },
+      "TraceabilityKind": {
+        "type": "string",
+        "enum": [
+          "business_goal",
+          "audience_need",
+          "evidence",
+          "finding",
+          "assumption"
+        ],
+        "title": "TraceabilityKind"
+      },
+      "TraceabilityReference": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TraceabilityKind"
+          },
+          "target_id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/MediumText"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "target_id",
+          "rationale"
+        ],
+        "title": "TraceabilityReference"
+      },
+      "UXStrategy": {
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/StrategySection"
+            },
+            "type": "array",
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Sections"
+          },
+          "removed_sections": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedSection"
+            },
+            "type": "array",
+            "maxItems": 14,
+            "title": "Removed Sections"
+          },
+          "navigation": {
+            "items": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Navigation"
+          },
+          "journey": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyStep"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Journey"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UXStrategyItem"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sections",
+          "navigation",
+          "journey",
+          "items"
+        ],
+        "title": "UXStrategy",
+        "description": "The page plan. Everything in it traces to the dossier's goals, needs or research."
+      },
+      "UXStrategyItem": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "recommendation": {
+            "$ref": "#/components/schemas/LongText"
+          },
+          "traceability": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityReference"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Traceability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "recommendation",
+          "traceability"
+        ],
+        "title": "UXStrategyItem"
+      },
       "WorkflowName": {
         "type": "string",
         "enum": [
-          "landing_page"
+          "landing_page",
+          "site_design"
         ],
         "title": "WorkflowName"
       }

@@ -4,6 +4,8 @@ import asyncio
 import os
 import signal
 import socket
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
@@ -11,14 +13,17 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 from pydantic import AnyHttpUrl
+from studio_agents import StructuredLLM
 from studio_observability import configure_observability, get_logger
 from studio_orchestration import (
     ClaudeGateway,
     RunnerSettings,
+    UsageMeter,
     WorkflowRunner,
     create_client,
     has_credentials,
 )
+from studio_orchestration.providers import LocalProvider
 from studio_persistence import Database, refuse_privileged_role
 
 from studio_worker.settings import ANTHROPIC_URL, WorkerSettings
@@ -26,7 +31,15 @@ from studio_worker.settings import ANTHROPIC_URL, WorkerSettings
 log = get_logger(__name__)
 
 
-async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
+type LLMFactory = Callable[[UsageMeter], StructuredLLM]
+
+
+@asynccontextmanager
+async def open_provider(settings: WorkerSettings) -> AsyncIterator[LLMFactory]:
+    """Who answers the agents. With the local provider, no client for a paid service exists."""
+    if settings.ai_provider == "local":
+        yield lambda _: LocalProvider()
+        return
     key = settings.anthropic_api_key
     base_url = settings.anthropic_base_url
     if settings.environment != "development":
@@ -37,6 +50,11 @@ async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
     )
     if not has_credentials(client):
         log.error("ai_key_missing", fix="Set ANTHROPIC_API_KEY in apps/worker/.env and restart")
+    async with client:
+        yield lambda meter: ClaudeGateway(client, model=settings.anthropic_model, meter=meter)
+
+
+async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
     db = Database(str(settings.worker_database_url), max_size=settings.worker_concurrency * 2 + 2)
     checkpoint_dsn = settings.worker_checkpoint_database_url or settings.worker_database_url
     checkpoints: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
@@ -51,7 +69,7 @@ async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
             "options": "-c search_path=langgraph",
         },
     )
-    async with client, checkpoints:
+    async with open_provider(settings) as llm_factory, checkpoints:
         await db.open()
         try:
             saver = AsyncPostgresSaver(checkpoints)
@@ -61,9 +79,7 @@ async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
                 runner = WorkflowRunner(
                     db,
                     saver,
-                    lambda meter: ClaudeGateway(
-                        client, model=settings.anthropic_model, meter=meter
-                    ),
+                    llm_factory,
                     RunnerSettings(
                         worker_id=f"{socket.gethostname()}:{os.getpid()}:{index}:{uuid4().hex[:8]}"
                     ),
@@ -80,7 +96,11 @@ async def serve(settings: WorkerSettings, stop: asyncio.Event) -> None:
                         except TimeoutError:
                             continue
 
-            log.info("worker_started", concurrency=settings.worker_concurrency)
+            log.info(
+                "worker_started",
+                concurrency=settings.worker_concurrency,
+                ai_provider=settings.ai_provider,
+            )
             await asyncio.gather(*(loop(i) for i in range(settings.worker_concurrency)))
             log.info("worker_stopped")
         finally:

@@ -44,6 +44,25 @@ export function BriefForm({ refs, idempotencyKey }: Props) {
         <Field id="audience" label="Who it is for (optional)">
           <Input id="audience" name="audience" maxLength={600} />
         </Field>
+        <Field
+          id="deadline"
+          label="Deadline (optional)"
+          hint="A date or an event, such as “before the March fair”."
+        >
+          <Input id="deadline" name="deadline" aria-describedby="deadline-hint" maxLength={120} />
+        </Field>
+        <Field
+          id="out_of_scope"
+          label="Out of scope (optional)"
+          hint="What this page should not do or promise."
+        >
+          <Textarea
+            id="out_of_scope"
+            name="out_of_scope"
+            aria-describedby="out_of_scope-hint"
+            maxLength={600}
+          />
+        </Field>
         <Field id="language" label="Page language">
           <select
             id="language"

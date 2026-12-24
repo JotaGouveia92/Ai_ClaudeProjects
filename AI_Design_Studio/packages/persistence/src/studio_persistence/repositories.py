@@ -1,5 +1,6 @@
 """SQL lives here and nowhere else. Functions take a scoped connection from `Database`."""
 
+from collections.abc import Sequence
 from datetime import timedelta
 from uuid import UUID
 
@@ -10,14 +11,17 @@ from studio_schemas import (
     Artifact,
     ArtifactKind,
     ArtifactRecovery,
+    MaterialCreate,
     Organization,
     Project,
     ProjectBrief,
+    ProjectMaterial,
     Run,
     RunCreate,
     RunEvent,
     RunEventType,
     RunStatus,
+    parse_artifact,
 )
 
 from studio_persistence.database import Connection, fetch_all, fetch_one
@@ -25,7 +29,21 @@ from studio_persistence.database import Connection, fetch_all, fetch_one
 _ORG = "o.id, o.name, o.slug, m.role, o.created_at"
 _PROJECT = "id, organization_id, name, created_at"
 _RUN = "id, project_id, workflow, status, error_code, created_at, updated_at"
-_ARTIFACT = "id, project_id, run_id, kind, version, status, content, model, prompt_ref, created_at"
+# What each version was made from, and whether any of that has a newer approved version by now.
+_ARTIFACT = (
+    "a.id, a.project_id, a.run_id, a.kind, a.version, a.status, a.content, a.model, a.prompt_ref,"
+    " a.created_at,"
+    " (select coalesce(jsonb_agg(jsonb_build_object('artifact_id', b.id, 'kind', b.kind,"
+    " 'version', b.version) order by b.kind), '[]') from studio.artifact_sources s"
+    " join studio.artifacts b on b.id = s.source_artifact_id where s.artifact_id = a.id)"
+    " as sources,"
+    " exists (select from studio.artifact_sources s"
+    " join studio.artifacts b on b.id = s.source_artifact_id"
+    " join studio.artifacts newer on newer.project_id = b.project_id and newer.kind = b.kind"
+    " and newer.version > b.version and newer.status = 'approved'"
+    " where s.artifact_id = a.id) as outdated"
+)
+_MATERIAL = "id, project_id, source_label, content, created_at"
 _APPROVAL = "id, run_id, artifact_id, status, comment, decided_by, decided_at, created_at"
 _RECOVERY = (
     "id, project_id, method, source_artifact_id, artifact_id, reason, performed_by, performed_at"
@@ -202,26 +220,66 @@ async def add_event(
         )
 
 
+# Material
+
+
+async def list_materials(conn: Connection, org_id: UUID, project_id: UUID) -> list[ProjectMaterial]:
+    """Oldest first, which is the order the UX researcher reads them in."""
+    rows = await fetch_all(
+        conn,
+        f"select {_MATERIAL} from studio.project_materials"
+        " where organization_id = %s and project_id = %s order by created_at, id",
+        (org_id, project_id),
+    )
+    return [ProjectMaterial.model_validate(r) for r in rows]
+
+
+async def lock_material_count(conn: Connection, org_id: UUID, project_id: UUID) -> int:
+    """Serialize additions per project, then return how many there are."""
+    await conn.execute("select pg_advisory_xact_lock(hashtextextended(%s, 3))", (str(project_id),))
+    row = await fetch_one(
+        conn,
+        "select count(*) as n from studio.project_materials"
+        " where organization_id = %s and project_id = %s",
+        (org_id, project_id),
+    )
+    return int(row["n"]) if row else 0
+
+
+async def add_material(
+    conn: Connection, org_id: UUID, project_id: UUID, user_id: UUID, material: MaterialCreate
+) -> ProjectMaterial:
+    row = await fetch_one(
+        conn,
+        "insert into studio.project_materials"
+        " (organization_id, project_id, source_label, content, created_by)"
+        f" values (%s, %s, %s, %s, %s) returning {_MATERIAL}",
+        (org_id, project_id, material.source_label, material.content, user_id),
+    )
+    return ProjectMaterial.model_validate(row)
+
+
 # Artifacts and approvals
 
 
 async def list_artifacts(conn: Connection, org_id: UUID, project_id: UUID) -> list[Artifact]:
     rows = await fetch_all(
         conn,
-        f"select {_ARTIFACT} from studio.artifacts"
-        " where organization_id = %s and project_id = %s order by kind, version desc limit 100",
+        f"select {_ARTIFACT} from studio.artifacts a"
+        " where a.organization_id = %s and a.project_id = %s"
+        " order by a.kind, a.version desc limit 100",
         (org_id, project_id),
     )
-    return [Artifact.model_validate(r) for r in rows]
+    return [parse_artifact(r) for r in rows]
 
 
 async def get_artifact(conn: Connection, artifact_id: UUID) -> Artifact | None:
     row = await fetch_one(
         conn,
-        f"select {_ARTIFACT} from studio.artifacts where id = %s",
+        f"select {_ARTIFACT} from studio.artifacts a where a.id = %s",
         (artifact_id,),
     )
-    return Artifact.model_validate(row) if row else None
+    return parse_artifact(row) if row else None
 
 
 async def artifact_exists(conn: Connection, org_id: UUID, artifact_id: UUID) -> bool:
@@ -236,10 +294,10 @@ async def artifact_exists(conn: Connection, org_id: UUID, artifact_id: UUID) -> 
 async def find_artifact_by_step(conn: Connection, run_id: UUID, step_key: str) -> Artifact | None:
     row = await fetch_one(
         conn,
-        f"select {_ARTIFACT} from studio.artifacts where run_id = %s and step_key = %s",
+        f"select {_ARTIFACT} from studio.artifacts a where a.run_id = %s and a.step_key = %s",
         (run_id, step_key),
     )
-    return Artifact.model_validate(row) if row else None
+    return parse_artifact(row) if row else None
 
 
 async def add_artifact_for_approval(
@@ -253,8 +311,9 @@ async def add_artifact_for_approval(
     content: dict[str, object],
     model: str,
     prompt_ref: str,
+    sources: Sequence[UUID] = (),
 ) -> Artifact:
-    """Store the next version and open its approval gate together."""
+    """Store the next version, what it was made from and its approval gate together."""
     await conn.execute(
         "select pg_advisory_xact_lock(hashtextextended(%s, 1))", (f"{project_id}:{kind}",)
     )
@@ -263,7 +322,7 @@ async def add_artifact_for_approval(
         "insert into studio.artifacts (organization_id, project_id, run_id, kind, version,"
         " step_key, content, model, prompt_ref) values (%s, %s, %s, %s, (select"
         " coalesce(max(version), 0) + 1 from studio.artifacts where project_id = %s and kind = %s),"
-        f" %s, %s, %s, %s) returning {_ARTIFACT}",
+        " %s, %s, %s, %s) returning id",
         (
             org_id,
             project_id,
@@ -277,11 +336,21 @@ async def add_artifact_for_approval(
             prompt_ref,
         ),
     )
-    artifact = Artifact.model_validate(row)
+    assert row is not None  # noqa: S101
+    artifact_id: UUID = row["id"]
+    for source in sources:
+        await conn.execute(
+            "insert into studio.artifact_sources"
+            " (organization_id, project_id, artifact_id, source_artifact_id)"
+            " values (%s, %s, %s, %s)",
+            (org_id, project_id, artifact_id, source),
+        )
     await conn.execute(
         "insert into studio.approvals (organization_id, run_id, artifact_id) values (%s, %s, %s)",
-        (org_id, run_id, artifact.id),
+        (org_id, run_id, artifact_id),
     )
+    artifact = await get_artifact(conn, artifact_id)
+    assert artifact is not None  # noqa: S101
     return artifact
 
 

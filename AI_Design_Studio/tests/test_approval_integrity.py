@@ -57,7 +57,8 @@ def snapshot(admin: str, tenant: Any) -> tuple[Any, Any]:
         "update studio.approvals set status = 'pending' where artifact_id = %(id)s",
         "update studio.approvals set comment = 'x' where artifact_id = %(id)s",
         "delete from studio.approvals where artifact_id = %(id)s",
-        "truncate studio.artifacts, studio.approvals, studio.artifact_recoveries",
+        "truncate studio.artifacts, studio.approvals, studio.artifact_recoveries,"
+        " studio.artifact_sources",
         "truncate studio.organizations cascade",
         "truncate studio.run_events",
         "truncate studio.llm_usage",

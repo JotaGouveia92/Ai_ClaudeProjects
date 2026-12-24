@@ -1,0 +1,133 @@
+import { randomUUID } from "node:crypto";
+
+import { type Browser, expect, type Page, test } from "@playwright/test";
+
+const inbox = `${process.env.E2E_INBOX_URL}/api/v1`;
+
+async function signInLink(email: string): Promise<string> {
+  let link: string | undefined;
+  await expect(async () => {
+    const found = await (await fetch(`${inbox}/search?query=to:${email}`)).json();
+    const mail = await (await fetch(`${inbox}/message/${found.messages[0].ID}`)).json();
+    link = mail.Text.match(/https?:\/\/[^\s)]+/)?.[0];
+    expect(link).toBeTruthy();
+  }).toPass({ timeout: 15_000 });
+  return link!;
+}
+
+async function signIn(browser: Browser): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  const email = `${randomUUID()}@example.com`;
+  await page.goto("/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await expect(page.getByText("for a sign-in link")).toBeVisible();
+  await page.goto(await signInLink(email));
+  await expect(page.getByRole("heading", { name: "Your organizations" })).toBeVisible();
+  return page;
+}
+
+async function createProject(page: Page): Promise<string> {
+  await page.getByLabel("Name").fill(`Studio ${randomUUID().slice(0, 8)}`);
+  await page.getByRole("button", { name: "Create organization" }).click();
+  await expect(page.getByRole("heading", { name: "New project" })).toBeVisible();
+  await page.getByLabel("Name").fill("Site");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByRole("heading", { name: "Tell us about the business" })).toBeVisible();
+  return page.url();
+}
+
+async function submitBrief(page: Page, business: string, language = "en"): Promise<void> {
+  await page.getByLabel("Business name").fill(business);
+  await page.getByLabel("What it does").fill("A family bakery in Porto that sells sourdough");
+  await page.getByLabel("What the page should achieve").fill("Get people to order online");
+  await page.getByLabel("Deadline").fill("March");
+  await page.getByLabel("Out of scope").fill("Home delivery");
+  await page.getByLabel("Page language").selectOption(language);
+  await page.getByRole("button", { name: "Write the brief" }).click();
+}
+
+async function addMaterial(page: Page, label: string, content: string): Promise<void> {
+  await page.getByLabel("What it is").fill(label);
+  await page.getByLabel("Text", { exact: true }).fill(content);
+  await page.getByRole("button", { name: "Add material" }).click();
+  await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+}
+
+const languages = [
+  {
+    code: "en",
+    deadline: "Deadline given by the client: March",
+    pending: "Change requested and not handled by the local provider: ",
+    section: "Common questions",
+  },
+  {
+    code: "pt-PT",
+    deadline: "Prazo indicado pelo cliente: March",
+    pending: "Alteração pedida e não tratada pelo simulador local: ",
+    section: "Perguntas frequentes",
+  },
+];
+
+for (const { code, deadline, pending, section } of languages) {
+  test(`brief, research and page plan are approved one by one (${code})`, async ({ browser }) => {
+    const page = await signIn(browser);
+    const project = await createProject(page);
+    const stages = page.getByRole("list", { name: "Stages" }).getByRole("listitem");
+    await addMaterial(page, "Interview", "I queue every Saturday.\nI would order the day before.");
+
+    await submitBrief(page, "Padaria Sol", code);
+    await expect(page.getByRole("heading", { name: "Creative brief, version 1" })).toBeVisible();
+    await expect(page.getByText("Simulated content")).toBeVisible();
+    await expect(page.getByText(deadline)).toBeVisible();
+    await expect(stages).toContainText(["Your turn", "Not started", "Not started"]);
+    await page.getByRole("button", { name: "Approve brief version 1" }).click();
+
+    await expect(page.getByRole("heading", { name: "Research, version 1" })).toBeVisible();
+    await expect(page.getByText("“I queue every Saturday.”")).toBeVisible();
+    await expect(stages).toContainText(["Approved", "Your turn", "Not started"]);
+    await page.getByLabel("What should change").fill("Look at mornings too");
+    await page.getByRole("button", { name: "Request a new version" }).click();
+    await expect(page.getByRole("heading", { name: "Research, version 2" })).toBeVisible();
+    await expect(page.getByText(`${pending}Look at mornings too`)).toBeVisible();
+    await page.getByRole("button", { name: "Approve research version 2" }).click();
+
+    await expect(page.getByRole("heading", { name: "Page plan, version 1" })).toBeVisible();
+    await expect(page.getByText("Made from brief version 1 and research version 2.")).toBeVisible();
+    await expect(page.getByRole("article").getByText(section).first()).toBeVisible();
+    await page.getByRole("button", { name: "Approve page plan version 1" }).click();
+    await expect(page.getByText("Page plan approved")).toBeVisible();
+    await expect(stages).toContainText(["Approved", "Approved", "Approved"]);
+    await expect(page.getByRole("button", { name: "Add material" })).toBeHidden();
+
+    const outsider = await signIn(browser);
+    expect((await outsider.goto(project))?.status()).toBe(404);
+  });
+}
+
+test("with two briefs in one project, each button approves the version above it", async ({
+  browser,
+}) => {
+  const page = await signIn(browser);
+  const project = await createProject(page);
+  const otherTab = await page.context().newPage();
+  await otherTab.goto(project);
+  await submitBrief(page, "First");
+  await expect(page.getByRole("button", { name: "Approve brief version 1" })).toBeVisible();
+  await submitBrief(otherTab, "Second");
+  await expect(otherTab.getByRole("button", { name: "Approve brief version 2" })).toBeVisible();
+
+  // The older run now produces the newest version.
+  await page.reload();
+  const first = page.locator("article", { hasText: "First: A family bakery" }).locator("..");
+  await first.getByLabel("What should change").fill("Again");
+  await first.getByRole("button", { name: "Request a new version" }).click();
+  await expect(first.getByRole("button", { name: "Approve brief version 3" })).toBeVisible();
+
+  const second = page.locator("article", { hasText: "Second: A family bakery" }).locator("..");
+  await second.getByRole("button", { name: "Approve brief version 2" }).click();
+  await expect(page.getByRole("button", { name: "Approve brief version 2" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Approve brief version 3" })).toBeVisible();
+  // Approving the second brief moved that run on, and left the first one waiting.
+  await expect(page.getByRole("button", { name: "Approve research version 1" })).toBeVisible();
+});

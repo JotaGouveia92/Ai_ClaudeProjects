@@ -10,7 +10,10 @@ from studio_schemas.base import Contract
 
 
 class WorkflowName(StrEnum):
+    # The brief alone. Kept so that runs started before the guided steps can finish.
     LANDING_PAGE = "landing_page"
+    # Brief, research and page plan, with a person's approval after each.
+    SITE_DESIGN = "site_design"
 
 
 class RunStatus(StrEnum):

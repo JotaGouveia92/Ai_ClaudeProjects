@@ -22,6 +22,7 @@ SAFE = {
     "SUPABASE_URL": "http://127.0.0.1:55321",
     "ANTHROPIC_BASE_URL": "http://127.0.0.1:9999",
     "ANTHROPIC_API_KEY": "fake",
+    "AI_PROVIDER": "local",
     "API_DATABASE_URL": LOCAL,
     "WORKER_DATABASE_URL": LOCAL,
 }
@@ -55,6 +56,7 @@ def guard(cwd: Path, **changes: str | None) -> tuple[int, str]:
         ({"SUPABASE_URL": "https://client.supabase.co"}, "SUPABASE_URL is not a local"),
         ({"ANTHROPIC_BASE_URL": None}, "ANTHROPIC_BASE_URL is not a local"),
         ({"ANTHROPIC_API_KEY": "sk-real"}, "not the fake one"),
+        ({"AI_PROVIDER": "anthropic"}, "AI_PROVIDER is not the free local one"),
         ({"OTEL_EXPORTER_OTLP_ENDPOINT": "http://collector"}, "OTEL_EXPORTER_OTLP_ENDPOINT"),
         ({"PGHOSTADDR": "203.0.113.1"}, "PGHOSTADDR"),
         ({}, "no readable marker"),

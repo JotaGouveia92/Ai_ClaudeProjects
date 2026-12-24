@@ -108,6 +108,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organizations/{org_id}/projects/{project_id}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Materials */
+        get: operations["listMaterials"];
+        put?: never;
+        /** Add Material */
+        post: operations["addMaterial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/organizations/{org_id}/projects/{project_id}/runs": {
         parameters: {
             query?: never;
@@ -297,43 +315,13 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatus: "pending" | "approved" | "rejected";
-        /** Artifact */
-        Artifact: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Project Id
-             * Format: uuid
-             */
-            project_id: string;
-            /**
-             * Run Id
-             * Format: uuid
-             */
-            run_id: string;
-            kind: components["schemas"]["ArtifactKind"];
-            /** Version */
-            version: number;
-            status: components["schemas"]["ArtifactStatus"];
-            content: components["schemas"]["CreativeBrief"];
-            /** Model */
-            model: string;
-            /** Prompt Ref */
-            prompt_ref: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
+        Artifact: components["schemas"]["BriefArtifact"] | components["schemas"]["DossierArtifact"] | components["schemas"]["StrategyArtifact"];
         /**
          * ArtifactKind
+         * @description In the order the studio works. Each stage builds on the approved ones before it.
          * @enum {string}
          */
-        ArtifactKind: "creative_brief";
+        ArtifactKind: "creative_brief" | "research_dossier" | "ux_strategy";
         /**
          * ArtifactRecovery
          * @description Audit record. `performed_by` is empty only when an operator used a backup.
@@ -373,6 +361,20 @@ export interface components {
             reason: string;
         };
         /**
+         * ArtifactSource
+         * @description An approved version that a deliverable was made from.
+         */
+        ArtifactSource: {
+            /**
+             * Artifact Id
+             * Format: uuid
+             */
+            artifact_id: string;
+            kind: components["schemas"]["ArtifactKind"];
+            /** Version */
+            version: number;
+        };
+        /**
          * ArtifactStatus
          * @enum {string}
          */
@@ -382,6 +384,51 @@ export interface components {
             name: components["schemas"]["ShortText"];
             /** Needs */
             needs: components["schemas"]["MediumText"][];
+        };
+        /** BriefArtifact */
+        BriefArtifact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["ArtifactStatus"];
+            /** Model */
+            model: string;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sources */
+            sources: components["schemas"]["ArtifactSource"][];
+            /** Outdated */
+            outdated: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "creative_brief";
+            content: components["schemas"]["CreativeBrief"];
+            /**
+             * Simulated
+             * @description Written by the free local provider, not by a real model.
+             */
+            readonly simulated: boolean;
         };
         /**
          * CreativeBrief
@@ -404,7 +451,99 @@ export interface components {
             /** Open Questions */
             open_questions: components["schemas"]["MediumText"][];
         };
+        /** DossierArtifact */
+        DossierArtifact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["ArtifactStatus"];
+            /** Model */
+            model: string;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sources */
+            sources: components["schemas"]["ArtifactSource"][];
+            /** Outdated */
+            outdated: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "research_dossier";
+            content: components["schemas"]["ResearchDossier"];
+            /**
+             * Simulated
+             * @description Written by the free local provider, not by a real model.
+             */
+            readonly simulated: boolean;
+        };
+        /**
+         * EvidenceItem
+         * @description A claim with explicit provenance. Confidence is not a truth guarantee.
+         */
+        EvidenceItem: {
+            id: components["schemas"]["Slug"];
+            material_id: components["schemas"]["Slug"];
+            source_type: components["schemas"]["EvidenceSourceType"];
+            source_label: components["schemas"]["ShortText"];
+            /** Source Reference */
+            source_reference?: string | null;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            claim: components["schemas"]["MediumText"];
+            excerpt?: components["schemas"]["LongText"] | null;
+            /** Confidence */
+            confidence: number;
+        };
+        /**
+         * EvidenceSourceType
+         * @enum {string}
+         */
+        EvidenceSourceType: "user_provided" | "internal_fixture" | "local_document";
+        /** JourneyStep */
+        JourneyStep: {
+            name: components["schemas"]["ShortText"];
+            visitor_goal: components["schemas"]["MediumText"];
+            /** Section Ids */
+            section_ids: components["schemas"]["Slug"][];
+        };
+        LongText: string;
+        /** MaterialCreate */
+        MaterialCreate: {
+            source_label: components["schemas"]["ShortText"];
+            content: components["schemas"]["LongText"];
+        };
         MediumText: string;
+        /**
+         * NavigationLink
+         * @description An entry in the page's menu. It leads to a section of the same page.
+         */
+        NavigationLink: {
+            label: components["schemas"]["ShortText"];
+            section_id: components["schemas"]["Slug"];
+        };
         /** Organization */
         Organization: {
             /**
@@ -493,16 +632,89 @@ export interface components {
              * @default en
              */
             language: string;
+            /**
+             * Deadline
+             * @default
+             */
+            deadline: string;
+            /**
+             * Out Of Scope
+             * @default
+             */
+            out_of_scope: string;
         };
         /** ProjectCreate */
         ProjectCreate: {
             name: components["schemas"]["ShortText"];
+        };
+        /** ProjectMaterial */
+        ProjectMaterial: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            source_label: components["schemas"]["ShortText"];
+            content: components["schemas"]["LongText"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * RecoveryMethod
          * @enum {string}
          */
         RecoveryMethod: "restored_version" | "reinstated_from_backup";
+        /**
+         * RemovedSection
+         * @description A section of the approved brief that the strategy leaves out, and why.
+         */
+        RemovedSection: {
+            brief_section: components["schemas"]["ShortText"];
+            reason: components["schemas"]["MediumText"];
+        };
+        /** ResearchAssumption */
+        ResearchAssumption: {
+            id: components["schemas"]["Slug"];
+            statement: components["schemas"]["MediumText"];
+            reason: components["schemas"]["MediumText"];
+            validation_question?: components["schemas"]["MediumText"] | null;
+        };
+        /**
+         * ResearchDossier
+         * @description Research inputs and outputs, with facts kept separate from assumptions.
+         */
+        ResearchDossier: {
+            /** Language */
+            language: string;
+            project_context: components["schemas"]["MediumText"];
+            /** Business Goals */
+            business_goals: components["schemas"]["MediumText"][];
+            /** Audience Needs */
+            audience_needs: components["schemas"]["MediumText"][];
+            /** Evidence */
+            evidence?: components["schemas"]["EvidenceItem"][];
+            /** Findings */
+            findings?: components["schemas"]["ResearchFinding"][];
+            /** Assumptions */
+            assumptions?: components["schemas"]["ResearchAssumption"][];
+            /** Open Questions */
+            open_questions?: components["schemas"]["MediumText"][];
+        };
+        /** ResearchFinding */
+        ResearchFinding: {
+            id: components["schemas"]["Slug"];
+            statement: components["schemas"]["MediumText"];
+            /** Evidence Ids */
+            evidence_ids: components["schemas"]["Slug"][];
+        };
         /**
          * Role
          * @description What a member may do. The same rules are enforced again by database policies.
@@ -574,11 +786,106 @@ export interface components {
         RunStatus: "queued" | "running" | "awaiting_approval" | "succeeded" | "failed";
         ShortText: string;
         Slug: string;
+        /** StrategyArtifact */
+        StrategyArtifact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["ArtifactStatus"];
+            /** Model */
+            model: string;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sources */
+            sources: components["schemas"]["ArtifactSource"][];
+            /** Outdated */
+            outdated: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "ux_strategy";
+            content: components["schemas"]["UXStrategy"];
+            /**
+             * Simulated
+             * @description Written by the free local provider, not by a real model.
+             */
+            readonly simulated: boolean;
+        };
+        /**
+         * StrategySection
+         * @description One part of the page, in the order a visitor meets it.
+         */
+        StrategySection: {
+            id: components["schemas"]["Slug"];
+            name: components["schemas"]["ShortText"];
+            purpose: components["schemas"]["MediumText"];
+            key_message: components["schemas"]["MediumText"];
+            /** Content Needed */
+            content_needed: components["schemas"]["MediumText"][];
+            brief_section?: components["schemas"]["ShortText"] | null;
+            /** Traceability */
+            traceability: components["schemas"]["TraceabilityReference"][];
+        };
+        /**
+         * TraceabilityKind
+         * @enum {string}
+         */
+        TraceabilityKind: "business_goal" | "audience_need" | "evidence" | "finding" | "assumption";
+        /** TraceabilityReference */
+        TraceabilityReference: {
+            kind: components["schemas"]["TraceabilityKind"];
+            target_id: components["schemas"]["Slug"];
+            rationale: components["schemas"]["MediumText"];
+        };
+        /**
+         * UXStrategy
+         * @description The page plan. Everything in it traces to the dossier's goals, needs or research.
+         */
+        UXStrategy: {
+            /** Sections */
+            sections: components["schemas"]["StrategySection"][];
+            /** Removed Sections */
+            removed_sections?: components["schemas"]["RemovedSection"][];
+            /** Navigation */
+            navigation: components["schemas"]["NavigationLink"][];
+            /** Journey */
+            journey: components["schemas"]["JourneyStep"][];
+            /** Items */
+            items: components["schemas"]["UXStrategyItem"][];
+        };
+        /** UXStrategyItem */
+        UXStrategyItem: {
+            id: components["schemas"]["Slug"];
+            title: components["schemas"]["ShortText"];
+            recommendation: components["schemas"]["LongText"];
+            /** Traceability */
+            traceability: components["schemas"]["TraceabilityReference"][];
+        };
         /**
          * WorkflowName
          * @enum {string}
          */
-        WorkflowName: "landing_page";
+        WorkflowName: "landing_page" | "site_design";
     };
     responses: never;
     parameters: never;
@@ -829,6 +1136,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Artifact"][];
+                };
+            };
+            /** @description Problem details */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMaterial"][];
+                };
+            };
+            /** @description Problem details */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMaterial"];
                 };
             };
             /** @description Problem details */
