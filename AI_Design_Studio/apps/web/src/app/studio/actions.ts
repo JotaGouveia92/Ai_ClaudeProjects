@@ -74,6 +74,8 @@ export async function startRun(
           language: text(form, "language"),
           deadline: text(form, "deadline"),
           out_of_scope: text(form, "out_of_scope"),
+          // Anything the form does not offer is refused by the API.
+          intensity: (text(form, "intensity") || null) as "calm" | "bold" | null,
         },
       },
     }),

@@ -18,6 +18,7 @@ from studio_agents import (
 )
 from studio_schemas import (
     CreativeBrief,
+    Intensity,
     PageCopy,
     PageLayout,
     ResearchDossier,
@@ -234,7 +235,7 @@ async def test_a_broken_direction_is_sent_back_once(changes: dict[str, Any], pro
 @pytest.mark.parametrize(
     "tokens",
     [
-        {"light": LIGHT | {"accent": "#ffffff"}},
+        {"light": LIGHT | {"shadow": "#ffffff"}},
         {"light": LIGHT | {"primary": "red"}},
         {"body_font": "comic_sans"},
         {"text": {"base": 1.25, "lg": 1.25, "xl": 1.75, "xxl": 2.75}},
@@ -307,6 +308,10 @@ OPENING, LIST, END = layout().model_dump(mode="json")["sections"]
         (layout(OPENING, LIST, place("order", "gallery.grid", "A loaf")), "needs 2 to 8, not 1"),
         (layout(place("hero", "about.statement"), LIST, END), "Use a hero block for the first"),
         (layout(OPENING, LIST, place("order", "hero.bold")), "only for the first section"),
+        (
+            layout(OPENING, LIST | {"picture_side": "end"}, END),
+            "part-breads cannot set picture_side",
+        ),
         (layout(brand="Best Bakery"), "business's name exactly"),
         (layout(concept="TODO"), "placeholder"),
     ],
@@ -333,9 +338,58 @@ async def test_the_designer_is_told_which_blocks_exist() -> None:
     assert {block["block"] for block in json.loads(llm.contents[0])["blocks"]} == set(SectionBlock)
 
 
+async def test_a_layout_can_adjust_a_block_within_its_options() -> None:
+    adjusted = LIST | {"tone": "accent", "heading": "large", "align": "centre", "columns": 2}
+    answer = layout(OPENING, adjusted, END)
+    llm = ScriptedLLM(answer)
+    assert (await execute(UI_DESIGNER, design_input(), llm)).output == answer
+
+
+async def test_the_client_decides_how_bold_the_page_is() -> None:
+    bold = direction(tokens=TOKENS | {"intensity": "bold"}, starting_point="table-bold")
+    unknown = direction(tokens=TOKENS | {"intensity": "bold"}, starting_point="table-loud")
+    given = ArtDirectorInput(
+        language="en",
+        brief=BRIEF,
+        dossier=DOSSIER,
+        strategy=STRATEGY,
+        page_copy=page_copy(),
+        intensity=Intensity.BOLD,
+    )
+    for broken, problem in ((direction(), "asked for a bold page"), (unknown, "table-bold")):
+        llm = ScriptedLLM(broken, bold)
+        assert (await execute(ART_DIRECTOR, given, llm)).output == bold
+        assert problem in llm.contents[1]
+
+
+async def test_bold_blocks_and_bands_need_a_direction_that_has_them() -> None:
+    loud = layout(place("hero", "hero.poster"), LIST | {"band": True}, END)
+    llm = ScriptedLLM(loud, layout())
+    await execute(UI_DESIGNER, design_input(), llm)
+    assert "part-hero uses a block for bold pages only" in llm.contents[1]
+    assert "no drawing" in llm.contents[1]
+    look = direction(tokens=TOKENS | {"intensity": "bold", "motif": "waves"})
+    given = design_input().model_copy(update={"direction": look})
+    assert (await execute(UI_DESIGNER, given, ScriptedLLM(loud))).output == loud
+
+
+def test_an_accent_is_whole_readable_and_optional() -> None:
+    light = {name: "#000000" for name in ThemeColors.model_fields if "accent" not in name}
+    assert ThemeColors.model_validate(light).accent is None
+    with pytest.raises(ValidationError, match="together"):
+        ThemeColors.model_validate(light | {"accent": "#ffd21f"})
+    pale = LIGHT | {"accent": "#ffd21f", "accent_foreground": "#ffffff"}
+    problems = direction(tokens=TOKENS | {"light": pale}).tokens.contrast_problems()
+    assert [problem.split(" is ")[0] for problem in problems] == [
+        "light: accent_foreground on accent"
+    ]
+
+
 @pytest.mark.parametrize(
     "changes",
     [
+        {"sections": [OPENING, END | {"tone": "neon"}]},
+        {"sections": [OPENING, END | {"columns": 9}]},
         {"action_section_id": "part-shop"},
         {"header": "header.huge"},
         {"sections": [OPENING, OPENING]},

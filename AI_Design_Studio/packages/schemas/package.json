@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./ts/index.ts",
+    "./design-library": "./src/studio_schemas/design_library.json",
     "./section-catalog": "./section-catalog.json"
   },
   "scripts": {

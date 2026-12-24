@@ -1111,6 +1111,14 @@
   },
   "components": {
     "schemas": {
+      "Align": {
+        "type": "string",
+        "enum": [
+          "start",
+          "centre"
+        ],
+        "title": "Align"
+      },
       "Approval": {
         "properties": {
           "id": {
@@ -1490,6 +1498,17 @@
           "simulated"
         ],
         "title": "BriefArtifact"
+      },
+      "ComponentStyle": {
+        "type": "string",
+        "enum": [
+          "straight",
+          "soft",
+          "round",
+          "marked"
+        ],
+        "title": "ComponentStyle",
+        "description": "The shape of buttons and cards. The design system holds what each one means."
       },
       "CopyArtifact": {
         "properties": {
@@ -1984,10 +2003,23 @@
         "enum": [
           "instrument_sans",
           "system_sans",
-          "system_serif"
+          "system_serif",
+          "archivo",
+          "archivo_wide",
+          "bricolage",
+          "figtree",
+          "fraunces",
+          "karla",
+          "literata",
+          "manrope",
+          "newsreader",
+          "nunito_sans",
+          "sora",
+          "source_serif",
+          "work_sans"
         ],
         "title": "FontFamily",
-        "description": "Families that need no licence, download or payment."
+        "description": "Families the studio serves itself, or that every visitor already has.\n\nAll are free for commercial use: the served ones have the SIL Open Font License."
       },
       "FooterBlock": {
         "type": "string",
@@ -2005,9 +2037,35 @@
         ],
         "title": "HeaderBlock"
       },
+      "HeadingCase": {
+        "type": "string",
+        "enum": [
+          "natural",
+          "capitals"
+        ],
+        "title": "HeadingCase"
+      },
+      "HeadingSize": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "large",
+          "huge"
+        ],
+        "title": "HeadingSize"
+      },
       "HexColor": {
         "type": "string",
         "pattern": "^#[0-9a-f]{6}$"
+      },
+      "Intensity": {
+        "type": "string",
+        "enum": [
+          "calm",
+          "bold"
+        ],
+        "title": "Intensity",
+        "description": "How loud the page is. Bold headlines grow to the width of the screen."
       },
       "JourneyStep": {
         "properties": {
@@ -2135,6 +2193,64 @@
             "maxItems": 8,
             "title": "Pictures"
           },
+          "tone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadingSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Align"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "picture_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PictureSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "type": "boolean",
+            "title": "Band",
+            "default": false
+          },
           "reason": {
             "$ref": "#/components/schemas/MediumText"
           }
@@ -2174,6 +2290,22 @@
         "type": "string",
         "maxLength": 600,
         "minLength": 1
+      },
+      "Motif": {
+        "type": "string",
+        "enum": [
+          "arcs",
+          "blocks",
+          "leaves",
+          "letter",
+          "routes",
+          "stripes",
+          "vessels",
+          "waves",
+          "wheel"
+        ],
+        "title": "Motif",
+        "description": "A drawing of the design system, made in the client's colours."
       },
       "NavigationLink": {
         "properties": {
@@ -2358,6 +2490,14 @@
         ],
         "title": "PageSection"
       },
+      "PictureSide": {
+        "type": "string",
+        "enum": [
+          "start",
+          "end"
+        ],
+        "title": "PictureSide"
+      },
       "Problem": {
         "properties": {
           "type": {
@@ -2467,6 +2607,16 @@
             "maxLength": 600,
             "title": "Out Of Scope",
             "default": ""
+          },
+          "intensity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Intensity"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2550,6 +2700,34 @@
           "density": {
             "$ref": "#/components/schemas/Density",
             "default": "regular"
+          },
+          "intensity": {
+            "$ref": "#/components/schemas/Intensity",
+            "default": "calm"
+          },
+          "heading_case": {
+            "$ref": "#/components/schemas/HeadingCase",
+            "default": "natural"
+          },
+          "components": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComponentStyle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motif": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Motif"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2881,13 +3059,26 @@
           "hero.centred",
           "hero.split",
           "hero.bold",
+          "hero.aside",
+          "hero.wide",
+          "hero.mosaic",
+          "hero.poster",
+          "hero.halves",
+          "hero.stage",
+          "hero.shelf",
           "offer.cards",
           "offer.rows",
           "offer.pictures",
+          "offer.mosaic",
+          "offer.index",
+          "offer.blocks",
+          "offer.showcase",
           "steps.columns",
           "steps.path",
+          "steps.numbers",
           "about.portrait",
           "about.statement",
+          "about.people",
           "proof.cards",
           "proof.single",
           "gallery.grid",
@@ -3174,6 +3365,46 @@
           },
           "ring": {
             "$ref": "#/components/schemas/HexColor"
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent_foreground": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "second": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "second_foreground": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3192,6 +3423,20 @@
         ],
         "title": "ThemeColors",
         "description": "Each field is a colour token in tokens.json, with `_` for `-`. No other name exists.\n\nStatus colours (attention, success, destructive) keep the design system's values."
+      },
+      "Tone": {
+        "type": "string",
+        "enum": [
+          "page",
+          "surface",
+          "muted",
+          "primary",
+          "accent",
+          "second",
+          "inverse"
+        ],
+        "title": "Tone",
+        "description": "What a section stands on. The client's approved colours decide how each one looks."
       },
       "TraceabilityKind": {
         "type": "string",
@@ -3359,6 +3604,16 @@
           },
           "tokens": {
             "$ref": "#/components/schemas/ProjectTokens"
+          },
+          "starting_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "open_questions": {
             "items": {

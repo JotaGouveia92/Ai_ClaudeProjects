@@ -267,6 +267,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Align
+         * @enum {string}
+         */
+        Align: "start" | "centre";
         /** Approval */
         Approval: {
             /**
@@ -430,6 +435,12 @@ export interface components {
              */
             readonly simulated: boolean;
         };
+        /**
+         * ComponentStyle
+         * @description The shape of buttons and cards. The design system holds what each one means.
+         * @enum {string}
+         */
+        ComponentStyle: "straight" | "soft" | "round" | "marked";
         /** CopyArtifact */
         CopyArtifact: {
             /**
@@ -647,10 +658,12 @@ export interface components {
         EvidenceSourceType: "user_provided" | "internal_fixture" | "local_document";
         /**
          * FontFamily
-         * @description Families that need no licence, download or payment.
+         * @description Families the studio serves itself, or that every visitor already has.
+         *
+         *     All are free for commercial use: the served ones have the SIL Open Font License.
          * @enum {string}
          */
-        FontFamily: "instrument_sans" | "system_sans" | "system_serif";
+        FontFamily: "instrument_sans" | "system_sans" | "system_serif" | "archivo" | "archivo_wide" | "bricolage" | "figtree" | "fraunces" | "karla" | "literata" | "manrope" | "newsreader" | "nunito_sans" | "sora" | "source_serif" | "work_sans";
         /**
          * FooterBlock
          * @enum {string}
@@ -661,7 +674,23 @@ export interface components {
          * @enum {string}
          */
         HeaderBlock: "header.inline" | "header.centred";
+        /**
+         * HeadingCase
+         * @enum {string}
+         */
+        HeadingCase: "natural" | "capitals";
+        /**
+         * HeadingSize
+         * @enum {string}
+         */
+        HeadingSize: "regular" | "large" | "huge";
         HexColor: string;
+        /**
+         * Intensity
+         * @description How loud the page is. Bold headlines grow to the width of the screen.
+         * @enum {string}
+         */
+        Intensity: "calm" | "bold";
         /** JourneyStep */
         JourneyStep: {
             name: components["schemas"]["ShortText"];
@@ -720,6 +749,17 @@ export interface components {
             block: components["schemas"]["SectionBlock"];
             /** Pictures */
             pictures?: components["schemas"]["ShortText"][];
+            tone?: components["schemas"]["Tone"] | null;
+            heading?: components["schemas"]["HeadingSize"] | null;
+            align?: components["schemas"]["Align"] | null;
+            /** Columns */
+            columns?: number | null;
+            picture_side?: components["schemas"]["PictureSide"] | null;
+            /**
+             * Band
+             * @default false
+             */
+            band: boolean;
             reason: components["schemas"]["MediumText"];
         };
         LongText: string;
@@ -729,6 +769,12 @@ export interface components {
             content: components["schemas"]["LongText"];
         };
         MediumText: string;
+        /**
+         * Motif
+         * @description A drawing of the design system, made in the client's colours.
+         * @enum {string}
+         */
+        Motif: "arcs" | "blocks" | "leaves" | "letter" | "routes" | "stripes" | "vessels" | "waves" | "wheel";
         /**
          * NavigationLink
          * @description An entry in the page's menu. It leads to a section of the same page.
@@ -796,6 +842,11 @@ export interface components {
             name: components["schemas"]["ShortText"];
             purpose: components["schemas"]["MediumText"];
         };
+        /**
+         * PictureSide
+         * @enum {string}
+         */
+        PictureSide: "start" | "end";
         /**
          * Problem
          * @description RFC 9457 problem details. `code` is stable and safe to branch on.
@@ -866,6 +917,7 @@ export interface components {
              * @default
              */
             out_of_scope: string;
+            intensity?: components["schemas"]["Intensity"] | null;
         };
         /** ProjectCreate */
         ProjectCreate: {
@@ -901,6 +953,12 @@ export interface components {
             radius: components["schemas"]["CornerRadius"];
             /** @default regular */
             density: components["schemas"]["Density"];
+            /** @default calm */
+            intensity: components["schemas"]["Intensity"];
+            /** @default natural */
+            heading_case: components["schemas"]["HeadingCase"];
+            components?: components["schemas"]["ComponentStyle"] | null;
+            motif?: components["schemas"]["Motif"] | null;
         };
         /**
          * RecoveryMethod
@@ -1024,7 +1082,7 @@ export interface components {
          * @description A section of the template and one of its versions, as named in the design system.
          * @enum {string}
          */
-        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "offer.cards" | "offer.rows" | "offer.pictures" | "steps.columns" | "steps.path" | "about.portrait" | "about.statement" | "proof.cards" | "proof.single" | "gallery.grid" | "gallery.feature" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
+        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "hero.aside" | "hero.wide" | "hero.mosaic" | "hero.poster" | "hero.halves" | "hero.stage" | "hero.shelf" | "offer.cards" | "offer.rows" | "offer.pictures" | "offer.mosaic" | "offer.index" | "offer.blocks" | "offer.showcase" | "steps.columns" | "steps.path" | "steps.numbers" | "about.portrait" | "about.statement" | "about.people" | "proof.cards" | "proof.single" | "gallery.grid" | "gallery.feature" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
         /** SectionCopy */
         SectionCopy: {
             section_id: components["schemas"]["Slug"];
@@ -1131,7 +1189,17 @@ export interface components {
             primary: components["schemas"]["HexColor"];
             primary_foreground: components["schemas"]["HexColor"];
             ring: components["schemas"]["HexColor"];
+            accent?: components["schemas"]["HexColor"] | null;
+            accent_foreground?: components["schemas"]["HexColor"] | null;
+            second?: components["schemas"]["HexColor"] | null;
+            second_foreground?: components["schemas"]["HexColor"] | null;
         };
+        /**
+         * Tone
+         * @description What a section stands on. The client's approved colours decide how each one looks.
+         * @enum {string}
+         */
+        Tone: "page" | "surface" | "muted" | "primary" | "accent" | "second" | "inverse";
         /**
          * TraceabilityKind
          * @enum {string}
@@ -1186,6 +1254,7 @@ export interface components {
             /** Avoid */
             avoid?: components["schemas"]["MediumText"][];
             tokens: components["schemas"]["ProjectTokens"];
+            starting_point?: components["schemas"]["Slug"] | null;
             /** Open Questions */
             open_questions?: components["schemas"]["MediumText"][];
         };

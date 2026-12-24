@@ -15,9 +15,9 @@ const versions = Object.entries(sections).flatMap(([kind, views]) =>
 const content = sampleContent("Padaria Sol", "pt-PT", undefined);
 
 describe("the design system template", () => {
-  it("has two or three versions of each section", () => {
+  it("offers a choice of versions for each section", () => {
     for (const views of Object.values(sections)) {
-      expect([2, 3]).toContain(Object.keys(views).length);
+      expect(Object.keys(views).length).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -66,6 +66,54 @@ describe("what the UI designer is told about each section", () => {
   });
 });
 
+describe("how a section adjusts", () => {
+  const blocks = new Map(versions.map(([kind, name, View]) => [`${kind}.${name}`, View]));
+  const text: SectionContent = {
+    headline: "HEADLINE",
+    body: "BODY",
+    button: { label: "BUTTON", href: "#x" },
+    items: [1, 2, 3].map((n) => ({ title: `TITLE${n}`, text: `TEXT${n}` })),
+    images: ["ONE", "TWO", "THREE"],
+  };
+  const choices = {
+    align: ["start", "centre"],
+    columns: [2, 3, 4],
+    picture_side: ["start", "end"],
+  } as const;
+
+  it.each(catalog)("$block takes the options in the catalog and no other", (option) => {
+    const View = blocks.get(option.block)!;
+    for (const [name, values] of Object.entries(choices)) {
+      const looks = values.map((value) =>
+        renderToStaticMarkup(<View {...text} look={{ [name]: value }} />),
+      );
+      const listed = (option.adjustments as string[]).includes(name);
+      expect(new Set(looks).size, name).toBe(listed ? values.length : 1);
+    }
+  });
+
+  it.each(catalog)("$block takes every tone and heading size", ({ block }) => {
+    const View = blocks.get(block)!;
+    for (const tone of ["page", "surface", "muted", "primary", "accent", "inverse"] as const) {
+      const html = renderToStaticMarkup(<View {...text} look={{ tone }} />);
+      expect(html).toContain(`data-tone="${tone}"`);
+    }
+    const sizes = (["regular", "large", "huge"] as const).map((heading) =>
+      renderToStaticMarkup(<View {...text} look={{ heading }} />),
+    );
+    expect(new Set(sizes).size).toBe(3);
+  });
+
+  it("keeps a section's own look where a stored layout says nothing", () => {
+    const empty = { tone: null, heading: null, align: null, columns: null, picture_side: null };
+    for (const View of blocks.values()) {
+      expect(renderToStaticMarkup(<View {...text} look={empty} />)).toBe(
+        renderToStaticMarkup(<View {...text} />),
+      );
+    }
+  });
+});
+
 describe("the client's page", () => {
   const copy: PageCopy = {
     language: "en",
@@ -89,12 +137,14 @@ describe("the client's page", () => {
     action_section_id: "end",
     sections: [
       { section_id: "top", block: "hero.split", pictures: ["A warm loaf"] },
-      { section_id: "list", block: "offer.cards" },
+      { section_id: "list", block: "offer.cards", tone: "accent", columns: 2 },
       { section_id: "end", block: "contact.bold" },
     ],
-  } as PageLayout;
+  } as unknown as PageLayout;
   const strategy = { navigation: [{ label: "Our breads", section_id: "list" }] } as UXStrategy;
-  const html = renderToStaticMarkup(<ClientPage id="v1" {...{ layout, copy, strategy }} />);
+  const html = renderToStaticMarkup(
+    <ClientPage id="v1" {...{ layout, copy, strategy }} motif="waves" />,
+  );
 
   it("shows every approved word, in order and as text", () => {
     const words = ["Welcome", "A warm loaf", "Breads", "Rye", "&lt;i&gt;Dark&lt;/i&gt;", "Talk"];
@@ -102,6 +152,11 @@ describe("the client's page", () => {
     expect(places.every((place) => place >= 0)).toBe(true);
     expect(places).toEqual([...places].sort((a, b) => a - b));
     expect(html).toContain("Bread, every day.");
+  });
+
+  it("adjusts a section as the layout says", () => {
+    expect(html).toContain('data-tone="accent"');
+    expect(html).not.toContain("@tablet:grid-cols-4");
   });
 
   it("only links to sections that are on the page", () => {

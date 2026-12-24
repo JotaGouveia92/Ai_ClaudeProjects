@@ -9,7 +9,7 @@ from pydantic import Field, TypeAdapter, computed_field
 
 from studio_schemas.base import Contract, MediumText, ShortText
 from studio_schemas.copy import PageCopy
-from studio_schemas.direction import VisualDirection
+from studio_schemas.direction import Intensity, VisualDirection
 from studio_schemas.layout import PageLayout
 from studio_schemas.research import ResearchDossier, UXStrategy
 
@@ -27,6 +27,8 @@ class ProjectBrief(Contract):
     language: str = Field(default="en", pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
     deadline: str = Field(default="", max_length=120)
     out_of_scope: str = Field(default="", max_length=600)
+    # Left out, the art director proposes one.
+    intensity: Intensity | None = None
 
 
 class AudienceSegment(Contract):

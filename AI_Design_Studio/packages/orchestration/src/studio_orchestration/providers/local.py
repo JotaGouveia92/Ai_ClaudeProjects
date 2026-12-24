@@ -35,29 +35,24 @@ from studio_schemas import (
     AudienceSegment,
     Contract,
     CopyItem,
-    CornerRadius,
     CreativeBrief,
-    Density,
     DesignPrinciple,
     EvidenceItem,
-    FontFamily,
     FooterBlock,
     HeaderBlock,
+    Intensity,
     JourneyStep,
     LayoutSection,
     NavigationLink,
     PageCopy,
     PageLayout,
     PageSection,
-    ProjectTokens,
     ResearchAssumption,
     ResearchDossier,
     ResearchFinding,
     SectionBlock,
     SectionCopy,
     StrategySection,
-    TextSizes,
-    ThemeColors,
     TraceabilityKind,
     TraceabilityReference,
     UXStrategy,
@@ -479,130 +474,16 @@ def _copy(given: CopywriterInput) -> PageCopy:
     )
 
 
-def _colors(*values: str) -> ThemeColors:
-    return ThemeColors.model_validate(dict(zip(ThemeColors.model_fields, values, strict=True)))
-
-
-# Light and dark values in the order of `ThemeColors`: background, foreground, surface, muted,
-# muted_foreground, border, input, primary, primary_foreground, ring.
-_PALETTES = (
-    (
-        _colors(
-            "#f6f1e7",
-            "#2b2118",
-            "#fffdf8",
-            "#ece3d3",
-            "#62543f",
-            "#d9ccb6",
-            "#8a7a62",
-            "#9c3d12",
-            "#ffffff",
-            "#9c3d12",
-        ),
-        _colors(
-            "#1c1611",
-            "#f3eadc",
-            "#272019",
-            "#332a20",
-            "#c2b196",
-            "#47392b",
-            "#8c7a63",
-            "#f2a071",
-            "#2a1206",
-            "#f2a071",
-        ),
-    ),
-    (
-        _colors(
-            "#eef4ef",
-            "#14241b",
-            "#fbfefc",
-            "#dde9e0",
-            "#45594d",
-            "#c5d6ca",
-            "#6f8577",
-            "#17643f",
-            "#ffffff",
-            "#17643f",
-        ),
-        _colors(
-            "#0f1813",
-            "#e4efe8",
-            "#18231d",
-            "#213029",
-            "#a3b8ac",
-            "#2f4238",
-            "#6b8376",
-            "#7fd3a5",
-            "#08200f",
-            "#7fd3a5",
-        ),
-    ),
-    (
-        _colors(
-            "#f3f1f7",
-            "#211a33",
-            "#fdfcff",
-            "#e6e1f0",
-            "#564c6e",
-            "#d2cae2",
-            "#80759a",
-            "#5b2fa8",
-            "#ffffff",
-            "#5b2fa8",
-        ),
-        _colors(
-            "#15111f",
-            "#ebe6f6",
-            "#1f192d",
-            "#2b233d",
-            "#b3a7cc",
-            "#3b3152",
-            "#7d7198",
-            "#c3a6ff",
-            "#1f0b45",
-            "#c3a6ff",
-        ),
-    ),
-    (
-        _colors(
-            "#eef3f6",
-            "#12232d",
-            "#fbfdfe",
-            "#dce6ec",
-            "#435965",
-            "#c3d2db",
-            "#6b828f",
-            "#0b5a78",
-            "#ffffff",
-            "#0b5a78",
-        ),
-        _colors(
-            "#0e161b",
-            "#e2edf2",
-            "#162127",
-            "#1f2d35",
-            "#9fb5c0",
-            "#2d3f49",
-            "#698190",
-            "#79cbea",
-            "#04202c",
-            "#79cbea",
-        ),
-    ),
-)
-_SHAPES = (
-    (FontFamily.SYSTEM_SERIF, FontFamily.SYSTEM_SANS, (2, 4, 8)),
-    (FontFamily.INSTRUMENT_SANS, FontFamily.INSTRUMENT_SANS, (6, 12, 20)),
-)
-
-
 def _direction(given: ArtDirectorInput) -> VisualDirection:
     say = _phrases(given.language)
     # The same project always gets the same look, and different projects tend to differ.
     pick = sha256(given.brief.summary.encode()).digest()
-    light, dark = _PALETTES[pick[0] % len(_PALETTES)]
-    heading, body, (small, medium, large) = _SHAPES[pick[1] % len(_SHAPES)]
+    points = [
+        point
+        for point in given.library.starting_points
+        if given.intensity in (None, point.intensity)
+    ]
+    point = points[pick[0] % len(points)]
     targets = [
         (TraceabilityKind.BUSINESS_GOAL, "goal-1"),
         *(
@@ -633,17 +514,21 @@ def _direction(given: ArtDirectorInput) -> VisualDirection:
         spacing=say.spacing,
         imagery=list(say.imagery),
         avoid=list(say.avoid),
-        tokens=ProjectTokens(
-            light=light,
-            dark=dark,
-            heading_font=heading,
-            body_font=body,
-            text=TextSizes(base=1, lg=1.25, xl=1.75, xxl=2.75),
-            radius=CornerRadius(sm=small, md=medium, lg=large),
-            density=list(Density)[pick[2] % len(Density)],
-        ),
+        tokens=given.library.tokens(point),
+        starting_point=point.id,
         open_questions=questions,
     )
+
+
+_CALM_OPENINGS = (
+    SectionBlock.HERO_SPLIT,
+    SectionBlock.HERO_CENTRED,
+    SectionBlock.HERO_WIDE,
+    SectionBlock.HERO_ASIDE,
+)
+_CALM_LISTS = (SectionBlock.OFFER_CARDS, SectionBlock.STEPS_PATH, SectionBlock.OFFER_ROWS)
+_BOLD_OPENINGS = (SectionBlock.HERO_POSTER, SectionBlock.HERO_HALVES, SectionBlock.HERO_STAGE)
+_BOLD_LISTS = (SectionBlock.OFFER_BLOCKS, SectionBlock.STEPS_NUMBERS, SectionBlock.OFFER_ROWS)
 
 
 def _layout(given: UIDesignerInput) -> PageLayout:
@@ -653,8 +538,9 @@ def _layout(given: UIDesignerInput) -> PageLayout:
         section.id: section.brief_section or section.name for section in given.strategy.sections
     }
     pick = sha256(copy.page_title.encode()).digest()
-    opening = (SectionBlock.HERO_SPLIT, SectionBlock.HERO_CENTRED, SectionBlock.HERO_BOLD)
-    lists = (SectionBlock.OFFER_CARDS, SectionBlock.STEPS_PATH, SectionBlock.OFFER_ROWS)
+    bold = given.direction.tokens.intensity is Intensity.BOLD
+    opening = _BOLD_OPENINGS if bold else _CALM_OPENINGS
+    lists = _BOLD_LISTS if bold else _CALM_LISTS
     texts = (SectionBlock.ABOUT_PORTRAIT, SectionBlock.ABOUT_STATEMENT)
     questions_name = say.sections[3][0]
     sections: list[LayoutSection] = []
@@ -670,7 +556,11 @@ def _layout(given: UIDesignerInput) -> PageLayout:
             block = SectionBlock.CONTACT_BOLD
         else:
             block = texts[turn % len(texts)]
-        shows_picture = block in (SectionBlock.HERO_SPLIT, SectionBlock.ABOUT_PORTRAIT)
+        shows_picture = block in (
+            SectionBlock.HERO_SPLIT,
+            SectionBlock.HERO_WIDE,
+            SectionBlock.ABOUT_PORTRAIT,
+        )
         sections.append(
             LayoutSection(
                 section_id=section.section_id,

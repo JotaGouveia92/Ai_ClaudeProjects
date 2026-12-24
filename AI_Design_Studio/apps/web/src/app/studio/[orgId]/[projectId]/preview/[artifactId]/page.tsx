@@ -57,7 +57,11 @@ export default async function PreviewPage({
       <div className={widths[width]}>
         <div className="outline outline-border">
           <ClientTheme base={base} artifactId={direction.id} theme={theme}>
-            <ClientPage id={artifact.id} {...{ layout: artifact.content, copy, strategy }} />
+            <ClientPage
+              id={artifact.id}
+              {...{ layout: artifact.content, copy, strategy }}
+              motif={direction.content.tokens.motif}
+            />
           </ClientTheme>
         </div>
       </div>

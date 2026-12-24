@@ -146,6 +146,7 @@ async def _write_direction(req: _Request) -> _Draft:
         dossier=await load.load_dossier(req.approved[DOSSIER]),
         strategy=await load.load_strategy(req.approved[STRATEGY]),
         page_copy=await load.load_copy(req.approved[COPY]),
+        intensity=req.ctx.submission.intensity,
         previous_direction=await load.load_direction(req.previous) if req.previous else None,
         reviewer_feedback=req.feedback,
     )

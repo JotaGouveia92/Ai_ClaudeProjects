@@ -13,11 +13,16 @@ export function Shell({ title, back, children }: Props) {
         <Link href="/studio" className="font-semibold">
           AI Design Studio
         </Link>
-        <form action={signOut}>
-          <Button variant="ghost" type="submit">
-            Sign out
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost">
+            <Link href="/studio/library">Library</Link>
           </Button>
-        </form>
+          <form action={signOut}>
+            <Button variant="ghost" type="submit">
+              Sign out
+            </Button>
+          </form>
+        </div>
       </header>
       <main>
         <div className="grid gap-2 pt-8 pb-10">

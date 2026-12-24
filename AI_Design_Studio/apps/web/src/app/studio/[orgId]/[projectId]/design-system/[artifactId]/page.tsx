@@ -97,7 +97,10 @@ export default async function DesignSystemPage({
                 </figcaption>
                 <div className="outline outline-border">
                   <ClientTheme base={base} artifactId={direction.id} theme={theme}>
-                    <View {...content[kind]} />
+                    <View
+                      {...content[kind]}
+                      look={{ motif: tokens.motif, letter: project.name.charAt(0) }}
+                    />
                   </ClientTheme>
                 </div>
               </figure>

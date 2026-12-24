@@ -82,6 +82,23 @@ After implementation:
 Never perform destructive operations
 without explicit approval.
 
+## Product Decisions
+
+The product follows the vision, goals and decisions approved by the Product Owner, never what an AI
+model usually does.
+
+1. Do not take a style, structure, template, library, provider or convention because it is a habit
+   or popular. Assess whether it fits this product, and name its limits and the alternatives.
+2. Keep requirements apart from preferences, facts from assumptions, approved decisions from
+   recommendations, and examples from specifications. Say so when there is not enough evidence.
+3. Never invent research, references, metrics or results.
+4. The studio has an identity of its own. Creative proposals rest on strategy, differentiation,
+   visual quality and the experience of the people who use it.
+5. Analyse, propose, build and test freely within the approved scope. A decision that significantly
+   changes the vision, identity, architecture, costs or positioning needs a reasoned recommendation
+   and the Product Owner's approval first.
+6. Quality, differentiation and coherence come before convenience, speed or ready-made solutions.
+
 ---
 
 ## Working in this repository

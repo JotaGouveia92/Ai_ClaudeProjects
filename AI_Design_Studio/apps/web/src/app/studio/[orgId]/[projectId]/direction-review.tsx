@@ -1,5 +1,7 @@
 import type { PageCopy, ResearchDossier, VisualDirection } from "@studio/schemas";
 
+import { fontFamilies } from "@studio/design-system/theme";
+import library from "@studio/schemas/design-library";
 import Link from "next/link";
 
 import { referenceTexts } from "@/components/references";
@@ -22,15 +24,17 @@ const density = {
   airy: "An airy page.",
 } as const;
 
-const fonts = {
-  instrument_sans: "Instrument Sans",
-  system_sans: "the visitor’s own sans serif",
-  system_serif: "the visitor’s own serif",
+const componentNames = {
+  straight: "Straight",
+  soft: "Soft",
+  round: "Round",
+  marked: "Outlined",
 } as const;
 
 export function DirectionReview({ base, artifactId, direction, dossier, copy }: Props) {
   const { tokens } = direction;
   const { sm, md, lg } = tokens.radius;
+  const start = library.starting_points.find(({ id }) => id === direction.starting_point);
   const avoid = direction.avoid ?? [];
   const questions = direction.open_questions ?? [];
   return (
@@ -43,8 +47,8 @@ export function DirectionReview({ base, artifactId, direction, dossier, copy }: 
         <section className="grid gap-4 border-t py-6">
           <h3 className="font-semibold">Sample with the approved words</h3>
           <div className="grid gap-6 md:grid-cols-2">
-            <DirectionSample {...{ base, artifactId, copy }} theme="light" />
-            <DirectionSample {...{ base, artifactId, copy }} theme="dark" />
+            <DirectionSample {...{ base, artifactId, copy, tokens }} theme="light" />
+            <DirectionSample {...{ base, artifactId, copy, tokens }} theme="dark" />
           </div>
           <p className="text-sm text-muted-foreground">
             The page layout is the next stage.{" "}
@@ -74,7 +78,15 @@ export function DirectionReview({ base, artifactId, direction, dossier, copy }: 
       <Part title="Type, corners and space">
         <List
           items={[
-            `Headings in ${fonts[tokens.heading_font]}, text in ${fonts[tokens.body_font]}`,
+            tokens.intensity === "bold"
+              ? "Bold: headlines as wide as the screen and blocks of colour"
+              : "Calm: quiet colours and measured headlines",
+            ...(tokens.components
+              ? [`${componentNames[tokens.components]} buttons and cards`]
+              : []),
+            ...(tokens.motif ? [`Drawing: ${tokens.motif}`] : []),
+            ...(start ? [`Started from the library’s “${start.name}”`] : []),
+            `Headings in ${fontFamilies[tokens.heading_font].name}, text in ${fontFamilies[tokens.body_font].name}`,
             `Corners of ${sm}, ${md} and ${lg} pixels, from small to large elements`,
             `${density[tokens.density]} ${direction.spacing}`,
           ]}

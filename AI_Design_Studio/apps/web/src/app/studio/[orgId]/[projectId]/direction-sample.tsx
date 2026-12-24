@@ -1,14 +1,21 @@
 import { sections } from "@studio/design-system/sections";
-import type { PageCopy } from "@studio/schemas";
+import type { PageCopy, VisualDirection } from "@studio/schemas";
 
 import { ClientTheme } from "./client-theme";
 
-type Props = { base: string; artifactId: string; theme: "light" | "dark"; copy: PageCopy };
+type Props = {
+  base: string;
+  artifactId: string;
+  theme: "light" | "dark";
+  copy: PageCopy;
+  tokens: VisualDirection["tokens"];
+};
 
 /** The approved opening in the proposed look, made with the template's own sections. */
-export function DirectionSample({ base, artifactId, theme, copy }: Props) {
+export function DirectionSample({ base, artifactId, theme, copy, tokens }: Props) {
   const [opening, next] = copy.sections;
   if (!opening) return null;
+  const Opening = tokens.intensity === "bold" ? sections.hero.poster : sections.hero.centred;
   const label = copy.sections.find((section) => section.button)?.button;
   const button = label ? { button: { label, href: "#sample" } as const } : {};
   return (
@@ -18,7 +25,12 @@ export function DirectionSample({ base, artifactId, theme, copy }: Props) {
       </figcaption>
       <div className="border">
         <ClientTheme base={base} artifactId={artifactId} theme={theme}>
-          <sections.hero.centred headline={opening.headline} body={opening.body} {...button} />
+          <Opening
+            headline={opening.headline}
+            body={opening.body}
+            look={{ motif: tokens.motif, letter: opening.headline.charAt(0) }}
+            {...button}
+          />
           {next ? <sections.about.statement headline={next.headline} body={next.body} /> : null}
         </ClientTheme>
       </div>

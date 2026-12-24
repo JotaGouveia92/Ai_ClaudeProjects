@@ -19,7 +19,7 @@ const Columns: Section = ({ brand, headline, body, items, links }) => (
       )}
     >
       <div className="grid min-w-0 content-start gap-2">
-        <p className="font-heading text-lg font-semibold">{brand ?? headline}</p>
+        <p className="heading text-lg">{brand ?? headline}</p>
         {body ? <p className="text-muted-foreground">{body}</p> : null}
       </div>
       {items?.length ? (
