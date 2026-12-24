@@ -22,9 +22,12 @@ from studio_schemas import (
     ArtifactKind,
     ArtifactStatus,
     BriefArtifact,
+    CopyArtifact,
     CreativeBrief,
+    DirectionArtifact,
     DossierArtifact,
     EvidenceSourceType,
+    PageCopy,
     ProjectBrief,
     ResearchDossier,
     Run,
@@ -33,6 +36,7 @@ from studio_schemas import (
     StrategyArtifact,
     SuppliedMaterial,
     UXStrategy,
+    VisualDirection,
     WorkflowName,
 )
 from studio_workflows import (
@@ -102,6 +106,12 @@ class RunServices:
 
     async def load_strategy(self, artifact_id: UUID) -> UXStrategy:
         return (await self._load(artifact_id, StrategyArtifact)).content
+
+    async def load_copy(self, artifact_id: UUID) -> PageCopy:
+        return (await self._load(artifact_id, CopyArtifact)).content
+
+    async def load_direction(self, artifact_id: UUID) -> VisualDirection:
+        return (await self._load(artifact_id, DirectionArtifact)).content
 
     async def load_materials(self) -> list[SuppliedMaterial]:
         async with self._db.transaction(self._scope) as conn:

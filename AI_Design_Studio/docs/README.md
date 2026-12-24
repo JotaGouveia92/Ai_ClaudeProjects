@@ -24,7 +24,7 @@ Os documentos estão em português ou em inglês, conforme foram escritos. Cada 
 | 2026-12-23 | [Fase 3: Real AI Engine](architecture/phase-3-real-ai-engine.md) (inglês)                             | Só o Stage A foi autorizado tal como descrito |
 | 2026-12-24 | [Stage B: UX Research & Design Intelligence](architecture/stage-b-ux-design-intelligence.md) (inglês) | Em curso, sem custos                          |
 | 2026-12-24 | [B2: investigação e estratégia de UX](architecture/stage-b2-proposal.md)                              | Aprovada e integrada                          |
-| 2026-12-24 | [B3: percurso com aprovações](architecture/stage-b3-proposal.md)                                      | B3.1 aprovada e em construção                 |
+| 2026-12-24 | [B3: percurso com aprovações](architecture/stage-b3-proposal.md)                                      | B3.1 integrada, B3.2 construída               |
 
 Esta construção não tem qualquer pagamento. Tudo o que nestes documentos exige um modelo, plano ou serviço pago está fora do plano.
 

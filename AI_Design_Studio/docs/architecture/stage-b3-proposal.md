@@ -2,7 +2,7 @@
 
 2026-12-24
 
-> **Nota de 2026-12-24.** B3.1 foi aprovada e está em construção. Na decisão sobre os momentos de aprovação, foi escolhida a opção **Todas as etapas**. B3.2 ainda não foi aprovada. Foi também decidido que esta construção não tem qualquer pagamento, por isso a avaliação com um modelo real está fora do plano.
+> **Nota de 2026-12-24.** B3.1 está integrada e B3.2 foi aprovada e construída. Na decisão sobre os momentos de aprovação, foi escolhida a opção **Todas as etapas**. Foi também decidido que esta construção não tem qualquer pagamento, por isso a avaliação com um modelo real está fora do plano.
 
 B3 põe a equipa a trabalhar dentro da aplicação: cada especialista entrega, tu aprovas ou pedes alterações, e só depois começa o seguinte. Proponho fazê-lo em duas partes, começando pelas etapas 1 a 3, que serão as primeiras visíveis no ecrã.
 

@@ -13,7 +13,7 @@ const states = {
 export function StageBar({ stages }: { stages: ReturnType<typeof projectView>["stages"] }) {
   const current = stages.find(({ state }) => state === "review" || state === "working");
   return (
-    <ol aria-label="Stages" className="mb-10 grid gap-px overflow-hidden rounded-lg md:grid-cols-3">
+    <ol aria-label="Stages" className="mb-10 grid gap-px overflow-hidden rounded-lg md:grid-cols-5">
       {stages.map(({ stage, state }, index) => {
         const [tone, label] = states[state];
         return (

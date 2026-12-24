@@ -1,13 +1,24 @@
 import type { Artifact } from "@studio/schemas";
 import { Status } from "@studio/design-system/components/status";
 
-import { stageOf } from "@/components/stages";
+import { stageOf, stages } from "@/components/stages";
 
 import { BriefReview } from "./brief-review";
+import { CopyReview } from "./copy-review";
+import { DirectionReview } from "./direction-review";
 import { DossierReview } from "./dossier-review";
 import { StrategyReview } from "./strategy-review";
 
 type Props = { artifact: Artifact; all: Artifact[] };
+
+type Contents = { [A in Artifact as A["kind"]]: A["content"] };
+
+/** The approved version this one was made from, which may not be the newest. */
+function sourceOf<K extends keyof Contents>({ artifact, all }: Props, kind: K) {
+  const ids = artifact.sources.map((source) => source.artifact_id);
+  const source = all.find((a) => a.kind === kind && ids.includes(a.id));
+  return source?.content as Contents[K] | undefined;
+}
 
 function Content({ artifact, all }: Props) {
   switch (artifact.kind) {
@@ -16,17 +27,25 @@ function Content({ artifact, all }: Props) {
     case "research_dossier":
       return <DossierReview dossier={artifact.content} />;
     case "ux_strategy": {
-      // The research this plan was made from, which may not be the newest.
-      const ids = artifact.sources.map((source) => source.artifact_id);
-      const research = all.find((a) => a.kind === "research_dossier" && ids.includes(a.id));
-      const dossier = research?.kind === "research_dossier" ? research.content : undefined;
+      const dossier = sourceOf({ artifact, all }, "research_dossier");
       return <StrategyReview strategy={artifact.content} dossier={dossier} />;
+    }
+    case "page_copy": {
+      const strategy = sourceOf({ artifact, all }, "ux_strategy");
+      return <CopyReview copy={artifact.content} strategy={strategy} />;
+    }
+    case "visual_direction": {
+      const dossier = sourceOf({ artifact, all }, "research_dossier");
+      const copy = sourceOf({ artifact, all }, "page_copy");
+      return <DirectionReview direction={artifact.content} dossier={dossier} copy={copy} />;
     }
   }
 }
 
 function Notices({ artifact }: { artifact: Artifact }) {
-  const sources = artifact.sources.map((s) => `${stageOf(s.kind).name} version ${s.version}`);
+  const sources = stages.flatMap(({ kind, name }) =>
+    artifact.sources.filter((s) => s.kind === kind).map((s) => `${name} version ${s.version}`),
+  );
   return (
     <div className="mb-6 grid justify-items-start gap-2">
       {artifact.simulated ? (
@@ -42,7 +61,9 @@ function Notices({ artifact }: { artifact: Artifact }) {
         </p>
       ) : null}
       {sources.length > 0 ? (
-        <p className="text-sm text-muted-foreground">Made from {sources.join(" and ")}.</p>
+        <p className="text-sm text-muted-foreground">
+          Made from {new Intl.ListFormat("en").format(sources)}.
+        </p>
       ) : null}
     </div>
   );

@@ -1,6 +1,8 @@
 """Agents available to workflows. Planned ones are listed in docs/implementation-plan.md."""
 
+from studio_agents.art_director import ART_DIRECTOR, ArtDirectorInput
 from studio_agents.brief_analyst import BRIEF_ANALYST, BriefAnalystInput
+from studio_agents.copywriter import COPYWRITER, CopywriterInput
 from studio_agents.core import (
     AgentError,
     AgentErrorCode,
@@ -16,13 +18,17 @@ from studio_agents.rules import has_placeholder
 from studio_agents.site_strategist import SITE_STRATEGIST, SiteStrategistInput
 
 __all__ = [
+    "ART_DIRECTOR",
     "BRIEF_ANALYST",
+    "COPYWRITER",
     "RESEARCH_SYNTHESIZER",
     "SITE_STRATEGIST",
     "AgentError",
     "AgentErrorCode",
     "AgentSpec",
+    "ArtDirectorInput",
     "BriefAnalystInput",
+    "CopywriterInput",
     "Effort",
     "Generation",
     "ResearchSynthesizerInput",

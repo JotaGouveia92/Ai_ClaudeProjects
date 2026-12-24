@@ -1,4 +1,4 @@
-"""Brief, research and page plan, each with its own approval, on the free local provider."""
+"""One stage per specialist, each with its own approval, on the free local provider."""
 
 import json
 from typing import Any
@@ -11,12 +11,19 @@ from studio_orchestration import RunnerSettings, WorkflowRunner
 from studio_orchestration.providers import LocalProvider
 from studio_persistence import Database, UserScope, WorkerScope
 from studio_persistence import repositories as repo
-from studio_schemas import ApprovalDecision, ArtifactKind, MaterialCreate
+from studio_schemas import ApprovalDecision, ArtifactKind, MaterialCreate, ThemeColors
 from test_run_lifecycle import SUBMISSION, Harness, studio  # noqa: F401
 
 pytestmark = pytest.mark.db
 
-STAGES = ["creative_brief", "research_dossier", "ux_strategy"]
+STAGES = ["creative_brief", "research_dossier", "ux_strategy", "page_copy", "visual_direction"]
+AGENTS = [
+    "brief_analyst",
+    "research_synthesizer",
+    "site_strategist",
+    "copywriter",
+    "art_director",
+]
 INTERVIEW = "I waited 3 days for an answer. MARKER-MATERIAL."
 
 
@@ -85,30 +92,26 @@ def guided(studio: Harness) -> Guided:  # noqa: F811
 
 
 @pytest.mark.parametrize("language", ["en", "pt-PT"])
-async def test_three_stages_each_wait_for_their_own_approval(guided: Guided, language: str) -> None:
+async def test_every_stage_waits_for_its_own_approval(guided: Guided, language: str) -> None:
     material = await guided.add_material()
     run = await guided.start(language, deadline="March", out_of_scope="Online shop")
     await guided.work()
     for index, kind in enumerate(STAGES):
         artifacts = await guided.artifacts()
-        assert [a["kind"] for a in artifacts] == STAGES[: index + 1], "nothing runs ahead"
+        assert {a["kind"] for a in artifacts} == set(STAGES[: index + 1]), "nothing runs ahead"
         assert await guided.status(run) == ("awaiting_approval", None)
         newest = await guided.one(kind)
         assert (newest["status"], newest["simulated"], newest["outdated"]) == ("draft", True, False)
-        assert [(s["kind"], s["version"]) for s in newest["sources"]] == [
+        assert {(s["kind"], s["version"]) for s in newest["sources"]} == {
             (earlier, 1) for earlier in STAGES[:index]
-        ]
+        }
         assert not await guided.harness.runner.run_once(), "a paused run must not be claimed"
         await guided.approve(run)
     assert await guided.status(run) == ("succeeded", None)
     dossier = (await guided.one("research_dossier"))["content"]
     assert dossier["language"] == language
     assert dossier["evidence"][0]["material_id"] == material["id"]
-    assert [agent for agent, _ in guided.llm.asked] == [
-        "brief_analyst",
-        "research_synthesizer",
-        "site_strategist",
-    ]
+    assert [agent for agent, _ in guided.llm.asked] == AGENTS
 
 
 async def test_changes_to_one_stage_leave_the_approved_one_alone(guided: Guided) -> None:
@@ -134,6 +137,24 @@ async def test_changes_to_one_stage_leave_the_approved_one_alone(guided: Guided)
     assert "reviewer_feedback" not in asked or asked["reviewer_feedback"] is None
 
 
+async def test_a_new_direction_starts_from_the_last_one_and_the_approved_copy(
+    guided: Guided,
+) -> None:
+    run = await guided.start()
+    await guided.work()
+    for _ in STAGES[1:]:
+        await guided.approve(run)
+    copy = await guided.one("page_copy")
+    await guided.harness.decide(run["id"], "rejected", "Less orange")
+    await guided.work()
+    agent, asked = guided.llm.asked[-1]
+    assert (agent, asked["reviewer_feedback"]) == ("art_director", "Less orange")
+    assert asked["previous_direction"] and asked["page_copy"] == copy["content"]
+    direction = await guided.one("visual_direction")
+    assert (direction["version"], direction["status"]) == (2, "draft")
+    assert await guided.one("page_copy") == copy
+
+
 async def test_each_stage_has_three_versions_at_most(guided: Guided) -> None:
     run = await guided.start()
     await guided.work()
@@ -149,7 +170,7 @@ async def test_each_stage_has_three_versions_at_most(guided: Guided) -> None:
     assert (await guided.one("creative_brief"))["status"] == "approved"
 
 
-@pytest.mark.parametrize("approved", [0, 1, 2])
+@pytest.mark.parametrize("approved", range(len(STAGES)))
 async def test_a_worker_that_dies_in_any_stage_is_replaced_without_repeating_work(
     guided: Guided,
     worker_db: Database,
@@ -180,11 +201,11 @@ async def test_a_worker_that_dies_in_any_stage_is_replaced_without_repeating_wor
     await guided.work()
     assert await guided.status(run) == ("awaiting_approval", None)
     assert len(guided.llm.asked) == approved + 1
-    for _ in range(3 - approved):
+    for _ in range(len(STAGES) - approved):
         await guided.approve(run)
     assert await guided.status(run) == ("succeeded", None)
-    assert [a["version"] for a in await guided.artifacts()] == [1, 1, 1]
-    assert len(guided.llm.asked) == 3
+    assert [a["version"] for a in await guided.artifacts()] == [1] * len(STAGES)
+    assert len(guided.llm.asked) == len(STAGES)
 
 
 async def test_a_newer_brief_marks_later_work_out_of_date_and_changes_nothing(
@@ -198,7 +219,7 @@ async def test_a_newer_brief_marks_later_work_out_of_date_and_changes_nothing(
     await guided.approve(second)
 
     after = {a["id"]: a for a in await guided.artifacts()}
-    for kind in ("research_dossier", "ux_strategy"):
+    for kind in STAGES[1:]:
         old = next(a for a in before.values() if a["kind"] == kind)
         assert after[old["id"]] == old | {"outdated": True}
     assert not (await guided.one("research_dossier"))["outdated"]
@@ -226,7 +247,7 @@ async def test_checkpoints_hold_no_client_content_in_any_stage(guided: Guided) -
     await guided.add_material()
     run = await guided.start()
     await guided.work()
-    for _ in range(2):
+    for _ in STAGES[1:]:
         await guided.approve(run)
     await guided.harness.decide(run["id"], "rejected", "MARKER-FEEDBACK")
     await guided.work()
@@ -281,7 +302,13 @@ async def test_a_project_holds_twenty_pieces_of_material(guided: Guided) -> None
 # The database on its own, as if the code above it were broken
 
 
-async def add(db: Database, tenant: Any, kind: ArtifactKind, sources: list[UUID]) -> None:
+async def add(
+    db: Database,
+    tenant: Any,
+    kind: ArtifactKind,
+    sources: list[UUID],
+    content: dict[str, object] | None = None,
+) -> None:
     async with db.transaction(WorkerScope(tenant.org)) as conn:
         await repo.add_artifact_for_approval(
             conn,
@@ -290,7 +317,7 @@ async def add(db: Database, tenant: Any, kind: ArtifactKind, sources: list[UUID]
             run_id=tenant.run,
             kind=kind,
             step_key=uuid4().hex,
-            content=DOSSIER,
+            content=content or DOSSIER,
             model="m",
             prompt_ref="p@v1",
             sources=sources,
@@ -302,6 +329,34 @@ DOSSIER: dict[str, object] = {
     "project_context": "c",
     "business_goals": ["g"],
     "audience_needs": ["n"],
+}
+PAGE_COPY: dict[str, object] = {
+    "language": "en",
+    "page_title": "t",
+    "page_description": "d",
+    "sections": [{"section_id": "hero", "headline": "h", "body": "b"}],
+}
+COLORS = dict.fromkeys(ThemeColors.model_fields, "#000000")
+DIRECTION: dict[str, object] = {
+    "concept": "c",
+    "mood": ["m"],
+    "principles": [
+        {
+            "title": "t",
+            "rule": "r",
+            "traceability": [{"kind": "business_goal", "target_id": "goal-1", "rationale": "r"}],
+        }
+    ],
+    "spacing": "s",
+    "imagery": ["i"],
+    "tokens": {
+        "light": COLORS,
+        "dark": COLORS,
+        "heading_font": "system_sans",
+        "body_font": "system_sans",
+        "text": {"base": 1, "lg": 1.25, "xl": 1.75, "xxl": 2.75},
+        "radius": {"sm": 0, "md": 0, "lg": 0},
+    },
 }
 
 
@@ -321,6 +376,10 @@ async def test_no_stage_is_stored_without_the_approval_before_it(
     with pytest.raises(errors.IntegrityError):
         await add(worker_db, tenant, ArtifactKind.RESEARCH_DOSSIER, [other.artifact])
     await add(worker_db, tenant, ArtifactKind.RESEARCH_DOSSIER, [tenant.artifact])
+    with pytest.raises(errors.CheckViolation, match="needs the approved work"):
+        await add(worker_db, tenant, ArtifactKind.PAGE_COPY, [tenant.artifact], PAGE_COPY)
+    with pytest.raises(errors.CheckViolation, match="needs the approved work"):
+        await add(worker_db, tenant, ArtifactKind.VISUAL_DIRECTION, [tenant.artifact], DIRECTION)
 
 
 async def test_the_worker_cannot_approve_anything(worker_db: Database, new_tenant: Any) -> None:

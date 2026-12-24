@@ -29,16 +29,18 @@ Stage B is being built on a free local provider, without real model calls. Its s
 
 The studio works as a team of specialists, in this order. The owner is Founder and Creative Director, and approves the direction, the important decisions and the final result.
 
-| Step | Role                                 | Does                                         | In the product                                             | Status             |
-| ---- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- | ------------------ |
-| 1    | Product Manager                      | Defines the project's goal and scope         | Brief analyst: `CreativeBrief`                             | Built              |
-| 2    | UX Researcher                        | Studies the audience and its needs           | `ResearchSynthesizer`: `ResearchDossier`                   | Built, in B3.1     |
-| 3    | UX Strategist                        | Defines structure, navigation and experience | `SiteStrategist`: `UXStrategy`                             | Built, in B3.1     |
-| 4    | Content Strategist / Copywriter      | Defines the content and writes the texts     | Copy for each section, with no unsupported claims          | Stage B, slice B3  |
-| 5    | Art Director                         | Defines the visual concept                   | Project token values and mood, with readable contrast      | Stage B, slice B3  |
-| 6    | UI Designer / Design System Designer | Creates interfaces and components            | Layout of registered components, and the component library | Stage B, B3 and B4 |
-| 7    | Frontend / Backend Developers        | Turn the design into a working website       | Website source, built in a sandbox                         | Phase 4            |
-| 8    | QA Engineer                          | Tests and validates the result               | Accessibility, SEO and speed report                        | Phase 4            |
+| Step | Role                                 | Does                                         | In the product                                            | Status            |
+| ---- | ------------------------------------ | -------------------------------------------- | --------------------------------------------------------- | ----------------- |
+| 1    | Product Manager                      | Defines the project's goal and scope         | Brief analyst: `CreativeBrief`                            | Built             |
+| 2    | UX Researcher                        | Studies the audience and its needs           | `ResearchSynthesizer`: `ResearchDossier`                  | Built, in B3.1    |
+| 3    | UX Strategist                        | Defines structure, navigation and experience | `SiteStrategist`: `UXStrategy`                            | Built, in B3.1    |
+| 4    | Content Strategist / Copywriter      | Defines the content and writes the texts     | `Copywriter`: `PageCopy`, one text per section            | Built, in B3.2    |
+| 5    | Art Director                         | Defines the visual concept                   | `ArtDirector`: `VisualDirection`, proposed token values   | Built, in B3.2    |
+| 6    | UI Designer / Design System Designer | Creates interfaces and components            | Design system template per client, components, and layout | Proposal next, B4 |
+| 7    | Frontend / Backend Developers        | Turn the design into a working website       | Website source, built in a sandbox                        | Phase 4           |
+| 8    | QA Engineer                          | Tests and validates the result               | Accessibility, SEO and speed report                       | Phase 4           |
+
+Step 6 starts with a proposal: a base design system template that adapts to each client's needs, filled from the approved visual direction. Giving each project its own token values is part of that decision and is not approved yet.
 
 Two limits to know. The UX Researcher works from what the client supplies and does not search the internet. The brief takes an optional deadline and what is out of scope, but no budget.
 

@@ -63,6 +63,14 @@ class ResearchAssumption(Contract):
     validation_question: MediumText | None = None
 
 
+class TraceabilityKind(StrEnum):
+    BUSINESS_GOAL = "business_goal"
+    AUDIENCE_NEED = "audience_need"
+    EVIDENCE = "evidence"
+    FINDING = "finding"
+    ASSUMPTION = "assumption"
+
+
 class ResearchDossier(Contract):
     """Research inputs and outputs, with facts kept separate from assumptions."""
 
@@ -100,13 +108,19 @@ class ResearchDossier(Contract):
             raise ValueError("Finding and assumption IDs must be distinct")
         return self
 
-
-class TraceabilityKind(StrEnum):
-    BUSINESS_GOAL = "business_goal"
-    AUDIENCE_NEED = "audience_need"
-    EVIDENCE = "evidence"
-    FINDING = "finding"
-    ASSUMPTION = "assumption"
+    def reference_targets(self) -> dict[TraceabilityKind, set[str]]:
+        """Everything later work may refer to. Goals and needs count from one: goal-1, need-1."""
+        return {
+            TraceabilityKind.BUSINESS_GOAL: {
+                f"goal-{index}" for index, _ in enumerate(self.business_goals, 1)
+            },
+            TraceabilityKind.AUDIENCE_NEED: {
+                f"need-{index}" for index, _ in enumerate(self.audience_needs, 1)
+            },
+            TraceabilityKind.EVIDENCE: {item.id for item in self.evidence},
+            TraceabilityKind.FINDING: {item.id for item in self.findings},
+            TraceabilityKind.ASSUMPTION: {item.id for item in self.assumptions},
+        }
 
 
 class TraceabilityReference(Contract):
@@ -186,16 +200,9 @@ class UXStrategy(Contract):
 
     def validate_against(self, dossier: ResearchDossier) -> None:
         """Raise ValueError for dangling references or uncovered goals/needs."""
-        # Goal and need references use stable one-based keys (goal-1, need-1, ...).
-        goals = {f"goal-{index}" for index, _ in enumerate(dossier.business_goals, 1)}
-        needs = {f"need-{index}" for index, _ in enumerate(dossier.audience_needs, 1)}
-        known = {
-            TraceabilityKind.BUSINESS_GOAL: goals,
-            TraceabilityKind.AUDIENCE_NEED: needs,
-            TraceabilityKind.EVIDENCE: {item.id for item in dossier.evidence},
-            TraceabilityKind.FINDING: {item.id for item in dossier.findings},
-            TraceabilityKind.ASSUMPTION: {item.id for item in dossier.assumptions},
-        }
+        known = dossier.reference_targets()
+        goals = known[TraceabilityKind.BUSINESS_GOAL]
+        needs = known[TraceabilityKind.AUDIENCE_NEED]
         covered: set[tuple[TraceabilityKind, str]] = set()
         parts: list[StrategySection | UXStrategyItem] = [*self.sections, *self.items]
         for part in parts:

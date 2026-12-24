@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { projectView } from "@/components/project-view";
 import { referenceTexts } from "@/components/references";
+import { stages } from "@/components/stages";
 
 const run = (id: string, status: Run["status"], workflow: Run["workflow"] = "site_design") =>
   ({ id, status, workflow }) as Run;
@@ -74,7 +75,8 @@ describe("project view", () => {
   it("lets a person start only when there is no run, or the last one failed", () => {
     expect(projectView([], [], []).canStart).toBe(true);
     expect(projectView([run("r", "failed")], [], []).canStart).toBe(true);
-    expect(projectView([run("r", "succeeded")], [], []).canStart).toBe(false);
+    const done = stages.map(({ kind }) => artifact(kind, "r", 1, "approved", kind));
+    expect(projectView([run("r", "succeeded")], done, []).canStart).toBe(false);
   });
 
   it("follows the project through its stages", () => {
@@ -82,11 +84,17 @@ describe("project view", () => {
       projectView(...args).stages.map(({ state }) => state);
     const brief = artifact("b", "r", 1, "approved");
     const research = artifact("d", "r", 1, "draft", "research_dossier");
-    expect(states([], [], [])).toEqual(["upcoming", "upcoming", "upcoming"]);
-    expect(states([run("r", "running")], [brief], [])).toEqual(["approved", "working", "upcoming"]);
+    const later = ["upcoming", "upcoming"];
+    expect(states([], [], [])).toEqual(["upcoming", "upcoming", "upcoming", ...later]);
+    expect(states([run("r", "running")], [brief], [])).toEqual([
+      "approved",
+      "working",
+      "upcoming",
+      ...later,
+    ]);
     expect(
       states([run("r", "awaiting_approval")], [brief, research], [approval("x", "d")]),
-    ).toEqual(["approved", "review", "upcoming"]);
+    ).toEqual(["approved", "review", "upcoming", ...later]);
   });
 
   it("takes material until the research is approved", () => {
@@ -104,6 +112,15 @@ describe("project view", () => {
     expect(view.stages[1]!.state).toBe("outdated");
     expect(view.canStart).toBe(true);
     expect(projectView([run("r", "succeeded", "landing_page")], [], []).canStart).toBe(true);
+  });
+});
+
+describe("a run that finished before later stages existed", () => {
+  it("names what it approved and offers a new start", () => {
+    const done = stages.slice(0, 3).map(({ kind }) => artifact(kind, "r", 1, "approved", kind));
+    const view = projectView([run("r", "succeeded")], done, []);
+    expect(view.statuses[0]!.stage.kind).toBe("ux_strategy");
+    expect(view.canStart).toBe(true);
   });
 });
 

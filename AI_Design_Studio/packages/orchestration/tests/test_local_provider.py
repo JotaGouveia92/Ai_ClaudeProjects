@@ -4,10 +4,14 @@ from typing import Any
 
 import pytest
 from studio_agents import (
+    ART_DIRECTOR,
     BRIEF_ANALYST,
+    COPYWRITER,
     RESEARCH_SYNTHESIZER,
     SITE_STRATEGIST,
+    ArtDirectorInput,
     BriefAnalystInput,
+    CopywriterInput,
     ResearchSynthesizerInput,
     SiteStrategistInput,
     execute,
@@ -15,10 +19,12 @@ from studio_agents import (
 from studio_orchestration.providers import LOCAL_MODEL, LocalProvider, NoLocalAnswerError
 from studio_schemas import (
     CreativeBrief,
+    PageCopy,
     ProjectBrief,
     ResearchDossier,
     SuppliedMaterial,
     UXStrategy,
+    VisualDirection,
 )
 
 EN: dict[str, Any] = {
@@ -182,10 +188,57 @@ async def test_the_brief_survives_markup_and_the_longest_texts() -> None:
 async def test_an_agent_without_a_local_answer_fails_instead_of_calling_anyone() -> None:
     with pytest.raises(NoLocalAnswerError):
         await LocalProvider().generate(
-            agent="copywriter",
+            agent="ui_designer",
             prompt=BRIEF_ANALYST.prompt,
             user_content="{}",
             output_model=CreativeBrief,
             effort="medium",
             max_tokens=1,
         )
+
+
+async def words_and_look(
+    language: str, brief: dict[str, Any], *texts: str, feedback: str | None = None
+) -> tuple[PageCopy, VisualDirection]:
+    dossier, strategy = await design(language, brief, *texts)
+    llm, approved = LocalProvider(), CreativeBrief.model_validate(brief)
+    given = CopywriterInput(
+        brief=approved, dossier=dossier, strategy=strategy, reviewer_feedback=feedback
+    )
+    page_copy = (await execute(COPYWRITER, given, llm)).output
+    request = ArtDirectorInput(
+        language=language,
+        brief=approved,
+        dossier=dossier,
+        strategy=strategy,
+        page_copy=page_copy,
+        reviewer_feedback=feedback,
+    )
+    return page_copy, (await execute(ART_DIRECTOR, request, llm)).output
+
+
+@pytest.mark.parametrize(
+    ("language", "brief", "mood"), [("en", EN, "Calm"), ("pt-PT", PT, "Calmo")]
+)
+async def test_plan_to_copy_and_direction(language: str, brief: dict[str, Any], mood: str) -> None:
+    page_copy, direction = await words_and_look(language, brief)
+    assert page_copy.language == language
+    assert len(page_copy.sections) == len(brief["sections"])
+    assert page_copy.sections[0].button == brief["primary_call_to_action"]
+    assert direction.mood[0] == mood
+    assert await words_and_look(language, brief) == (page_copy, direction)
+
+
+async def test_every_local_look_is_readable() -> None:
+    looks = set()
+    for index in range(40):
+        _, direction = await words_and_look("en", EN | {"summary": f"Shop {index}: repairs"})
+        looks.add(direction.tokens.model_dump_json())
+    assert len(looks) == 8, "each palette with each type and corner style"
+
+
+async def test_copy_and_direction_take_the_largest_plan_and_report_feedback() -> None:
+    page_copy, direction = await words_and_look("en", LARGEST, feedback="Warmer")
+    assert len(page_copy.sections) == 12
+    for questions in (page_copy.open_questions, direction.open_questions):
+        assert any("Warmer" in question for question in questions)
