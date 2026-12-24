@@ -92,10 +92,12 @@ export function Action({ button, onPrimary = false, className }: ActionProps) {
   );
 }
 
-export function Links({ links, label }: { links: SectionLink[] | undefined; label: string }) {
+type LinksProps = { links: SectionLink[] | undefined; label: string; className?: string };
+
+export function Links({ links, label, className }: LinksProps) {
   if (!links?.length) return null;
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label} className={className}>
       <ul className="flex flex-wrap gap-x-6 gap-y-1">
         {links.map((link) => (
           <li key={link.label}>

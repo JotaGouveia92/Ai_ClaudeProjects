@@ -1235,6 +1235,9 @@
           },
           {
             "$ref": "#/components/schemas/DirectionArtifact"
+          },
+          {
+            "$ref": "#/components/schemas/LayoutArtifact"
           }
         ],
         "discriminator": {
@@ -1242,6 +1245,7 @@
           "mapping": {
             "creative_brief": "#/components/schemas/BriefArtifact",
             "page_copy": "#/components/schemas/CopyArtifact",
+            "page_layout": "#/components/schemas/LayoutArtifact",
             "research_dossier": "#/components/schemas/DossierArtifact",
             "ux_strategy": "#/components/schemas/StrategyArtifact",
             "visual_direction": "#/components/schemas/DirectionArtifact"
@@ -1255,7 +1259,8 @@
           "research_dossier",
           "ux_strategy",
           "page_copy",
-          "visual_direction"
+          "visual_direction",
+          "page_layout"
         ],
         "title": "ArtifactKind",
         "description": "In the order the studio works. Each stage builds on the approved ones before it."
@@ -1984,6 +1989,22 @@
         "title": "FontFamily",
         "description": "Families that need no licence, download or payment."
       },
+      "FooterBlock": {
+        "type": "string",
+        "enum": [
+          "footer.line",
+          "footer.columns"
+        ],
+        "title": "FooterBlock"
+      },
+      "HeaderBlock": {
+        "type": "string",
+        "enum": [
+          "header.inline",
+          "header.centred"
+        ],
+        "title": "HeaderBlock"
+      },
       "HexColor": {
         "type": "string",
         "pattern": "^#[0-9a-f]{6}$"
@@ -2014,6 +2035,118 @@
           "section_ids"
         ],
         "title": "JourneyStep"
+      },
+      "LayoutArtifact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "type": "string",
+            "title": "Prompt Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated"
+          },
+          "kind": {
+            "type": "string",
+            "const": "page_layout",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/PageLayout"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "Written by the free local provider, not by a real model.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "run_id",
+          "version",
+          "status",
+          "model",
+          "prompt_ref",
+          "created_at",
+          "sources",
+          "outdated",
+          "kind",
+          "content",
+          "simulated"
+        ],
+        "title": "LayoutArtifact"
+      },
+      "LayoutSection": {
+        "properties": {
+          "section_id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "block": {
+            "$ref": "#/components/schemas/SectionBlock"
+          },
+          "pictures": {
+            "items": {
+              "$ref": "#/components/schemas/ShortText"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Pictures"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MediumText"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section_id",
+          "block",
+          "reason"
+        ],
+        "title": "LayoutSection"
       },
       "LongText": {
         "type": "string",
@@ -2159,6 +2292,54 @@
         ],
         "title": "PageCopy",
         "description": "Output of the copywriter. It covers every section of the approved page plan."
+      },
+      "PageLayout": {
+        "properties": {
+          "concept": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "header": {
+            "$ref": "#/components/schemas/HeaderBlock"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutSection"
+            },
+            "type": "array",
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Sections"
+          },
+          "footer": {
+            "$ref": "#/components/schemas/FooterBlock"
+          },
+          "action_section_id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "open_questions": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Open Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concept",
+          "brand",
+          "header",
+          "sections",
+          "footer",
+          "action_section_id"
+        ],
+        "title": "PageLayout",
+        "description": "Output of the UI designer. It chooses and arranges, and holds none of the page's words."
       },
       "PageSection": {
         "properties": {
@@ -2693,6 +2874,33 @@
           "failed"
         ],
         "title": "RunStatus"
+      },
+      "SectionBlock": {
+        "type": "string",
+        "enum": [
+          "hero.centred",
+          "hero.split",
+          "hero.bold",
+          "offer.cards",
+          "offer.rows",
+          "offer.pictures",
+          "steps.columns",
+          "steps.path",
+          "about.portrait",
+          "about.statement",
+          "proof.cards",
+          "proof.single",
+          "gallery.grid",
+          "gallery.feature",
+          "pricing.cards",
+          "pricing.list",
+          "questions.folded",
+          "questions.open",
+          "contact.bold",
+          "contact.details"
+        ],
+        "title": "SectionBlock",
+        "description": "A section of the template and one of its versions, as named in the design system."
       },
       "SectionCopy": {
         "properties": {

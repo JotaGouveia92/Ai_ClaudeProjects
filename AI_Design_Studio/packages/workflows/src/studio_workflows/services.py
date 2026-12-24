@@ -10,6 +10,7 @@ from studio_schemas import (
     ArtifactKind,
     CreativeBrief,
     PageCopy,
+    PageLayout,
     ProjectBrief,
     ResearchDossier,
     SuppliedMaterial,
@@ -20,7 +21,9 @@ from studio_schemas import (
 MAX_REVISIONS = 3
 
 type Outcome = Literal["approved", "revisions_exhausted"]
-type StageContent = CreativeBrief | ResearchDossier | UXStrategy | PageCopy | VisualDirection
+type StageContent = (
+    CreativeBrief | ResearchDossier | UXStrategy | PageCopy | VisualDirection | PageLayout
+)
 
 
 class Resume(TypedDict):
@@ -48,6 +51,8 @@ class WorkflowServices(Protocol):
     async def load_copy(self, artifact_id: UUID) -> PageCopy: ...
 
     async def load_direction(self, artifact_id: UUID) -> VisualDirection: ...
+
+    async def load_layout(self, artifact_id: UUID) -> PageLayout: ...
 
     async def load_materials(self) -> list[SuppliedMaterial]:
         """Everything people pasted into the project so far."""

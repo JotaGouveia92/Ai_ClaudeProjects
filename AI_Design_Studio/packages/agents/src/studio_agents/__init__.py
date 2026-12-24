@@ -16,6 +16,7 @@ from studio_agents.core import (
 from studio_agents.research_synthesizer import RESEARCH_SYNTHESIZER, ResearchSynthesizerInput
 from studio_agents.rules import has_placeholder
 from studio_agents.site_strategist import SITE_STRATEGIST, SiteStrategistInput
+from studio_agents.ui_designer import UI_DESIGNER, UIDesignerInput
 
 __all__ = [
     "ART_DIRECTOR",
@@ -23,6 +24,7 @@ __all__ = [
     "COPYWRITER",
     "RESEARCH_SYNTHESIZER",
     "SITE_STRATEGIST",
+    "UI_DESIGNER",
     "AgentError",
     "AgentErrorCode",
     "AgentSpec",
@@ -35,6 +37,7 @@ __all__ = [
     "SchemaMismatchError",
     "SiteStrategistInput",
     "StructuredLLM",
+    "UIDesignerInput",
     "execute",
     "has_placeholder",
 ]

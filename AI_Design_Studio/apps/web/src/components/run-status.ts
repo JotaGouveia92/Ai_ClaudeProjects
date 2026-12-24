@@ -29,7 +29,7 @@ function describeActive(stage: Stage) {
     succeeded: {
       label: `${stage.title} approved`,
       next: last
-        ? "Every stage is approved and locked. The page layout will build on them."
+        ? "Every stage is approved and locked. The design is ready to become a website."
         : "This version is locked. Start again below to add the stages that follow.",
       tone: "success",
     },

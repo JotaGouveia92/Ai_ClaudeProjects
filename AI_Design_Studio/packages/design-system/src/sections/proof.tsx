@@ -1,7 +1,7 @@
-import { Band, Intro, type Section } from "./parts";
+import { Action, Band, Intro, type Section } from "./parts";
 
 /** In each item, `text` is what the client's customer said and `title` is who said it. */
-const Cards: Section = ({ items, ...intro }) => (
+const Cards: Section = ({ items, button, ...intro }) => (
   <Band>
     <Intro {...intro} />
     <ul className="grid gap-4 @prose:grid-cols-2">
@@ -14,10 +14,11 @@ const Cards: Section = ({ items, ...intro }) => (
         </li>
       ))}
     </ul>
+    <Action button={button} />
   </Band>
 );
 
-const Single: Section = ({ items, ...intro }) => (
+const Single: Section = ({ items, button, ...intro }) => (
   <Band className="bg-surface">
     <Intro {...intro} />
     {items?.map((item) => (
@@ -28,6 +29,7 @@ const Single: Section = ({ items, ...intro }) => (
         <figcaption className="text-sm text-muted-foreground">{item.title}</figcaption>
       </figure>
     ))}
+    <Action button={button} />
   </Band>
 );
 

@@ -2,7 +2,7 @@
 
 2026-12-24
 
-> **Nota de 2026-12-24.** Aprovada com **valores próprios por cliente**. B4.1 está construída.
+> **Nota de 2026-12-24.** Aprovada com **valores próprios por cliente**. B4.1 e B4.2 estão construídas.
 
 B4 cria um Design System template que se adapta a cada cliente, e o UI Designer que monta a página com ele. No fim vê-se a página completa em telemóvel, tablet e computador. O trabalho divide-se em duas partes, sem custos, a começar pelo template.
 

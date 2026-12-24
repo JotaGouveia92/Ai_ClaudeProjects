@@ -1,25 +1,18 @@
 import type { Artifact } from "@studio/schemas";
 import { Status } from "@studio/design-system/components/status";
 
+import { sourceOf } from "@/components/sources";
 import { stageOf, stages } from "@/components/stages";
 
 import { BriefReview } from "./brief-review";
 import { CopyReview } from "./copy-review";
 import { DirectionReview } from "./direction-review";
 import { DossierReview } from "./dossier-review";
+import { LayoutReview } from "./layout-review";
 import type { ProjectBase } from "./parts";
 import { StrategyReview } from "./strategy-review";
 
 type Props = { artifact: Artifact; all: Artifact[]; base: ProjectBase };
-
-type Contents = { [A in Artifact as A["kind"]]: A["content"] };
-
-/** The approved version this one was made from, which may not be the newest. */
-function sourceOf<K extends keyof Contents>({ artifact, all }: Omit<Props, "base">, kind: K) {
-  const ids = artifact.sources.map((source) => source.artifact_id);
-  const source = all.find((a) => a.kind === kind && ids.includes(a.id));
-  return source?.content as Contents[K] | undefined;
-}
 
 function Content({ artifact, all, base }: Props) {
   switch (artifact.kind) {
@@ -28,16 +21,16 @@ function Content({ artifact, all, base }: Props) {
     case "research_dossier":
       return <DossierReview dossier={artifact.content} />;
     case "ux_strategy": {
-      const dossier = sourceOf({ artifact, all }, "research_dossier");
+      const dossier = sourceOf(artifact, all, "research_dossier")?.content;
       return <StrategyReview strategy={artifact.content} dossier={dossier} />;
     }
     case "page_copy": {
-      const strategy = sourceOf({ artifact, all }, "ux_strategy");
+      const strategy = sourceOf(artifact, all, "ux_strategy")?.content;
       return <CopyReview copy={artifact.content} strategy={strategy} />;
     }
     case "visual_direction": {
-      const dossier = sourceOf({ artifact, all }, "research_dossier");
-      const copy = sourceOf({ artifact, all }, "page_copy");
+      const dossier = sourceOf(artifact, all, "research_dossier")?.content;
+      const copy = sourceOf(artifact, all, "page_copy")?.content;
       return (
         <DirectionReview
           base={base}
@@ -48,6 +41,8 @@ function Content({ artifact, all, base }: Props) {
         />
       );
     }
+    case "page_layout":
+      return <LayoutReview {...{ base, artifact, all }} layout={artifact.content} />;
   }
 }
 

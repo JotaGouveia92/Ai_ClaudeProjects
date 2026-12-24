@@ -1,4 +1,4 @@
-"""The rules of the copywriter and the art director, one broken answer at a time."""
+"""The rules of the copywriter, art director and UI designer, one broken answer at a time."""
 
 import json
 from pathlib import Path
@@ -9,15 +9,19 @@ from pydantic import ValidationError
 from studio_agents import (
     ART_DIRECTOR,
     COPYWRITER,
+    UI_DESIGNER,
     ArtDirectorInput,
     CopywriterInput,
     Generation,
+    UIDesignerInput,
     execute,
 )
 from studio_schemas import (
     CreativeBrief,
     PageCopy,
+    PageLayout,
     ResearchDossier,
+    SectionBlock,
     ThemeColors,
     UXStrategy,
     VisualDirection,
@@ -246,3 +250,100 @@ def test_only_known_names_and_allowed_values_are_accepted(tokens: dict[str, Any]
 def test_every_project_colour_is_a_name_the_design_system_has() -> None:
     source = json.loads((ROOT / "packages/design-system/tokens/tokens.json").read_text("utf-8"))
     assert {name.replace("_", "-") for name in ThemeColors.model_fields} <= set(source["color"])
+
+
+SAID = "“I want my bread before 8.30 in the morning.”"
+LISTED = words("breads", items=[{"title": "A neighbour", "text": SAID}])
+
+
+def place(section: str, block: str, *pictures: str) -> dict[str, Any]:
+    return {
+        "section_id": f"part-{section}",
+        "block": block,
+        "pictures": list(pictures),
+        "reason": "It suits the text.",
+    }
+
+
+def layout(*sections: dict[str, Any], **changes: Any) -> PageLayout:
+    base: dict[str, Any] = {
+        "concept": "From hunger to order.",
+        "brand": "Bread",
+        "header": "header.inline",
+        "sections": sections
+        or (
+            place("hero", "hero.split", "A loaf"),
+            place("breads", "offer.cards"),
+            place("order", "contact.bold"),
+        ),
+        "footer": "footer.line",
+        "action_section_id": "part-order",
+    }
+    return PageLayout.model_validate(base | changes)
+
+
+def design_input(**copy: Any) -> UIDesignerInput:
+    return UIDesignerInput(
+        brief=BRIEF,
+        dossier=DOSSIER,
+        strategy=STRATEGY,
+        page_copy=page_copy(**({"sections": [HERO, LISTED, ORDER]} | copy)),
+        direction=direction(),
+    )
+
+
+OPENING, LIST, END = layout().model_dump(mode="json")["sections"]
+
+
+@pytest.mark.parametrize(
+    ("broken", "problem"),
+    [
+        (layout(OPENING, END), "exactly these sections"),
+        (layout(LIST, OPENING, END), "exactly these sections"),
+        (layout(OPENING, place("breads", "about.statement"), END), "part-breads has items"),
+        (layout(OPENING, LIST, place("order", "contact.details")), "part-order has no items"),
+        (layout(place("hero", "hero.split"), LIST, END), "part-hero needs 1, not 0"),
+        (layout(OPENING, place("breads", "offer.pictures"), END), "part-breads needs 1, not 0"),
+        (layout(OPENING, LIST, place("order", "gallery.grid", "A loaf")), "needs 2 to 8, not 1"),
+        (layout(place("hero", "about.statement"), LIST, END), "Use a hero block for the first"),
+        (layout(OPENING, LIST, place("order", "hero.bold")), "only for the first section"),
+        (layout(brand="Best Bakery"), "business's name exactly"),
+        (layout(concept="TODO"), "placeholder"),
+    ],
+)
+async def test_a_broken_layout_is_sent_back_once(broken: PageLayout, problem: str) -> None:
+    llm = ScriptedLLM(broken, layout())
+    assert (await execute(UI_DESIGNER, design_input(), llm)).output == layout()
+    assert problem in llm.contents[1]
+
+
+async def test_only_words_from_the_evidence_can_be_testimonials() -> None:
+    answer = layout(OPENING, place("breads", "proof.cards"), END)
+    assert (await execute(UI_DESIGNER, design_input(), ScriptedLLM(answer))).output == answer
+
+    ours = words("breads", items=[{"title": "Fresh", "text": "Baked every day."}])
+    llm = ScriptedLLM(answer, layout())
+    await execute(UI_DESIGNER, design_input(sections=[HERO, ours, ORDER]), llm)
+    assert "only for words found in the evidence" in llm.contents[1]
+
+
+async def test_the_designer_is_told_which_blocks_exist() -> None:
+    llm = ScriptedLLM(layout())
+    await execute(UI_DESIGNER, design_input(), llm)
+    assert {block["block"] for block in json.loads(llm.contents[0])["blocks"]} == set(SectionBlock)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"action_section_id": "part-shop"},
+        {"header": "header.huge"},
+        {"sections": [OPENING, OPENING]},
+        {"sections": [place("order", "gallery.grid", "A loaf", "A loaf")]},
+        {"sections": [place("order", "carousel.auto")]},
+        {"sections": [OPENING | {"style": "color: red"}, END]},
+    ],
+)
+def test_a_layout_only_names_what_the_template_has(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        layout(**changes)
