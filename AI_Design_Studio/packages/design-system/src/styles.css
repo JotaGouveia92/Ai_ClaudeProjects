@@ -3,6 +3,7 @@
 @import "./generated/tokens.css";
 
 @source "./components";
+@source "./sections";
 
 @layer base {
   * {

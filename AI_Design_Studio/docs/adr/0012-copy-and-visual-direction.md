@@ -1,6 +1,6 @@
 # 12. A visual direction is a set of values for known token names
 
-**Status:** accepted, 2026-12-24. Applying the values to a project's pages is **not decided**; see below.
+**Status:** accepted, 2026-12-24. What it left open, and its way of drawing the sample, are settled by [ADR 0013](0013-client-design-systems.md)
 
 **Context.** The copywriter and the art director join the guided steps. The art director has to be precise enough for a designer to build from, without inventing values that bypass the design system. The owner also wants, later, a design system template that adapts to each client.
 

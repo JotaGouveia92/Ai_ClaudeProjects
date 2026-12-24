@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+/** The address of a project's page. */
+export type ProjectBase = `/studio/${string}/${string}`;
+
 /** Agent output is rendered as text only. It never becomes markup or a link. */
 export function Part({ title, children }: { title: string; children: ReactNode }) {
   return (

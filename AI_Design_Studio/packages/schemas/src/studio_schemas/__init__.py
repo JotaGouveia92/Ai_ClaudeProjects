@@ -24,6 +24,7 @@ from studio_schemas.base import Contract
 from studio_schemas.copy import CopyItem, PageCopy, SectionCopy
 from studio_schemas.direction import (
     CornerRadius,
+    Density,
     DesignPrinciple,
     FontFamily,
     ProjectTokens,
@@ -93,6 +94,7 @@ __all__ = [
     "CopyItem",
     "CornerRadius",
     "CreativeBrief",
+    "Density",
     "DesignPrinciple",
     "DirectionArtifact",
     "DossierArtifact",

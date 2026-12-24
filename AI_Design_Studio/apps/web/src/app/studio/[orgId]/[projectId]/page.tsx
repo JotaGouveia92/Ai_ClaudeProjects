@@ -40,6 +40,7 @@ export default async function ProjectPage({ params }: PageProps<"/studio/[orgId]
       }),
     ),
   ]);
+  const base = `/studio/${orgId}/${projectId}` as const;
   const view = projectView(runs, artifacts, approvals);
 
   return (
@@ -57,7 +58,7 @@ export default async function ProjectPage({ params }: PageProps<"/studio/[orgId]
       })}
       {view.reviews.map(({ artifact, approvalId }) => (
         <div key={approvalId} className="mb-10">
-          <Deliverable artifact={artifact} all={artifacts} />
+          <Deliverable artifact={artifact} all={artifacts} base={base} />
           <DecisionForms
             refs={{ orgId, projectId, approvalId }}
             label={`${stageOf(artifact.kind).name} version ${artifact.version}`}
@@ -69,6 +70,7 @@ export default async function ProjectPage({ params }: PageProps<"/studio/[orgId]
           key={artifact.id}
           artifact={artifact}
           all={artifacts}
+          base={base}
           open={view.reviews.length === 0 && index === view.references.length - 1}
         />
       ))}

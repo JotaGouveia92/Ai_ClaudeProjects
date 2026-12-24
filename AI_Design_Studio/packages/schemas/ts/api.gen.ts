@@ -516,6 +516,12 @@ export interface components {
             /** Open Questions */
             open_questions: components["schemas"]["MediumText"][];
         };
+        /**
+         * Density
+         * @description How much room the page gives its content. The design system holds the sizes.
+         * @enum {string}
+         */
+        Density: "compact" | "regular" | "airy";
         /** DesignPrinciple */
         DesignPrinciple: {
             title: components["schemas"]["ShortText"];
@@ -815,6 +821,8 @@ export interface components {
             body_font: components["schemas"]["FontFamily"];
             text: components["schemas"]["TextSizes"];
             radius: components["schemas"]["CornerRadius"];
+            /** @default regular */
+            density: components["schemas"]["Density"];
         };
         /**
          * RecoveryMethod
@@ -1079,8 +1087,8 @@ export interface components {
          * VisualDirection
          * @description Output of the art director.
          *
-         *     It is a proposal for one project. Nothing applies it to the design system: how approved values
-         *     reach a project's pages is decided with the UI designer stage (docs/adr/0012).
+         *     Its tokens are one project's values for the design system template (docs/adr/0013). They never
+         *     reach the studio's own interface or another project.
          */
         VisualDirection: {
             concept: components["schemas"]["MediumText"];

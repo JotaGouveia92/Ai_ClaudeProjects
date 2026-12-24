@@ -231,10 +231,10 @@ async def test_plan_to_copy_and_direction(language: str, brief: dict[str, Any], 
 
 async def test_every_local_look_is_readable() -> None:
     looks = set()
-    for index in range(40):
+    for index in range(200):
         _, direction = await words_and_look("en", EN | {"summary": f"Shop {index}: repairs"})
         looks.add(direction.tokens.model_dump_json())
-    assert len(looks) == 8, "each palette with each type and corner style"
+    assert len(looks) == 24, "each palette with each type style and density"
 
 
 async def test_copy_and_direction_take_the_largest_plan_and_report_feedback() -> None:

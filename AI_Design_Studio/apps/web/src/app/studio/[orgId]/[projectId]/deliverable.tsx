@@ -7,20 +7,21 @@ import { BriefReview } from "./brief-review";
 import { CopyReview } from "./copy-review";
 import { DirectionReview } from "./direction-review";
 import { DossierReview } from "./dossier-review";
+import type { ProjectBase } from "./parts";
 import { StrategyReview } from "./strategy-review";
 
-type Props = { artifact: Artifact; all: Artifact[] };
+type Props = { artifact: Artifact; all: Artifact[]; base: ProjectBase };
 
 type Contents = { [A in Artifact as A["kind"]]: A["content"] };
 
 /** The approved version this one was made from, which may not be the newest. */
-function sourceOf<K extends keyof Contents>({ artifact, all }: Props, kind: K) {
+function sourceOf<K extends keyof Contents>({ artifact, all }: Omit<Props, "base">, kind: K) {
   const ids = artifact.sources.map((source) => source.artifact_id);
   const source = all.find((a) => a.kind === kind && ids.includes(a.id));
   return source?.content as Contents[K] | undefined;
 }
 
-function Content({ artifact, all }: Props) {
+function Content({ artifact, all, base }: Props) {
   switch (artifact.kind) {
     case "creative_brief":
       return <BriefReview brief={artifact.content} />;
@@ -37,7 +38,15 @@ function Content({ artifact, all }: Props) {
     case "visual_direction": {
       const dossier = sourceOf({ artifact, all }, "research_dossier");
       const copy = sourceOf({ artifact, all }, "page_copy");
-      return <DirectionReview direction={artifact.content} dossier={dossier} copy={copy} />;
+      return (
+        <DirectionReview
+          base={base}
+          artifactId={artifact.id}
+          direction={artifact.content}
+          dossier={dossier}
+          copy={copy}
+        />
+      );
     }
   }
 }
@@ -69,14 +78,14 @@ function Notices({ artifact }: { artifact: Artifact }) {
   );
 }
 
-export function Deliverable({ artifact, all }: Props) {
+export function Deliverable({ artifact, all, base }: Props) {
   return (
     <article className="mb-10">
       <h2 className="mb-4 text-lg font-semibold">
         {stageOf(artifact.kind).title}, version {artifact.version}
       </h2>
       <Notices artifact={artifact} />
-      <Content artifact={artifact} all={all} />
+      <Content artifact={artifact} all={all} base={base} />
     </article>
   );
 }
@@ -88,7 +97,7 @@ const marks = {
 } as const;
 
 /** Earlier work, one line each until someone opens it. */
-export function FoldedDeliverable({ artifact, all, open }: Props & { open: boolean }) {
+export function FoldedDeliverable({ artifact, all, base, open }: Props & { open: boolean }) {
   const [tone, label] = marks[artifact.status];
   return (
     <details open={open} className="border-t py-4">
@@ -101,7 +110,7 @@ export function FoldedDeliverable({ artifact, all, open }: Props & { open: boole
       </summary>
       <div className="pt-6">
         <Notices artifact={artifact} />
-        <Content artifact={artifact} all={all} />
+        <Content artifact={artifact} all={all} base={base} />
       </div>
     </details>
   );

@@ -11,6 +11,9 @@ const buttonVariants = cva(
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline: "border border-input bg-surface text-foreground hover:bg-muted",
+        // For a button on the primary colour, where the usual focus ring would not show.
+        inverse:
+          "bg-primary-foreground text-primary outline-primary-foreground hover:bg-primary-foreground/90",
         ghost: "text-foreground hover:bg-muted",
       },
     },
