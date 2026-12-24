@@ -15,7 +15,9 @@
     "bold": false,
     "min_pictures": 1,
     "max_pictures": 1,
-    "adjustments": ["picture_side"]
+    "adjustments": [
+      "picture_side"
+    ]
   },
   {
     "block": "hero.bold",
@@ -24,7 +26,9 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "hero.aside",
@@ -42,7 +46,9 @@
     "bold": false,
     "min_pictures": 1,
     "max_pictures": 1,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "hero.mosaic",
@@ -51,7 +57,9 @@
     "bold": false,
     "min_pictures": 3,
     "max_pictures": 3,
-    "adjustments": ["picture_side"]
+    "adjustments": [
+      "picture_side"
+    ]
   },
   {
     "block": "hero.poster",
@@ -69,7 +77,9 @@
     "bold": true,
     "min_pictures": 0,
     "max_pictures": 1,
-    "adjustments": ["picture_side"]
+    "adjustments": [
+      "picture_side"
+    ]
   },
   {
     "block": "hero.stage",
@@ -78,7 +88,9 @@
     "bold": true,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "hero.shelf",
@@ -87,7 +99,9 @@
     "bold": true,
     "min_pictures": 2,
     "max_pictures": 4,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "offer.cards",
@@ -96,7 +110,10 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "offer.rows",
@@ -105,7 +122,9 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "offer.pictures",
@@ -114,7 +133,10 @@
     "bold": false,
     "min_pictures": 1,
     "max_pictures": 8,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "offer.mosaic",
@@ -123,7 +145,9 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "offer.index",
@@ -141,7 +165,10 @@
     "bold": true,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "offer.showcase",
@@ -150,7 +177,9 @@
     "bold": true,
     "min_pictures": 1,
     "max_pictures": 8,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "steps.columns",
@@ -159,7 +188,10 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "steps.path",
@@ -177,7 +209,10 @@
     "bold": true,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "about.portrait",
@@ -186,7 +221,9 @@
     "bold": false,
     "min_pictures": 1,
     "max_pictures": 1,
-    "adjustments": ["picture_side"]
+    "adjustments": [
+      "picture_side"
+    ]
   },
   {
     "block": "about.statement",
@@ -204,7 +241,10 @@
     "bold": false,
     "min_pictures": 1,
     "max_pictures": 8,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "proof.cards",
@@ -213,7 +253,10 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "proof.single",
@@ -231,7 +274,10 @@
     "bold": false,
     "min_pictures": 2,
     "max_pictures": 8,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "gallery.feature",
@@ -240,7 +286,9 @@
     "bold": false,
     "min_pictures": 2,
     "max_pictures": 4,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "pricing.cards",
@@ -249,7 +297,10 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "pricing.list",
@@ -276,7 +327,10 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align", "columns"]
+    "adjustments": [
+      "align",
+      "columns"
+    ]
   },
   {
     "block": "contact.bold",
@@ -285,7 +339,9 @@
     "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
-    "adjustments": ["align"]
+    "adjustments": [
+      "align"
+    ]
   },
   {
     "block": "contact.details",
