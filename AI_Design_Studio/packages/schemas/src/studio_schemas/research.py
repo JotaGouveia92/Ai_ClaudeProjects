@@ -4,10 +4,9 @@ These models are deliberately provider- and network-independent. They validate
 provenance and traceability; they do not claim that a source is objectively true.
 """
 
-from datetime import datetime
 from enum import StrEnum
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
 from studio_schemas.base import Contract, LongText, MediumText, ShortText, Slug
 
@@ -18,14 +17,26 @@ class EvidenceSourceType(StrEnum):
     LOCAL_DOCUMENT = "local_document"
 
 
-class EvidenceItem(Contract):
-    """A claim with explicit provenance. Confidence is not a truth guarantee."""
+class SuppliedMaterial(Contract):
+    """Something a person gave the studio. Untrusted text, and the only source of evidence."""
 
     id: Slug
     source_type: EvidenceSourceType
     source_label: ShortText
     source_reference: str | None = Field(default=None, max_length=2_000)
-    captured_at: datetime
+    captured_at: AwareDatetime
+    text: LongText
+
+
+class EvidenceItem(Contract):
+    """A claim with explicit provenance. Confidence is not a truth guarantee."""
+
+    id: Slug
+    material_id: Slug
+    source_type: EvidenceSourceType
+    source_label: ShortText
+    source_reference: str | None = Field(default=None, max_length=2_000)
+    captured_at: AwareDatetime
     claim: MediumText
     excerpt: LongText | None = None
     confidence: float = Field(ge=0, le=1)
@@ -58,7 +69,8 @@ class ResearchDossier(Contract):
     language: str = Field(pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
     project_context: MediumText
     business_goals: list[MediumText] = Field(min_length=1, max_length=10)
-    audience_needs: list[MediumText] = Field(min_length=1, max_length=20)
+    # As many as a creative brief can hold: four segments with six needs each.
+    audience_needs: list[MediumText] = Field(min_length=1, max_length=24)
     evidence: list[EvidenceItem] = Field(default_factory=list, max_length=100)
     findings: list[ResearchFinding] = Field(default_factory=list, max_length=50)
     assumptions: list[ResearchAssumption] = Field(default_factory=list, max_length=30)
@@ -93,6 +105,7 @@ class TraceabilityKind(StrEnum):
     BUSINESS_GOAL = "business_goal"
     AUDIENCE_NEED = "audience_need"
     EVIDENCE = "evidence"
+    FINDING = "finding"
     ASSUMPTION = "assumption"
 
 
@@ -109,48 +122,92 @@ class UXStrategyItem(Contract):
     traceability: list[TraceabilityReference] = Field(min_length=1, max_length=20)
 
 
-class UXStrategy(Contract):
-    """Recommendations must trace to dossier goals, needs, evidence or assumptions."""
+class StrategySection(Contract):
+    """One part of the page, in the order a visitor meets it."""
 
+    id: Slug
+    name: ShortText
+    purpose: MediumText
+    key_message: MediumText
+    content_needed: list[MediumText] = Field(min_length=1, max_length=10)
+    # The approved brief's own name for it. Empty when the strategy adds the section.
+    brief_section: ShortText | None = None
+    traceability: list[TraceabilityReference] = Field(min_length=1, max_length=20)
+
+
+class RemovedSection(Contract):
+    """A section of the approved brief that the strategy leaves out, and why."""
+
+    brief_section: ShortText
+    reason: MediumText
+
+
+class JourneyStep(Contract):
+    name: ShortText
+    visitor_goal: MediumText
+    section_ids: list[Slug] = Field(min_length=1, max_length=12)
+
+
+class NavigationLink(Contract):
+    """An entry in the page's menu. It leads to a section of the same page."""
+
+    label: ShortText
+    section_id: Slug
+
+
+class UXStrategy(Contract):
+    """The page plan. Everything in it traces to the dossier's goals, needs or research."""
+
+    sections: list[StrategySection] = Field(min_length=1, max_length=14)
+    removed_sections: list[RemovedSection] = Field(default_factory=list, max_length=14)
+    navigation: list[NavigationLink] = Field(min_length=1, max_length=8)
+    journey: list[JourneyStep] = Field(min_length=1, max_length=8)
+    # Advice for the whole page, such as accessibility, trust or small screens.
     items: list[UXStrategyItem] = Field(min_length=1, max_length=40)
 
     @model_validator(mode="after")
-    def require_traceable_targets(self) -> "UXStrategy":
-        ids = [item.id for item in self.items]
+    def validate_own_references(self) -> "UXStrategy":
+        section_ids = [section.id for section in self.sections]
+        ids = [*section_ids, *(item.id for item in self.items)]
         if len(ids) != len(set(ids)):
-            raise ValueError("UX strategy item IDs must be unique")
+            raise ValueError("UX strategy section and item IDs must be unique")
+        targets = [link.section_id for link in self.navigation]
+        if len(targets) != len(set(targets)):
+            raise ValueError("Navigation links must lead to different sections")
+        if unknown := set(targets) - set(section_ids):
+            raise ValueError(f"Navigation leads to unknown sections: {sorted(unknown)}")
+        for step in self.journey:
+            missing = set(step.section_ids) - set(section_ids)
+            if missing:
+                raise ValueError(
+                    f"Journey step {step.name!r} references unknown sections: {sorted(missing)}"
+                )
         return self
 
     def validate_against(self, dossier: ResearchDossier) -> None:
         """Raise ValueError for dangling references or uncovered goals/needs."""
+        # Goal and need references use stable one-based keys (goal-1, need-1, ...).
+        goals = {f"goal-{index}" for index, _ in enumerate(dossier.business_goals, 1)}
+        needs = {f"need-{index}" for index, _ in enumerate(dossier.audience_needs, 1)}
         known = {
-            TraceabilityKind.BUSINESS_GOAL: set(),
-            TraceabilityKind.AUDIENCE_NEED: set(),
+            TraceabilityKind.BUSINESS_GOAL: goals,
+            TraceabilityKind.AUDIENCE_NEED: needs,
             TraceabilityKind.EVIDENCE: {item.id for item in dossier.evidence},
+            TraceabilityKind.FINDING: {item.id for item in dossier.findings},
             TraceabilityKind.ASSUMPTION: {item.id for item in dossier.assumptions},
         }
-        # Goal and need references use stable one-based keys (goal-1, need-1, ...).
-        known[TraceabilityKind.BUSINESS_GOAL] = {
-            f"goal-{index}" for index in range(1, len(dossier.business_goals) + 1)
-        }
-        known[TraceabilityKind.AUDIENCE_NEED] = {
-            f"need-{index}" for index in range(1, len(dossier.audience_needs) + 1)
-        }
-        covered_goals: set[str] = set()
-        covered_needs: set[str] = set()
-        for item in self.items:
-            for reference in item.traceability:
+        covered: set[tuple[TraceabilityKind, str]] = set()
+        parts: list[StrategySection | UXStrategyItem] = [*self.sections, *self.items]
+        for part in parts:
+            for reference in part.traceability:
                 if reference.target_id not in known[reference.kind]:
                     raise ValueError(
-                        f"Strategy item {item.id!r} has unknown "
+                        f"Strategy part {part.id!r} has unknown "
                         f"{reference.kind.value} reference {reference.target_id!r}"
                     )
-                if reference.kind is TraceabilityKind.BUSINESS_GOAL:
-                    covered_goals.add(reference.target_id)
-                elif reference.kind is TraceabilityKind.AUDIENCE_NEED:
-                    covered_needs.add(reference.target_id)
-        missing_goals = known[TraceabilityKind.BUSINESS_GOAL] - covered_goals
-        missing_needs = known[TraceabilityKind.AUDIENCE_NEED] - covered_needs
+                covered.add((reference.kind, reference.target_id))
+        missing_goals = {g for g in goals if (TraceabilityKind.BUSINESS_GOAL, g) not in covered}
+        missing_needs = {n for n in needs if (TraceabilityKind.AUDIENCE_NEED, n) not in covered}
         if missing_goals or missing_needs:
             raise ValueError(
                 "UX strategy does not cover all goals and audience needs "

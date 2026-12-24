@@ -95,6 +95,12 @@ source_modules = ["studio_agents", "studio_workflows", "studio_prompts", "studio
 forbidden_modules = ["anthropic"]
 
 [[tool.importlinter.contracts]]
+name = "The local provider cannot reach a network or a provider SDK"
+type = "forbidden"
+source_modules = ["studio_orchestration.providers"]
+forbidden_modules = ["anthropic", "httpx", "httpx2", "socket", "urllib", "http"]
+
+[[tool.importlinter.contracts]]
 name = "API routes stay thin: no direct database access"
 type = "forbidden"
 source_modules = ["studio_api.routes"]

@@ -25,14 +25,22 @@ A brief becomes an approved page design using real Claude output, on its own or 
 | C. Figma-connected    | A plugin that draws approved designs in Figma and returns changes as drafts                         | Waits for the owner, after stage B |
 | D. Test environment   | Hosting safeguards and release steps                                                                | Waits for the owner                |
 
-The agents planned for stage B:
+Stage B is being built on a free local provider, without real model calls. Its scope and slices, B1 to B5, are in [stage-b-ux-design-intelligence.md](architecture/stage-b-ux-design-intelligence.md).
 
-| Agent           | Input                   | Output                             | Example rules                                  |
-| --------------- | ----------------------- | ---------------------------------- | ---------------------------------------------- |
-| Site strategist | Approved creative brief | Page structure and content plan    | Every section maps to a goal                   |
-| Copywriter      | Approved plan           | Copy for each section, by language | Length limits, no unsupported claims           |
-| Art director    | Approved brief and copy | Project token values, mood         | Contrast passes, only known tokens             |
-| UI designer     | Approved direction      | Layout tree of approved components | Only registered components, approved copy kept |
+The studio works as a team of specialists, in this order. The owner is Founder and Creative Director, and approves the direction, the important decisions and the final result.
+
+| Step | Role                                 | Does                                         | In the product                                             | Status             |
+| ---- | ------------------------------------ | -------------------------------------------- | ---------------------------------------------------------- | ------------------ |
+| 1    | Product Manager                      | Defines the project's goal and scope         | Brief analyst: `CreativeBrief`                             | Built              |
+| 2    | UX Researcher                        | Studies the audience and its needs           | `ResearchSynthesizer`: `ResearchDossier`                   | Agent built in B2  |
+| 3    | UX Strategist                        | Defines structure, navigation and experience | `SiteStrategist`: `UXStrategy`                             | Agent built in B2  |
+| 4    | Content Strategist / Copywriter      | Defines the content and writes the texts     | Copy for each section, with no unsupported claims          | Stage B, slice B3  |
+| 5    | Art Director                         | Defines the visual concept                   | Project token values and mood, with readable contrast      | Stage B, slice B3  |
+| 6    | UI Designer / Design System Designer | Creates interfaces and components            | Layout of registered components, and the component library | Stage B, B3 and B4 |
+| 7    | Frontend / Backend Developers        | Turn the design into a working website       | Website source, built in a sandbox                         | Phase 4            |
+| 8    | QA Engineer                          | Tests and validates the result               | Accessibility, SEO and speed report                        | Phase 4            |
+
+Two limits to know. The UX Researcher works from what the client supplies and does not search the internet. The brief analyst covers the goal and the page's sections, but not yet budget, deadlines or what is out of scope.
 
 **Exit check:** one landing page goes from brief to approved preview with real Claude, renders at phone, tablet and desktop widths using only design-system components, and survives a round trip through Figma.
 

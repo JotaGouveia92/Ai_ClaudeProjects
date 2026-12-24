@@ -83,6 +83,8 @@ The ResearchSynthesizer is not an autonomous web crawler in Stage B. It organise
 - Add Site Strategist and Research Synthesizer definitions.
 - Add deterministic fixture provider implementing the existing `StructuredLLM` protocol.
 - Add versioned prompts and unit tests; do not add provider network calls.
+- Extend the B1 contracts where the agents need it: page sections, menu and journey in the strategy, references to findings, evidence tied to the supplied material, dates with a time zone.
+- Not connected to the worker or the interface yet. See [ADR 0010](../adr/0010-local-provider.md).
 
 ### B3 — Multi-stage workflow
 
