@@ -1229,14 +1229,22 @@
           },
           {
             "$ref": "#/components/schemas/StrategyArtifact"
+          },
+          {
+            "$ref": "#/components/schemas/CopyArtifact"
+          },
+          {
+            "$ref": "#/components/schemas/DirectionArtifact"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "creative_brief": "#/components/schemas/BriefArtifact",
+            "page_copy": "#/components/schemas/CopyArtifact",
             "research_dossier": "#/components/schemas/DossierArtifact",
-            "ux_strategy": "#/components/schemas/StrategyArtifact"
+            "ux_strategy": "#/components/schemas/StrategyArtifact",
+            "visual_direction": "#/components/schemas/DirectionArtifact"
           }
         }
       },
@@ -1245,7 +1253,9 @@
         "enum": [
           "creative_brief",
           "research_dossier",
-          "ux_strategy"
+          "ux_strategy",
+          "page_copy",
+          "visual_direction"
         ],
         "title": "ArtifactKind",
         "description": "In the order the studio works. Each stage builds on the approved ones before it."
@@ -1476,6 +1486,138 @@
         ],
         "title": "BriefArtifact"
       },
+      "CopyArtifact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "type": "string",
+            "title": "Prompt Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated"
+          },
+          "kind": {
+            "type": "string",
+            "const": "page_copy",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/PageCopy"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "Written by the free local provider, not by a real model.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "run_id",
+          "version",
+          "status",
+          "model",
+          "prompt_ref",
+          "created_at",
+          "sources",
+          "outdated",
+          "kind",
+          "content",
+          "simulated"
+        ],
+        "title": "CopyArtifact"
+      },
+      "CopyItem": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "text": {
+            "$ref": "#/components/schemas/MediumText"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "CopyItem",
+        "description": "One entry of a list inside a section, such as a benefit or a question and its answer."
+      },
+      "CornerRadius": {
+        "properties": {
+          "sm": {
+            "type": "integer",
+            "maximum": 16.0,
+            "minimum": 0.0,
+            "title": "Sm"
+          },
+          "md": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Md"
+          },
+          "lg": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 0.0,
+            "title": "Lg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "title": "CornerRadius",
+        "description": "In pixels."
+      },
       "CreativeBrief": {
         "properties": {
           "summary": {
@@ -1554,6 +1696,116 @@
         ],
         "title": "CreativeBrief",
         "description": "Output of the brief analyst, and input to every later design stage."
+      },
+      "DesignPrinciple": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "traceability": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityReference"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Traceability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "rule",
+          "traceability"
+        ],
+        "title": "DesignPrinciple"
+      },
+      "DirectionArtifact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "type": "string",
+            "title": "Prompt Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated"
+          },
+          "kind": {
+            "type": "string",
+            "const": "visual_direction",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/VisualDirection"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "description": "Written by the free local provider, not by a real model.",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "run_id",
+          "version",
+          "status",
+          "model",
+          "prompt_ref",
+          "created_at",
+          "sources",
+          "outdated",
+          "kind",
+          "content",
+          "simulated"
+        ],
+        "title": "DirectionArtifact"
       },
       "DossierArtifact": {
         "properties": {
@@ -1712,6 +1964,20 @@
         ],
         "title": "EvidenceSourceType"
       },
+      "FontFamily": {
+        "type": "string",
+        "enum": [
+          "instrument_sans",
+          "system_sans",
+          "system_serif"
+        ],
+        "title": "FontFamily",
+        "description": "Families that need no licence, download or payment."
+      },
+      "HexColor": {
+        "type": "string",
+        "pattern": "^#[0-9a-f]{6}$"
+      },
       "JourneyStep": {
         "properties": {
           "name": {
@@ -1835,6 +2101,54 @@
           "slug"
         ],
         "title": "OrganizationCreate"
+      },
+      "PageCopy": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+            "title": "Language"
+          },
+          "page_title": {
+            "type": "string",
+            "maxLength": 70,
+            "minLength": 1,
+            "title": "Page Title"
+          },
+          "page_description": {
+            "type": "string",
+            "maxLength": 170,
+            "minLength": 1,
+            "title": "Page Description"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionCopy"
+            },
+            "type": "array",
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Sections"
+          },
+          "open_questions": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Open Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "language",
+          "page_title",
+          "page_description",
+          "sections"
+        ],
+        "title": "PageCopy",
+        "description": "Output of the copywriter. It covers every section of the approved page plan."
       },
       "PageSection": {
         "properties": {
@@ -2021,6 +2335,39 @@
           "created_at"
         ],
         "title": "ProjectMaterial"
+      },
+      "ProjectTokens": {
+        "properties": {
+          "light": {
+            "$ref": "#/components/schemas/ThemeColors"
+          },
+          "dark": {
+            "$ref": "#/components/schemas/ThemeColors"
+          },
+          "heading_font": {
+            "$ref": "#/components/schemas/FontFamily"
+          },
+          "body_font": {
+            "$ref": "#/components/schemas/FontFamily"
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextSizes"
+          },
+          "radius": {
+            "$ref": "#/components/schemas/CornerRadius"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "light",
+          "dark",
+          "heading_font",
+          "body_font",
+          "text",
+          "radius"
+        ],
+        "title": "ProjectTokens"
       },
       "RecoveryMethod": {
         "type": "string",
@@ -2333,6 +2680,59 @@
         ],
         "title": "RunStatus"
       },
+      "SectionCopy": {
+        "properties": {
+          "section_id": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "headline": {
+            "$ref": "#/components/schemas/ShortText"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CopyItem"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Items"
+          },
+          "button": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Button"
+          },
+          "missing_facts": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Missing Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section_id",
+          "headline",
+          "body"
+        ],
+        "title": "SectionCopy"
+      },
       "ShortText": {
         "type": "string",
         "maxLength": 120,
@@ -2483,6 +2883,94 @@
         "title": "StrategySection",
         "description": "One part of the page, in the order a visitor meets it."
       },
+      "TextSizes": {
+        "properties": {
+          "base": {
+            "type": "number",
+            "maximum": 1.25,
+            "minimum": 1.0,
+            "title": "Base"
+          },
+          "lg": {
+            "type": "number",
+            "maximum": 1.75,
+            "minimum": 1.125,
+            "title": "Lg"
+          },
+          "xl": {
+            "type": "number",
+            "maximum": 2.5,
+            "minimum": 1.5,
+            "title": "Xl"
+          },
+          "xxl": {
+            "type": "number",
+            "maximum": 4.5,
+            "minimum": 2.0,
+            "title": "Xxl"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base",
+          "lg",
+          "xl",
+          "xxl"
+        ],
+        "title": "TextSizes",
+        "description": "In rem."
+      },
+      "ThemeColors": {
+        "properties": {
+          "background": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "foreground": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "surface": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "muted": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "muted_foreground": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "border": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "input": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "primary": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "primary_foreground": {
+            "$ref": "#/components/schemas/HexColor"
+          },
+          "ring": {
+            "$ref": "#/components/schemas/HexColor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "background",
+          "foreground",
+          "surface",
+          "muted",
+          "muted_foreground",
+          "border",
+          "input",
+          "primary",
+          "primary_foreground",
+          "ring"
+        ],
+        "title": "ThemeColors",
+        "description": "Each field is a colour token in tokens.json, with `_` for `-`. No other name exists.\n\nStatus colours (attention, success, destructive) keep the design system's values."
+      },
       "TraceabilityKind": {
         "type": "string",
         "enum": [
@@ -2603,6 +3091,74 @@
           "traceability"
         ],
         "title": "UXStrategyItem"
+      },
+      "VisualDirection": {
+        "properties": {
+          "concept": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "mood": {
+            "items": {
+              "$ref": "#/components/schemas/ShortText"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Mood"
+          },
+          "principles": {
+            "items": {
+              "$ref": "#/components/schemas/DesignPrinciple"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Principles"
+          },
+          "spacing": {
+            "$ref": "#/components/schemas/MediumText"
+          },
+          "imagery": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Imagery"
+          },
+          "avoid": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Avoid"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/ProjectTokens"
+          },
+          "open_questions": {
+            "items": {
+              "$ref": "#/components/schemas/MediumText"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Open Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concept",
+          "mood",
+          "principles",
+          "spacing",
+          "imagery",
+          "tokens"
+        ],
+        "title": "VisualDirection",
+        "description": "Output of the art director.\n\nIt is a proposal for one project. Nothing applies it to the design system: how approved values\nreach a project's pages is decided with the UI designer stage (docs/adr/0012)."
       },
       "WorkflowName": {
         "type": "string",

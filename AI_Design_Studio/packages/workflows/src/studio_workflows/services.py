@@ -9,16 +9,18 @@ from studio_agents import StructuredLLM
 from studio_schemas import (
     ArtifactKind,
     CreativeBrief,
+    PageCopy,
     ProjectBrief,
     ResearchDossier,
     SuppliedMaterial,
     UXStrategy,
+    VisualDirection,
 )
 
 MAX_REVISIONS = 3
 
 type Outcome = Literal["approved", "revisions_exhausted"]
-type StageContent = CreativeBrief | ResearchDossier | UXStrategy
+type StageContent = CreativeBrief | ResearchDossier | UXStrategy | PageCopy | VisualDirection
 
 
 class Resume(TypedDict):
@@ -42,6 +44,10 @@ class WorkflowServices(Protocol):
     async def load_dossier(self, artifact_id: UUID) -> ResearchDossier: ...
 
     async def load_strategy(self, artifact_id: UUID) -> UXStrategy: ...
+
+    async def load_copy(self, artifact_id: UUID) -> PageCopy: ...
+
+    async def load_direction(self, artifact_id: UUID) -> VisualDirection: ...
 
     async def load_materials(self) -> list[SuppliedMaterial]:
         """Everything people pasted into the project so far."""

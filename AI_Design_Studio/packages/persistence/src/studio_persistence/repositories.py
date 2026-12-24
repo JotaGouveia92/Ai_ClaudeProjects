@@ -267,7 +267,7 @@ async def list_artifacts(conn: Connection, org_id: UUID, project_id: UUID) -> li
         conn,
         f"select {_ARTIFACT} from studio.artifacts a"
         " where a.organization_id = %s and a.project_id = %s"
-        " order by a.kind, a.version desc limit 100",
+        " order by a.version desc, a.kind limit 100",
         (org_id, project_id),
     )
     return [parse_artifact(r) for r in rows]

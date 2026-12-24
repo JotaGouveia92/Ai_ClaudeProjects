@@ -7,6 +7,13 @@ export const stages: readonly Stage[] = [
   { kind: "creative_brief", name: "brief", title: "Creative brief", role: "brief analyst" },
   { kind: "research_dossier", name: "research", title: "Research", role: "UX researcher" },
   { kind: "ux_strategy", name: "page plan", title: "Page plan", role: "UX strategist" },
+  { kind: "page_copy", name: "page copy", title: "Page copy", role: "copywriter" },
+  {
+    kind: "visual_direction",
+    name: "visual direction",
+    title: "Visual direction",
+    role: "art director",
+  },
 ];
 
 export function stageOf(kind: Artifact["kind"]): Stage {

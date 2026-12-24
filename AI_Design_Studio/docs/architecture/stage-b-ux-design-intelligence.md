@@ -89,11 +89,12 @@ The ResearchSynthesizer is not an autonomous web crawler in Stage B. It organise
 ### B3 — Multi-stage workflow
 
 - **B3.1, built:** brief, research and page plan on screen, each with its own approval, supplied material, and the free simulator as the worker's default. See [ADR 0011](../adr/0011-guided-steps.md).
-- **B3.2:** add the Copywriter and Art Director stages. The UI Designer moves to B4, with the components it designs with.
+- **B3.2, built:** page copy and visual direction, each with its own approval, and a sample of the look in light and dark. See [ADR 0012](../adr/0012-copy-and-visual-direction.md). The UI Designer moves to B4, with the components it designs with.
 - Preserve idempotency, revision limits, immutable artifacts, tenant isolation, and safe checkpoint state.
 
 ### B4 — Design-system components and preview
 
+- Start with a proposal for the owner, before any code. It covers a base design system template that adapts to each client's needs (asked for by the owner on 2026-12-24), filled from the approved visual direction, and whether each project gets its own token values.
 - Extend the registered component library with the initial landing-page sections.
 - Add typed layout contracts and strict component/property validation.
 - Render responsive previews from approved contracts only.

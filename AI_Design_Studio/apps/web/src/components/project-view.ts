@@ -20,11 +20,13 @@ type ProjectView = {
   canAddMaterial: boolean;
 };
 
-/** The stage a run is in: the one after its last approved version. */
+/** The stage a run is in: the one after its last approved version, or that one once it is done. */
 function currentStage(run: Run, artifacts: Artifact[]): Stage {
   const own = artifacts.filter((a) => a.run_id === run.id);
-  const open = stages.find((s) => !own.some((a) => a.kind === s.kind && a.status === "approved"));
-  return run.workflow === "landing_page" ? stages[0]! : (open ?? stages.at(-1)!);
+  const isApproved = (s: Stage) => own.some((a) => a.kind === s.kind && a.status === "approved");
+  if (run.workflow === "landing_page") return stages[0]!;
+  if (run.status === "succeeded") return stages.findLast(isApproved) ?? stages[0]!;
+  return stages.find((s) => !isApproved(s)) ?? stages.at(-1)!;
 }
 
 /**
@@ -70,9 +72,8 @@ export function projectView(runs: Run[], artifacts: Artifact[], pending: Approva
   const canStart =
     !latest ||
     latest.status === "failed" ||
-    // Started before research and page plan existed, or no longer based on the approved work.
-    (finished && latest.workflow === "landing_page") ||
-    (finished && states.some(({ state }) => state === "outdated"));
+    // Finished before a later stage existed, or no longer based on the approved work.
+    (finished && states.some(({ state }) => state === "outdated" || state === "upcoming"));
   const research = states.find(({ stage }) => stage.kind === "research_dossier")!;
   return {
     stages: states,

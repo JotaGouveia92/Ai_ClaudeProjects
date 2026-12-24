@@ -1,0 +1,139 @@
+"""A project's visual direction, as values for the design system's own token names."""
+
+from enum import StrEnum
+from typing import Annotated, Self
+
+from pydantic import Field, StringConstraints, model_validator
+
+from studio_schemas.base import Contract, MediumText, ShortText
+from studio_schemas.research import TraceabilityReference
+
+type HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")]
+
+
+class ThemeColors(Contract):
+    """Each field is a colour token in tokens.json, with `_` for `-`. No other name exists.
+
+    Status colours (attention, success, destructive) keep the design system's values.
+    """
+
+    background: HexColor
+    foreground: HexColor
+    surface: HexColor
+    muted: HexColor
+    muted_foreground: HexColor
+    border: HexColor
+    input: HexColor
+    primary: HexColor
+    primary_foreground: HexColor
+    ring: HexColor
+
+
+# Text and controls that must stay readable, with the WCAG AA minimum for each.
+_CONTRAST = (
+    ("foreground", "background", 4.5),
+    ("foreground", "surface", 4.5),
+    ("foreground", "muted", 4.5),
+    ("muted_foreground", "background", 4.5),
+    ("muted_foreground", "surface", 4.5),
+    ("muted_foreground", "muted", 4.5),
+    ("primary", "background", 4.5),
+    ("primary", "surface", 4.5),
+    ("primary_foreground", "primary", 4.5),
+    ("input", "surface", 3.0),
+    ("ring", "background", 3.0),
+)
+
+
+def _luminance(color: str) -> float:
+    def channel(start: int) -> float:
+        value = int(color[start : start + 2], 16) / 255
+        return value / 12.92 if value <= 0.04045 else float(((value + 0.055) / 1.055) ** 2.4)
+
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+
+
+def contrast_ratio(one: str, other: str) -> float:
+    high, low = sorted((_luminance(one), _luminance(other)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+class FontFamily(StrEnum):
+    """Families that need no licence, download or payment."""
+
+    INSTRUMENT_SANS = "instrument_sans"
+    SYSTEM_SANS = "system_sans"
+    SYSTEM_SERIF = "system_serif"
+
+
+class TextSizes(Contract):
+    """In rem."""
+
+    base: float = Field(ge=1, le=1.25)
+    lg: float = Field(ge=1.125, le=1.75)
+    xl: float = Field(ge=1.5, le=2.5)
+    xxl: float = Field(ge=2, le=4.5)
+
+    @model_validator(mode="after")
+    def _ascending(self) -> Self:
+        if not self.base < self.lg < self.xl < self.xxl:
+            raise ValueError("Text sizes must grow from base to lg, xl and xxl")
+        return self
+
+
+class CornerRadius(Contract):
+    """In pixels."""
+
+    sm: int = Field(ge=0, le=16)
+    md: int = Field(ge=0, le=24)
+    lg: int = Field(ge=0, le=40)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if not self.sm <= self.md <= self.lg:
+            raise ValueError("Corners must not shrink from sm to md and lg")
+        return self
+
+
+class ProjectTokens(Contract):
+    light: ThemeColors
+    dark: ThemeColors
+    heading_font: FontFamily
+    body_font: FontFamily
+    text: TextSizes
+    radius: CornerRadius
+
+    def contrast_problems(self) -> list[str]:
+        """Every pair that is too hard to read, in either theme."""
+        found = []
+        for theme, colors in (("light", self.light), ("dark", self.dark)):
+            for front, back, minimum in _CONTRAST:
+                ratio = contrast_ratio(getattr(colors, front), getattr(colors, back))
+                if ratio < minimum:
+                    found.append(
+                        f"{theme}: {front} on {back} is {ratio:.2f}, needs at least {minimum}"
+                    )
+        return found
+
+
+class DesignPrinciple(Contract):
+    title: ShortText
+    rule: MediumText
+    traceability: list[TraceabilityReference] = Field(min_length=1, max_length=10)
+
+
+class VisualDirection(Contract):
+    """Output of the art director.
+
+    It is a proposal for one project. Nothing applies it to the design system: how approved values
+    reach a project's pages is decided with the UI designer stage (docs/adr/0012).
+    """
+
+    concept: MediumText
+    mood: list[ShortText] = Field(min_length=1, max_length=5)
+    principles: list[DesignPrinciple] = Field(min_length=1, max_length=8)
+    spacing: MediumText
+    imagery: list[MediumText] = Field(min_length=1, max_length=8)
+    avoid: list[MediumText] = Field(default_factory=list, max_length=8)
+    tokens: ProjectTokens
+    open_questions: list[MediumText] = Field(default_factory=list, max_length=10)

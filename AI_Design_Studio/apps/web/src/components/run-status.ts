@@ -1,6 +1,6 @@
 import type { Run, RunStatus } from "@studio/schemas";
 
-import type { Stage } from "./stages";
+import { type Stage, stages } from "./stages";
 
 type Description = {
   label: string;
@@ -8,8 +8,8 @@ type Description = {
   tone: "neutral" | "attention" | "success" | "danger";
 };
 
-function describeActive(run: Pick<Run, "workflow">, stage: Stage) {
-  const guided = run.workflow === "site_design";
+function describeActive(stage: Stage) {
+  const last = stage.kind === stages.at(-1)!.kind;
   return {
     queued: {
       label: "Queued",
@@ -27,10 +27,10 @@ function describeActive(run: Pick<Run, "workflow">, stage: Stage) {
       tone: "attention",
     },
     succeeded: {
-      label: guided ? "Page plan approved" : "Brief approved",
-      next: guided
-        ? "Brief, research and page plan are approved and locked. Later stages will build on them."
-        : "This version is locked. Start again below to add research and a page plan.",
+      label: `${stage.title} approved`,
+      next: last
+        ? "Every stage is approved and locked. The page layout will build on them."
+        : "This version is locked. Start again below to add the stages that follow.",
       tone: "success",
     },
   } satisfies Record<Exclude<RunStatus, "failed">, Description>;
@@ -50,11 +50,8 @@ const failures: Record<string, string> = {
   revisions_exhausted: "Three drafts were turned down. Start again with a more detailed brief.",
 };
 
-export function describeRun(
-  run: Pick<Run, "status" | "error_code" | "workflow">,
-  stage: Stage,
-): Description {
-  if (run.status !== "failed") return describeActive(run, stage)[run.status];
+export function describeRun(run: Pick<Run, "status" | "error_code">, stage: Stage): Description {
+  if (run.status !== "failed") return describeActive(stage)[run.status];
   const reason = failures[run.error_code ?? ""] ?? "The draft could not be completed.";
   return { label: "Stopped", next: `${reason} You can start again below.`, tone: "danger" };
 }

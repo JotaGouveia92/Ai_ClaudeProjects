@@ -60,17 +60,21 @@ const languages = [
     deadline: "Deadline given by the client: March",
     pending: "Change requested and not handled by the local provider: ",
     section: "Common questions",
+    copy: "You are in the right place.",
+    concept: "one strong colour always means the same thing",
   },
   {
     code: "pt-PT",
     deadline: "Prazo indicado pelo cliente: March",
     pending: "Alteração pedida e não tratada pelo simulador local: ",
     section: "Perguntas frequentes",
+    copy: "Está no sítio certo.",
+    concept: "uma só cor forte quer dizer sempre o mesmo",
   },
 ];
 
-for (const { code, deadline, pending, section } of languages) {
-  test(`brief, research and page plan are approved one by one (${code})`, async ({ browser }) => {
+for (const { code, deadline, pending, section, copy, concept } of languages) {
+  test(`every stage is approved one by one (${code})`, async ({ browser }) => {
     const page = await signIn(browser);
     const project = await createProject(page);
     const stages = page.getByRole("list", { name: "Stages" }).getByRole("listitem");
@@ -80,12 +84,12 @@ for (const { code, deadline, pending, section } of languages) {
     await expect(page.getByRole("heading", { name: "Creative brief, version 1" })).toBeVisible();
     await expect(page.getByText("Simulated content")).toBeVisible();
     await expect(page.getByText(deadline)).toBeVisible();
-    await expect(stages).toContainText(["Your turn", "Not started", "Not started"]);
+    await expect(stages).toContainText(["Your turn", ...Array(4).fill("Not started")]);
     await page.getByRole("button", { name: "Approve brief version 1" }).click();
 
     await expect(page.getByRole("heading", { name: "Research, version 1" })).toBeVisible();
     await expect(page.getByText("“I queue every Saturday.”")).toBeVisible();
-    await expect(stages).toContainText(["Approved", "Your turn", "Not started"]);
+    await expect(stages).toContainText(["Approved", "Your turn", ...Array(3).fill("Not started")]);
     await page.getByLabel("What should change").fill("Look at mornings too");
     await page.getByRole("button", { name: "Request a new version" }).click();
     await expect(page.getByRole("heading", { name: "Research, version 2" })).toBeVisible();
@@ -96,8 +100,19 @@ for (const { code, deadline, pending, section } of languages) {
     await expect(page.getByText("Made from brief version 1 and research version 2.")).toBeVisible();
     await expect(page.getByRole("article").getByText(section).first()).toBeVisible();
     await page.getByRole("button", { name: "Approve page plan version 1" }).click();
-    await expect(page.getByText("Page plan approved")).toBeVisible();
-    await expect(stages).toContainText(["Approved", "Approved", "Approved"]);
+
+    await expect(page.getByRole("heading", { name: "Page copy, version 1" })).toBeVisible();
+    await expect(page.getByRole("article").getByText(copy).first()).toBeVisible();
+    await page.getByRole("button", { name: "Approve page copy version 1" }).click();
+
+    await expect(page.getByRole("heading", { name: "Visual direction, version 1" })).toBeVisible();
+    await expect(page.getByRole("article").getByText(concept)).toBeVisible();
+    // The sample shows the approved words in both themes.
+    await expect(page.locator("figure").getByText(copy)).toHaveCount(2);
+    await page.getByRole("button", { name: "Approve visual direction version 1" }).click();
+    await expect(page.getByText("Visual direction approved")).toBeVisible();
+    await expect(stages).toContainText(Array(5).fill("Approved"));
+    await expect(page.getByRole("button", { name: "Write the brief" })).toBeHidden();
     await expect(page.getByRole("button", { name: "Add material" })).toBeHidden();
 
     const outsider = await signIn(browser);

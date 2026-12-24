@@ -315,13 +315,13 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatus: "pending" | "approved" | "rejected";
-        Artifact: components["schemas"]["BriefArtifact"] | components["schemas"]["DossierArtifact"] | components["schemas"]["StrategyArtifact"];
+        Artifact: components["schemas"]["BriefArtifact"] | components["schemas"]["DossierArtifact"] | components["schemas"]["StrategyArtifact"] | components["schemas"]["CopyArtifact"] | components["schemas"]["DirectionArtifact"];
         /**
          * ArtifactKind
          * @description In the order the studio works. Each stage builds on the approved ones before it.
          * @enum {string}
          */
-        ArtifactKind: "creative_brief" | "research_dossier" | "ux_strategy";
+        ArtifactKind: "creative_brief" | "research_dossier" | "ux_strategy" | "page_copy" | "visual_direction";
         /**
          * ArtifactRecovery
          * @description Audit record. `performed_by` is empty only when an operator used a backup.
@@ -430,6 +430,71 @@ export interface components {
              */
             readonly simulated: boolean;
         };
+        /** CopyArtifact */
+        CopyArtifact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["ArtifactStatus"];
+            /** Model */
+            model: string;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sources */
+            sources: components["schemas"]["ArtifactSource"][];
+            /** Outdated */
+            outdated: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "page_copy";
+            content: components["schemas"]["PageCopy"];
+            /**
+             * Simulated
+             * @description Written by the free local provider, not by a real model.
+             */
+            readonly simulated: boolean;
+        };
+        /**
+         * CopyItem
+         * @description One entry of a list inside a section, such as a benefit or a question and its answer.
+         */
+        CopyItem: {
+            title: components["schemas"]["ShortText"];
+            text: components["schemas"]["MediumText"];
+        };
+        /**
+         * CornerRadius
+         * @description In pixels.
+         */
+        CornerRadius: {
+            /** Sm */
+            sm: number;
+            /** Md */
+            md: number;
+            /** Lg */
+            lg: number;
+        };
         /**
          * CreativeBrief
          * @description Output of the brief analyst, and input to every later design stage.
@@ -450,6 +515,58 @@ export interface components {
             assumptions: components["schemas"]["MediumText"][];
             /** Open Questions */
             open_questions: components["schemas"]["MediumText"][];
+        };
+        /** DesignPrinciple */
+        DesignPrinciple: {
+            title: components["schemas"]["ShortText"];
+            rule: components["schemas"]["MediumText"];
+            /** Traceability */
+            traceability: components["schemas"]["TraceabilityReference"][];
+        };
+        /** DirectionArtifact */
+        DirectionArtifact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["ArtifactStatus"];
+            /** Model */
+            model: string;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sources */
+            sources: components["schemas"]["ArtifactSource"][];
+            /** Outdated */
+            outdated: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "visual_direction";
+            content: components["schemas"]["VisualDirection"];
+            /**
+             * Simulated
+             * @description Written by the free local provider, not by a real model.
+             */
+            readonly simulated: boolean;
         };
         /** DossierArtifact */
         DossierArtifact: {
@@ -522,6 +639,13 @@ export interface components {
          * @enum {string}
          */
         EvidenceSourceType: "user_provided" | "internal_fixture" | "local_document";
+        /**
+         * FontFamily
+         * @description Families that need no licence, download or payment.
+         * @enum {string}
+         */
+        FontFamily: "instrument_sans" | "system_sans" | "system_serif";
+        HexColor: string;
         /** JourneyStep */
         JourneyStep: {
             name: components["schemas"]["ShortText"];
@@ -566,6 +690,22 @@ export interface components {
         OrganizationCreate: {
             name: components["schemas"]["ShortText"];
             slug: components["schemas"]["Slug"];
+        };
+        /**
+         * PageCopy
+         * @description Output of the copywriter. It covers every section of the approved page plan.
+         */
+        PageCopy: {
+            /** Language */
+            language: string;
+            /** Page Title */
+            page_title: string;
+            /** Page Description */
+            page_description: string;
+            /** Sections */
+            sections: components["schemas"]["SectionCopy"][];
+            /** Open Questions */
+            open_questions?: components["schemas"]["MediumText"][];
         };
         /** PageSection */
         PageSection: {
@@ -666,6 +806,15 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** ProjectTokens */
+        ProjectTokens: {
+            light: components["schemas"]["ThemeColors"];
+            dark: components["schemas"]["ThemeColors"];
+            heading_font: components["schemas"]["FontFamily"];
+            body_font: components["schemas"]["FontFamily"];
+            text: components["schemas"]["TextSizes"];
+            radius: components["schemas"]["CornerRadius"];
         };
         /**
          * RecoveryMethod
@@ -784,6 +933,19 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "awaiting_approval" | "succeeded" | "failed";
+        /** SectionCopy */
+        SectionCopy: {
+            section_id: components["schemas"]["Slug"];
+            headline: components["schemas"]["ShortText"];
+            /** Body */
+            body: string;
+            /** Items */
+            items?: components["schemas"]["CopyItem"][];
+            /** Button */
+            button?: string | null;
+            /** Missing Facts */
+            missing_facts?: components["schemas"]["MediumText"][];
+        };
         ShortText: string;
         Slug: string;
         /** StrategyArtifact */
@@ -847,6 +1009,38 @@ export interface components {
             traceability: components["schemas"]["TraceabilityReference"][];
         };
         /**
+         * TextSizes
+         * @description In rem.
+         */
+        TextSizes: {
+            /** Base */
+            base: number;
+            /** Lg */
+            lg: number;
+            /** Xl */
+            xl: number;
+            /** Xxl */
+            xxl: number;
+        };
+        /**
+         * ThemeColors
+         * @description Each field is a colour token in tokens.json, with `_` for `-`. No other name exists.
+         *
+         *     Status colours (attention, success, destructive) keep the design system's values.
+         */
+        ThemeColors: {
+            background: components["schemas"]["HexColor"];
+            foreground: components["schemas"]["HexColor"];
+            surface: components["schemas"]["HexColor"];
+            muted: components["schemas"]["HexColor"];
+            muted_foreground: components["schemas"]["HexColor"];
+            border: components["schemas"]["HexColor"];
+            input: components["schemas"]["HexColor"];
+            primary: components["schemas"]["HexColor"];
+            primary_foreground: components["schemas"]["HexColor"];
+            ring: components["schemas"]["HexColor"];
+        };
+        /**
          * TraceabilityKind
          * @enum {string}
          */
@@ -880,6 +1074,28 @@ export interface components {
             recommendation: components["schemas"]["LongText"];
             /** Traceability */
             traceability: components["schemas"]["TraceabilityReference"][];
+        };
+        /**
+         * VisualDirection
+         * @description Output of the art director.
+         *
+         *     It is a proposal for one project. Nothing applies it to the design system: how approved values
+         *     reach a project's pages is decided with the UI designer stage (docs/adr/0012).
+         */
+        VisualDirection: {
+            concept: components["schemas"]["MediumText"];
+            /** Mood */
+            mood: components["schemas"]["ShortText"][];
+            /** Principles */
+            principles: components["schemas"]["DesignPrinciple"][];
+            spacing: components["schemas"]["MediumText"];
+            /** Imagery */
+            imagery: components["schemas"]["MediumText"][];
+            /** Avoid */
+            avoid?: components["schemas"]["MediumText"][];
+            tokens: components["schemas"]["ProjectTokens"];
+            /** Open Questions */
+            open_questions?: components["schemas"]["MediumText"][];
         };
         /**
          * WorkflowName

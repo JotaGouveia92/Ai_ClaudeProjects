@@ -1,4 +1,4 @@
-"""Guided steps: brief, research and page plan, with a person's approval after each.
+"""Guided steps, one per specialist, with a person's approval after each.
 
 Every stage is the same three steps: check that the work it builds on is approved, generate, and
 wait for a person. State holds ids and counters only, as in the landing page workflow.
@@ -13,16 +13,28 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import interrupt
 from studio_agents import (
+    ART_DIRECTOR,
     BRIEF_ANALYST,
+    COPYWRITER,
     RESEARCH_SYNTHESIZER,
     SITE_STRATEGIST,
     AgentSpec,
+    ArtDirectorInput,
     BriefAnalystInput,
+    CopywriterInput,
     ResearchSynthesizerInput,
     SiteStrategistInput,
     execute,
 )
-from studio_schemas import ArtifactKind, Contract, CreativeBrief, ResearchDossier, UXStrategy
+from studio_schemas import (
+    ArtifactKind,
+    Contract,
+    CreativeBrief,
+    PageCopy,
+    ResearchDossier,
+    UXStrategy,
+    VisualDirection,
+)
 
 from studio_workflows.services import (
     MAX_REVISIONS,
@@ -35,6 +47,8 @@ from studio_workflows.services import (
 BRIEF = ArtifactKind.CREATIVE_BRIEF
 DOSSIER = ArtifactKind.RESEARCH_DOSSIER
 STRATEGY = ArtifactKind.UX_STRATEGY
+COPY = ArtifactKind.PAGE_COPY
+DIRECTION = ArtifactKind.VISUAL_DIRECTION
 
 
 class MissingApprovalError(Exception):
@@ -67,9 +81,10 @@ class _Draft:
     prompt_ref: str
 
 
-async def _run[InT: Contract, OutT: (CreativeBrief, ResearchDossier, UXStrategy)](
-    spec: AgentSpec[InT, OutT], given: InT, ctx: WorkflowContext
-) -> _Draft:
+async def _run[
+    InT: Contract,
+    OutT: (CreativeBrief, ResearchDossier, UXStrategy, PageCopy, VisualDirection),
+](spec: AgentSpec[InT, OutT], given: InT, ctx: WorkflowContext) -> _Draft:
     result = await execute(spec, given, ctx.llm)
     return _Draft(result.output, result.model, spec.prompt.ref)
 
@@ -107,6 +122,32 @@ async def _write_strategy(req: _Request) -> _Draft:
     return await _run(SITE_STRATEGIST, given, req.ctx)
 
 
+async def _write_copy(req: _Request) -> _Draft:
+    load = req.ctx.services
+    given = CopywriterInput(
+        brief=await load.load_brief(req.approved[BRIEF]),
+        dossier=await load.load_dossier(req.approved[DOSSIER]),
+        strategy=await load.load_strategy(req.approved[STRATEGY]),
+        previous_copy=await load.load_copy(req.previous) if req.previous else None,
+        reviewer_feedback=req.feedback,
+    )
+    return await _run(COPYWRITER, given, req.ctx)
+
+
+async def _write_direction(req: _Request) -> _Draft:
+    load = req.ctx.services
+    given = ArtDirectorInput(
+        language=req.ctx.submission.language,
+        brief=await load.load_brief(req.approved[BRIEF]),
+        dossier=await load.load_dossier(req.approved[DOSSIER]),
+        strategy=await load.load_strategy(req.approved[STRATEGY]),
+        page_copy=await load.load_copy(req.approved[COPY]),
+        previous_direction=await load.load_direction(req.previous) if req.previous else None,
+        reviewer_feedback=req.feedback,
+    )
+    return await _run(ART_DIRECTOR, given, req.ctx)
+
+
 @dataclass(frozen=True, slots=True)
 class _Stage:
     name: str
@@ -120,6 +161,8 @@ _STAGES = (
     _Stage("brief", BRIEF, (), _write_brief),
     _Stage("research", DOSSIER, (BRIEF,), _write_dossier),
     _Stage("strategy", STRATEGY, (BRIEF, DOSSIER), _write_strategy),
+    _Stage("copy", COPY, (BRIEF, DOSSIER, STRATEGY), _write_copy),
+    _Stage("direction", DIRECTION, (BRIEF, DOSSIER, STRATEGY, COPY), _write_direction),
 )
 
 

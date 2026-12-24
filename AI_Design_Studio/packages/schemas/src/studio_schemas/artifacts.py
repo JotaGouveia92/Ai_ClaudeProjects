@@ -8,6 +8,8 @@ from uuid import UUID
 from pydantic import Field, TypeAdapter, computed_field
 
 from studio_schemas.base import Contract, MediumText, ShortText
+from studio_schemas.copy import PageCopy
+from studio_schemas.direction import VisualDirection
 from studio_schemas.research import ResearchDossier, UXStrategy
 
 SIMULATED_MODEL = "local-deterministic"
@@ -55,6 +57,8 @@ class ArtifactKind(StrEnum):
     CREATIVE_BRIEF = "creative_brief"
     RESEARCH_DOSSIER = "research_dossier"
     UX_STRATEGY = "ux_strategy"
+    PAGE_COPY = "page_copy"
+    VISUAL_DIRECTION = "visual_direction"
 
 
 class ArtifactStatus(StrEnum):
@@ -106,8 +110,19 @@ class StrategyArtifact(_ArtifactRecord):
     content: UXStrategy
 
 
+class CopyArtifact(_ArtifactRecord):
+    kind: Literal[ArtifactKind.PAGE_COPY]
+    content: PageCopy
+
+
+class DirectionArtifact(_ArtifactRecord):
+    kind: Literal[ArtifactKind.VISUAL_DIRECTION]
+    content: VisualDirection
+
+
 type Artifact = Annotated[
-    BriefArtifact | DossierArtifact | StrategyArtifact, Field(discriminator="kind")
+    BriefArtifact | DossierArtifact | StrategyArtifact | CopyArtifact | DirectionArtifact,
+    Field(discriminator="kind"),
 ]
 _artifact: TypeAdapter[Artifact] = TypeAdapter(Artifact)
 
