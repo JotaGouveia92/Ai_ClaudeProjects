@@ -12,6 +12,47 @@
   body {
     @apply bg-background font-sans text-base text-foreground antialiased;
   }
+  /* A section's tone gives the names inside it other colours, so every component keeps working.
+     The strong tones use one checked pair for everything, which keeps all text readable. */
+  [data-tone="surface"] {
+    background: var(--studio-surface);
+  }
+  [data-tone="muted"] {
+    background: var(--studio-muted);
+    --tone-quiet: var(--studio-surface);
+  }
+  [data-tone="muted"] > * {
+    --studio-muted: var(--tone-quiet);
+  }
+  [data-tone="primary"] {
+    --tone-back: var(--studio-primary);
+    --tone-front: var(--studio-primary-foreground);
+  }
+  [data-tone="accent"] {
+    --tone-back: var(--studio-accent);
+    --tone-front: var(--studio-accent-foreground);
+  }
+  [data-tone="inverse"] {
+    --tone-back: var(--studio-foreground);
+    --tone-front: var(--studio-background);
+  }
+  :is([data-tone="primary"], [data-tone="accent"], [data-tone="inverse"]) {
+    background: var(--tone-back);
+    color: var(--tone-front);
+  }
+  :is([data-tone="primary"], [data-tone="accent"], [data-tone="inverse"]) > * {
+    --studio-background: var(--tone-back);
+    --studio-surface: var(--tone-back);
+    --studio-muted: var(--tone-back);
+    --studio-foreground: var(--tone-front);
+    --studio-muted-foreground: var(--tone-front);
+    --studio-primary: var(--tone-front);
+    --studio-primary-foreground: var(--tone-back);
+    --studio-accent: var(--tone-front);
+    --studio-accent-foreground: var(--tone-back);
+    --studio-ring: var(--tone-front);
+    --studio-border: color-mix(in srgb, var(--tone-front) 35%, var(--tone-back));
+  }
   h1,
   h2,
   h3 {

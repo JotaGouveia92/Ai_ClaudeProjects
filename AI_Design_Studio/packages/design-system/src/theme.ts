@@ -12,7 +12,10 @@ const colorNames = [
   "primary_foreground",
   "ring",
 ] as const;
-type Colors = Record<(typeof colorNames)[number], string>;
+type Colors = Record<(typeof colorNames)[number], string> & {
+  accent?: string | null;
+  accent_foreground?: string | null;
+};
 
 export const fontFamilies = {
   instrument_sans: '"Instrument Sans Variable", system-ui, sans-serif',
@@ -38,8 +41,14 @@ export type ClientTokens = {
 };
 
 function colorRules(colors: Colors): string[] {
-  return colorNames.map((name) => {
-    const value = colors[name];
+  // Without an accent of its own, a client's accent is its primary colour.
+  const all = {
+    ...colors,
+    accent: colors.accent ?? colors.primary,
+    accent_foreground: colors.accent_foreground ?? colors.primary_foreground,
+  };
+  return ([...colorNames, "accent", "accent_foreground"] as const).map((name) => {
+    const value = all[name];
     // The API has checked this already. Nothing else may ever become part of a stylesheet.
     if (!/^#[0-9a-f]{6}$/.test(value)) throw new Error(`Not a colour: ${name}`);
     return `--studio-${name.replace("_", "-")}: ${value}`;
@@ -61,6 +70,7 @@ export function themeCss(id: string, tokens: ClientTokens): string {
     `--studio-text-lg: ${Number(text.lg)}rem`,
     `--studio-text-xl: ${Number(text.xl)}rem`,
     `--studio-text-2xl: ${Number(text.xxl)}rem`,
+    `--studio-text-3xl: ${Number(text.xxl) * 1.5}rem`,
     `--studio-radius-sm: ${Number(radius.sm)}px`,
     `--studio-radius-md: ${Number(radius.md)}px`,
     `--studio-radius-lg: ${Number(radius.lg)}px`,

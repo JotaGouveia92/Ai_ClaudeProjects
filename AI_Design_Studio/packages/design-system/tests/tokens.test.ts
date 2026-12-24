@@ -38,6 +38,7 @@ describe("design tokens", () => {
     ["muted-foreground", "muted", 4.5],
     ["primary-foreground", "primary", 4.5],
     ["primary", "background", 4.5],
+    ["accent-foreground", "accent", 4.5],
     ["attention-foreground", "attention", 4.5],
     ["success", "surface", 4.5],
     ["destructive", "surface", 4.5],

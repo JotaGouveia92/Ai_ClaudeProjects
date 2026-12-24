@@ -3,6 +3,7 @@
 from pydantic import Field
 from studio_schemas import (
     SECTION_CATALOG,
+    Adjustment,
     Contract,
     CreativeBrief,
     PageCopy,
@@ -64,6 +65,17 @@ def _right_pictures(given: UIDesignerInput, out: PageLayout) -> str | None:
     return f"Correct the number of pictures: {'; '.join(problems)}." if problems else None
 
 
+def _possible_adjustments(_: UIDesignerInput, out: PageLayout) -> str | None:
+    problems = [
+        f"{section.section_id} cannot set {name.value}"
+        for section in out.sections
+        for name in Adjustment
+        if getattr(section, name.value) is not None
+        and name not in _OPTIONS[section.block].adjustments
+    ]
+    return f"Leave out what the block does not have: {'; '.join(problems)}." if problems else None
+
+
 def _one_opening(given: UIDesignerInput, out: PageLayout) -> str | None:
     if any(section.block.section == "hero" for section in out.sections[1:]):
         return "Use a hero block only for the first section."
@@ -115,11 +127,12 @@ UI_DESIGNER = AgentSpec(
     input_model=UIDesignerInput,
     output_model=PageLayout,
     prompt_name="ui_designer",
-    prompt_version=1,
+    prompt_version=2,
     rules=(
         _follows_the_copy,
         _shows_every_word,
         _right_pictures,
+        _possible_adjustments,
         _one_opening,
         _testimonials_are_real,
         _real_name,

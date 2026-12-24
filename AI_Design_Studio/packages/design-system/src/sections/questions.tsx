@@ -1,8 +1,9 @@
-import { Action, Band, Intro, ItemTitle, type Section } from "./parts";
+import { cn } from "../cn";
+import { Action, Band, columns, Intro, ItemTitle, still, type Section } from "./parts";
 
-const Folded: Section = ({ items, button, ...intro }) => (
-  <Band>
-    <Intro {...intro} />
+const Folded: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look}>
+    <Intro look={still(look)} {...intro} />
     <div className="max-w-prose border-b">
       {items?.map((item) => (
         <details key={item.title} className="border-t">
@@ -17,10 +18,10 @@ const Folded: Section = ({ items, button, ...intro }) => (
   </Band>
 );
 
-const Open: Section = ({ items, button, ...intro }) => (
-  <Band className="bg-surface">
-    <Intro {...intro} />
-    <ul className="grid gap-group @tablet:grid-cols-2">
+const Open: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look} tone="surface">
+    <Intro look={look} {...intro} />
+    <ul className={cn("grid gap-group", columns(look, 2))}>
       {items?.map((item) => (
         <li key={item.title} className="grid min-w-0 content-start gap-2">
           <ItemTitle>{item.title}</ItemTitle>
@@ -28,7 +29,7 @@ const Open: Section = ({ items, button, ...intro }) => (
         </li>
       ))}
     </ul>
-    <Action button={button} />
+    <Action button={button} look={look} />
   </Band>
 );
 

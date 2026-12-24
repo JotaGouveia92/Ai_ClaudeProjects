@@ -16,6 +16,30 @@ function blockName(block: string) {
   return `${sectionNames[kind]}, ${version}`;
 }
 
+const tones = {
+  page: "on the page colour",
+  surface: "on the card colour",
+  muted: "on the quiet colour",
+  primary: "on the main colour",
+  accent: "on the highlight colour",
+  inverse: "with page and text colours swapped",
+} as const;
+
+/** The section's version and what was adjusted, in words. */
+function describe(section: PageLayout["sections"][number]) {
+  const { block, tone, heading, align, columns, picture_side: side } = section;
+  return [
+    blockName(block),
+    tone && tones[tone],
+    heading && `${heading} headline`,
+    align && (align === "centre" ? "centred" : "aligned to the start"),
+    columns && `${columns} columns`,
+    side && `picture at the ${side}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function LayoutReview({ base, artifact, layout, all }: Props) {
   const strategy = sourceOf(artifact, all, "ux_strategy")?.content;
   const copy = sourceOf(artifact, all, "page_copy")?.content;
@@ -52,7 +76,7 @@ export function LayoutReview({ base, artifact, layout, all }: Props) {
               <p className="font-medium">
                 {index + 1}. {names.get(section.section_id) ?? section.section_id}
               </p>
-              <p className="text-sm text-muted-foreground">{blockName(section.block)}</p>
+              <p className="text-sm text-muted-foreground">{describe(section)}</p>
               <p>{section.reason}</p>
             </li>
           ))}

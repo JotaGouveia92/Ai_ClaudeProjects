@@ -27,6 +27,16 @@ class ThemeColors(Contract):
     primary: HexColor
     primary_foreground: HexColor
     ring: HexColor
+    # For areas that should stand out from the buttons. Without a pair of its own, a client's
+    # accent is its primary colour, as in every direction stored before the pair existed.
+    accent: HexColor | None = None
+    accent_foreground: HexColor | None = None
+
+    @model_validator(mode="after")
+    def _whole_accent(self) -> Self:
+        if (self.accent is None) is not (self.accent_foreground is None):
+            raise ValueError("Give accent and accent_foreground together, or neither")
+        return self
 
 
 # Text and controls that must stay readable, with the WCAG AA minimum for each.
@@ -40,6 +50,7 @@ _CONTRAST = (
     ("primary", "background", 4.5),
     ("primary", "surface", 4.5),
     ("primary_foreground", "primary", 4.5),
+    ("accent_foreground", "accent", 4.5),
     ("input", "surface", 3.0),
     ("ring", "background", 3.0),
     ("ring", "surface", 3.0),
@@ -119,7 +130,10 @@ class ProjectTokens(Contract):
         found = []
         for theme, colors in (("light", self.light), ("dark", self.dark)):
             for front, back, minimum in _CONTRAST:
-                ratio = contrast_ratio(getattr(colors, front), getattr(colors, back))
+                pair = getattr(colors, front), getattr(colors, back)
+                if None in pair:
+                    continue
+                ratio = contrast_ratio(*pair)
                 if ratio < minimum:
                     found.append(
                         f"{theme}: {front} on {back} is {ratio:.2f}, needs at least {minimum}"

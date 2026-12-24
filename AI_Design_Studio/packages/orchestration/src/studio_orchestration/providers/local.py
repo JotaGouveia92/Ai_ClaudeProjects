@@ -480,7 +480,8 @@ def _copy(given: CopywriterInput) -> PageCopy:
 
 
 def _colors(*values: str) -> ThemeColors:
-    return ThemeColors.model_validate(dict(zip(ThemeColors.model_fields, values, strict=True)))
+    # The accent pair comes last and is left out: these palettes use their primary colour for it.
+    return ThemeColors.model_validate(dict(zip(ThemeColors.model_fields, values, strict=False)))
 
 
 # Light and dark values in the order of `ThemeColors`: background, foreground, surface, muted,

@@ -267,6 +267,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Align
+         * @enum {string}
+         */
+        Align: "start" | "centre";
         /** Approval */
         Approval: {
             /**
@@ -661,6 +666,11 @@ export interface components {
          * @enum {string}
          */
         HeaderBlock: "header.inline" | "header.centred";
+        /**
+         * HeadingSize
+         * @enum {string}
+         */
+        HeadingSize: "regular" | "large" | "huge";
         HexColor: string;
         /** JourneyStep */
         JourneyStep: {
@@ -720,6 +730,12 @@ export interface components {
             block: components["schemas"]["SectionBlock"];
             /** Pictures */
             pictures?: components["schemas"]["ShortText"][];
+            tone?: components["schemas"]["Tone"] | null;
+            heading?: components["schemas"]["HeadingSize"] | null;
+            align?: components["schemas"]["Align"] | null;
+            /** Columns */
+            columns?: number | null;
+            picture_side?: components["schemas"]["PictureSide"] | null;
             reason: components["schemas"]["MediumText"];
         };
         LongText: string;
@@ -796,6 +812,11 @@ export interface components {
             name: components["schemas"]["ShortText"];
             purpose: components["schemas"]["MediumText"];
         };
+        /**
+         * PictureSide
+         * @enum {string}
+         */
+        PictureSide: "start" | "end";
         /**
          * Problem
          * @description RFC 9457 problem details. `code` is stable and safe to branch on.
@@ -1024,7 +1045,7 @@ export interface components {
          * @description A section of the template and one of its versions, as named in the design system.
          * @enum {string}
          */
-        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "offer.cards" | "offer.rows" | "offer.pictures" | "steps.columns" | "steps.path" | "about.portrait" | "about.statement" | "proof.cards" | "proof.single" | "gallery.grid" | "gallery.feature" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
+        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "hero.aside" | "hero.wide" | "hero.mosaic" | "offer.cards" | "offer.rows" | "offer.pictures" | "offer.mosaic" | "steps.columns" | "steps.path" | "about.portrait" | "about.statement" | "about.people" | "proof.cards" | "proof.single" | "gallery.grid" | "gallery.feature" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
         /** SectionCopy */
         SectionCopy: {
             section_id: components["schemas"]["Slug"];
@@ -1131,7 +1152,15 @@ export interface components {
             primary: components["schemas"]["HexColor"];
             primary_foreground: components["schemas"]["HexColor"];
             ring: components["schemas"]["HexColor"];
+            accent?: components["schemas"]["HexColor"] | null;
+            accent_foreground?: components["schemas"]["HexColor"] | null;
         };
+        /**
+         * Tone
+         * @description What a section stands on. The client's approved colours decide how each one looks.
+         * @enum {string}
+         */
+        Tone: "page" | "surface" | "muted" | "primary" | "accent" | "inverse";
         /**
          * TraceabilityKind
          * @enum {string}

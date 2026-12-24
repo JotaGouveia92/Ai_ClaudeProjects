@@ -4,6 +4,8 @@ import type { VisualDirection } from "@studio/schemas";
 const roles = [
   ["primary", "Buttons and links"],
   ["primary_foreground", "Text on buttons"],
+  ["accent", "Highlighted areas"],
+  ["accent_foreground", "Text on highlighted areas"],
   ["background", "Page"],
   ["foreground", "Text"],
   ["surface", "Cards"],
@@ -25,18 +27,24 @@ function Swatch({ color }: { color: string }) {
 export function ColourRoles({ tokens }: { tokens: VisualDirection["tokens"] }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
-      {roles.map(([name, use]) => (
-        <li key={name} className="flex items-center gap-3">
-          <Swatch color={tokens.light[name]} />
-          <Swatch color={tokens.dark[name]} />
-          <span>
-            {use}
-            <span className="block text-sm text-muted-foreground">
-              {tokens.light[name]} and {tokens.dark[name]}
+      {roles.map(([name, use]) => {
+        const light = tokens.light[name];
+        const dark = tokens.dark[name];
+        // A direction without an accent of its own has nothing to show for it.
+        if (!light || !dark) return null;
+        return (
+          <li key={name} className="flex items-center gap-3">
+            <Swatch color={light} />
+            <Swatch color={dark} />
+            <span>
+              {use}
+              <span className="block text-sm text-muted-foreground">
+                {light} and {dark}
+              </span>
             </span>
-          </span>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

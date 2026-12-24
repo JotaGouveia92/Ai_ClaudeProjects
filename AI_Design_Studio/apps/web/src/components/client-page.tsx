@@ -37,21 +37,24 @@ export function ClientPage({ id, layout, copy, strategy }: Props) {
   return (
     <>
       {show(layout.header, { ...shared, ...(label ? { button: buttonFor(label) } : {}) })}
-      {layout.sections.map(({ section_id, block, pictures }) => {
-        const text = texts.get(section_id);
-        if (!text) return null;
-        return (
-          <div key={section_id} id={`${id}-${section_id}`}>
-            {show(block, {
-              headline: text.headline,
-              body: text.body,
-              items: text.items ?? [],
-              images: pictures ?? [],
-              ...(text.button ? { button: buttonFor(text.button) } : {}),
-            })}
-          </div>
-        );
-      })}
+      {layout.sections.map(
+        ({ section_id, block, pictures, tone, heading, align, columns, picture_side }) => {
+          const text = texts.get(section_id);
+          if (!text) return null;
+          return (
+            <div key={section_id} id={`${id}-${section_id}`}>
+              {show(block, {
+                headline: text.headline,
+                body: text.body,
+                items: text.items ?? [],
+                images: pictures ?? [],
+                look: { tone, heading, align, columns, picture_side },
+                ...(text.button ? { button: buttonFor(text.button) } : {}),
+              })}
+            </div>
+          );
+        },
+      )}
       {show(layout.footer, { ...shared, body: copy.page_description })}
     </>
   );

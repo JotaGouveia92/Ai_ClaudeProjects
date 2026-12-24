@@ -10,6 +10,8 @@
   --studio-input: #7c8b86;
   --studio-primary: #1d3fbf;
   --studio-primary-foreground: #ffffff;
+  --studio-accent: #1d3fbf;
+  --studio-accent-foreground: #ffffff;
   --studio-attention: #f6d86b;
   --studio-attention-foreground: #3a2d00;
   --studio-success: #1c6b48;
@@ -27,6 +29,7 @@
   --studio-text-lg: 1.25rem;
   --studio-text-xl: 1.75rem;
   --studio-text-2xl: 2.5rem;
+  --studio-text-3xl: 3.75rem;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -39,6 +42,8 @@
     --studio-input: #6f807b;
     --studio-primary: #9db2ff;
     --studio-primary-foreground: #0d1430;
+    --studio-accent: #9db2ff;
+    --studio-accent-foreground: #0d1430;
     --studio-attention: #e3c14a;
     --studio-attention-foreground: #2a2000;
     --studio-success: #7fd1a9;
@@ -61,6 +66,8 @@
   --color-input: var(--studio-input);
   --color-primary: var(--studio-primary);
   --color-primary-foreground: var(--studio-primary-foreground);
+  --color-accent: var(--studio-accent);
+  --color-accent-foreground: var(--studio-accent-foreground);
   --color-attention: var(--studio-attention);
   --color-attention-foreground: var(--studio-attention-foreground);
   --color-success: var(--studio-success);
@@ -78,6 +85,7 @@
   --text-lg: var(--studio-text-lg);
   --text-xl: var(--studio-text-xl);
   --text-2xl: var(--studio-text-2xl);
+  --text-3xl: var(--studio-text-3xl);
   --container-phone: 24rem;
   --container-form: 26rem;
   --container-prose: 42rem;

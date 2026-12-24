@@ -14,13 +14,18 @@ class SectionBlock(StrEnum):
     HERO_CENTRED = "hero.centred"
     HERO_SPLIT = "hero.split"
     HERO_BOLD = "hero.bold"
+    HERO_ASIDE = "hero.aside"
+    HERO_WIDE = "hero.wide"
+    HERO_MOSAIC = "hero.mosaic"
     OFFER_CARDS = "offer.cards"
     OFFER_ROWS = "offer.rows"
     OFFER_PICTURES = "offer.pictures"
+    OFFER_MOSAIC = "offer.mosaic"
     STEPS_COLUMNS = "steps.columns"
     STEPS_PATH = "steps.path"
     ABOUT_PORTRAIT = "about.portrait"
     ABOUT_STATEMENT = "about.statement"
+    ABOUT_PEOPLE = "about.people"
     PROOF_CARDS = "proof.cards"
     PROOF_SINGLE = "proof.single"
     GALLERY_GRID = "gallery.grid"
@@ -47,6 +52,41 @@ class FooterBlock(StrEnum):
     COLUMNS = "footer.columns"
 
 
+class Tone(StrEnum):
+    """What a section stands on. The client's approved colours decide how each one looks."""
+
+    PAGE = "page"
+    SURFACE = "surface"
+    MUTED = "muted"
+    PRIMARY = "primary"
+    ACCENT = "accent"
+    INVERSE = "inverse"
+
+
+class Align(StrEnum):
+    START = "start"
+    CENTRE = "centre"
+
+
+class PictureSide(StrEnum):
+    START = "start"
+    END = "end"
+
+
+class HeadingSize(StrEnum):
+    REGULAR = "regular"
+    LARGE = "large"
+    HUGE = "huge"
+
+
+class Adjustment(StrEnum):
+    """An option that only some blocks have. Tone and heading size work on every block."""
+
+    ALIGN = "align"
+    COLUMNS = "columns"
+    PICTURE_SIDE = "picture_side"
+
+
 class SectionOption(Contract):
     """What a designer needs to know to choose a block. Every block shows headline, text and button.
 
@@ -59,11 +99,41 @@ class SectionOption(Contract):
     items: bool
     min_pictures: int = Field(default=0, ge=0)
     max_pictures: int = Field(default=0, ge=0)
+    adjustments: list[Adjustment] = Field(default_factory=list)
+
+
+_A = Adjustment
+_ADJUSTMENTS = {
+    SectionBlock.HERO_SPLIT: [_A.PICTURE_SIDE],
+    SectionBlock.HERO_BOLD: [_A.ALIGN],
+    SectionBlock.HERO_WIDE: [_A.ALIGN],
+    SectionBlock.HERO_MOSAIC: [_A.PICTURE_SIDE],
+    SectionBlock.OFFER_CARDS: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.OFFER_ROWS: [_A.ALIGN],
+    SectionBlock.OFFER_PICTURES: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.OFFER_MOSAIC: [_A.ALIGN],
+    SectionBlock.STEPS_COLUMNS: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.ABOUT_PORTRAIT: [_A.PICTURE_SIDE],
+    SectionBlock.ABOUT_PEOPLE: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.PROOF_CARDS: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.GALLERY_GRID: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.GALLERY_FEATURE: [_A.ALIGN],
+    SectionBlock.PRICING_CARDS: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.QUESTIONS_OPEN: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.CONTACT_BOLD: [_A.ALIGN],
+}
 
 
 def _option(block: SectionBlock, use: str, items: bool = False, *pictures: int) -> SectionOption:
     low, high = pictures or (0, 0)
-    return SectionOption(block=block, use=use, items=items, min_pictures=low, max_pictures=high)
+    return SectionOption(
+        block=block,
+        use=use,
+        items=items,
+        min_pictures=low,
+        max_pictures=high,
+        adjustments=_ADJUSTMENTS.get(block, []),
+    )
 
 
 _B = SectionBlock
@@ -71,13 +141,18 @@ SECTION_CATALOG = (
     _option(_B.HERO_CENTRED, "Opening in words alone, centred. For a short, strong headline."),
     _option(_B.HERO_SPLIT, "Opening with words beside one picture.", False, 1, 1),
     _option(_B.HERO_BOLD, "Opening on the main colour. The loudest start, with no picture."),
+    _option(_B.HERO_ASIDE, "Opening with a large headline and its text at the side. Calm."),
+    _option(_B.HERO_WIDE, "Opening in words above one wide picture.", False, 1, 1),
+    _option(_B.HERO_MOSAIC, "Opening with words beside three pictures.", False, 3, 3),
     _option(_B.OFFER_CARDS, "Products, services or benefits as cards of equal weight.", True),
     _option(_B.OFFER_ROWS, "Products, services or benefits as rows, for longer texts.", True),
     _option(_B.OFFER_PICTURES, "Things worth seeing. Takes one picture per item.", True, 1, 8),
+    _option(_B.OFFER_MOSAIC, "Features as tiles of two sizes, the first one largest.", True),
     _option(_B.STEPS_COLUMNS, "What happens first, next and last, as numbered columns.", True),
     _option(_B.STEPS_PATH, "The same, as a numbered path beside the introduction.", True),
     _option(_B.ABOUT_PORTRAIT, "Who they are or why it matters, beside one picture.", False, 1, 1),
     _option(_B.ABOUT_STATEMENT, "One idea in large type. Give it a short text."),
+    _option(_B.ABOUT_PEOPLE, "The team. Takes one portrait per person.", True, 1, 8),
     _option(_B.PROOF_CARDS, "Customers' own words, side by side.", True),
     _option(_B.PROOF_SINGLE, "Customers' own words in large type, one below the other.", True),
     _option(_B.GALLERY_GRID, "Pictures of equal weight.", False, 2, 8),
@@ -97,6 +172,12 @@ class LayoutSection(Contract):
     block: SectionBlock
     # What each picture should show. The client supplies the pictures themselves.
     pictures: list[ShortText] = Field(default_factory=list, max_length=8)
+    # Each one left out keeps the block's own look, as in every layout stored before these existed.
+    tone: Tone | None = None
+    heading: HeadingSize | None = None
+    align: Align | None = None
+    columns: int | None = Field(default=None, ge=2, le=4)
+    picture_side: PictureSide | None = None
     reason: MediumText
 
     @model_validator(mode="after")

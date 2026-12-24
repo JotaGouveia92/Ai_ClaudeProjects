@@ -1,10 +1,11 @@
-import { Action, Band, Intro, type Section } from "./parts";
+import { cn } from "../cn";
+import { Action, Band, columns, Intro, still, type Section } from "./parts";
 
 /** In each item, `text` is what the client's customer said and `title` is who said it. */
-const Cards: Section = ({ items, button, ...intro }) => (
-  <Band>
-    <Intro {...intro} />
-    <ul className="grid gap-4 @prose:grid-cols-2">
+const Cards: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look}>
+    <Intro look={look} {...intro} />
+    <ul className={cn("grid gap-4", columns(look, 2))}>
       {items?.map((item) => (
         <li key={item.title} className="min-w-0 rounded-lg border bg-surface p-6">
           <figure className="grid h-full content-between gap-4">
@@ -14,13 +15,13 @@ const Cards: Section = ({ items, button, ...intro }) => (
         </li>
       ))}
     </ul>
-    <Action button={button} />
+    <Action button={button} look={look} />
   </Band>
 );
 
-const Single: Section = ({ items, button, ...intro }) => (
-  <Band className="bg-surface">
-    <Intro {...intro} />
+const Single: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look} tone="surface">
+    <Intro look={still(look)} {...intro} />
     {items?.map((item) => (
       <figure key={item.title} className="grid gap-4 border-t pt-group">
         <blockquote className="max-w-prose font-heading text-xl leading-snug break-words">

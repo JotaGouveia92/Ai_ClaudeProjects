@@ -1,10 +1,11 @@
-import { Action, Band, Intro, ItemTitle, type Section } from "./parts";
+import { cn } from "../cn";
+import { Action, Band, columns, Intro, ItemTitle, still, type Section } from "./parts";
 
 /** In each item, `detail` is the price as the client writes it. */
-const Cards: Section = ({ items, button, ...intro }) => (
-  <Band>
-    <Intro {...intro} />
-    <ul className="grid gap-4 @prose:grid-cols-2 @tablet:grid-cols-3">
+const Cards: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look}>
+    <Intro look={look} {...intro} />
+    <ul className={cn("grid gap-4", columns(look, 3))}>
       {items?.map((item) => (
         <li
           key={item.title}
@@ -18,15 +19,15 @@ const Cards: Section = ({ items, button, ...intro }) => (
         </li>
       ))}
     </ul>
-    <Action button={button} />
+    <Action button={button} look={look} />
   </Band>
 );
 
-const List: Section = ({ items, button, ...intro }) => (
-  <Band>
+const List: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look}>
     <div className="grid gap-group @tablet:grid-cols-3">
       <div className="grid min-w-0 content-start gap-group">
-        <Intro {...intro} />
+        <Intro look={still(look)} {...intro} />
         <Action button={button} />
       </div>
       <ul className="grid min-w-0 content-start @tablet:col-span-2">

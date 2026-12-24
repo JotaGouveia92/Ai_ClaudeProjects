@@ -24,8 +24,15 @@ const tokens: ClientTokens = {
 describe("a client's theme", () => {
   it("only changes variables the design system defines", () => {
     const names = [...themeCss(id, tokens).matchAll(/--studio-[\w-]+(?=:)/g)].map(([name]) => name);
-    expect(names).toHaveLength(31);
+    expect(names).toHaveLength(36);
     for (const name of names) expect(generated).toContain(`${name}:`);
+  });
+
+  it("uses the primary colour where a client has no accent", () => {
+    const light = { ...colors("#ffffff"), primary: "#112233" };
+    expect(themeCss(id, { ...tokens, light })).toContain("--studio-accent: #112233");
+    const own = { ...light, accent: "#ffd21f", accent_foreground: "#111111" };
+    expect(themeCss(id, { ...tokens, light: own })).toContain("--studio-accent: #ffd21f");
   });
 
   it("reaches nothing outside the elements marked with its id", () => {

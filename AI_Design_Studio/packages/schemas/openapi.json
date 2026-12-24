@@ -1111,6 +1111,14 @@
   },
   "components": {
     "schemas": {
+      "Align": {
+        "type": "string",
+        "enum": [
+          "start",
+          "centre"
+        ],
+        "title": "Align"
+      },
       "Approval": {
         "properties": {
           "id": {
@@ -2005,6 +2013,15 @@
         ],
         "title": "HeaderBlock"
       },
+      "HeadingSize": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "large",
+          "huge"
+        ],
+        "title": "HeadingSize"
+      },
       "HexColor": {
         "type": "string",
         "pattern": "^#[0-9a-f]{6}$"
@@ -2134,6 +2151,59 @@
             "type": "array",
             "maxItems": 8,
             "title": "Pictures"
+          },
+          "tone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadingSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "align": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Align"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "picture_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PictureSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reason": {
             "$ref": "#/components/schemas/MediumText"
@@ -2357,6 +2427,14 @@
           "purpose"
         ],
         "title": "PageSection"
+      },
+      "PictureSide": {
+        "type": "string",
+        "enum": [
+          "start",
+          "end"
+        ],
+        "title": "PictureSide"
       },
       "Problem": {
         "properties": {
@@ -2881,13 +2959,18 @@
           "hero.centred",
           "hero.split",
           "hero.bold",
+          "hero.aside",
+          "hero.wide",
+          "hero.mosaic",
           "offer.cards",
           "offer.rows",
           "offer.pictures",
+          "offer.mosaic",
           "steps.columns",
           "steps.path",
           "about.portrait",
           "about.statement",
+          "about.people",
           "proof.cards",
           "proof.single",
           "gallery.grid",
@@ -3174,6 +3257,26 @@
           },
           "ring": {
             "$ref": "#/components/schemas/HexColor"
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accent_foreground": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3192,6 +3295,19 @@
         ],
         "title": "ThemeColors",
         "description": "Each field is a colour token in tokens.json, with `_` for `-`. No other name exists.\n\nStatus colours (attention, success, destructive) keep the design system's values."
+      },
+      "Tone": {
+        "type": "string",
+        "enum": [
+          "page",
+          "surface",
+          "muted",
+          "primary",
+          "accent",
+          "inverse"
+        ],
+        "title": "Tone",
+        "description": "What a section stands on. The client's approved colours decide how each one looks."
       },
       "TraceabilityKind": {
         "type": "string",
