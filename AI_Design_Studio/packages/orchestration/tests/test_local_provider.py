@@ -20,6 +20,7 @@ from studio_agents import (
 )
 from studio_orchestration.providers import LOCAL_MODEL, LocalProvider, NoLocalAnswerError
 from studio_schemas import (
+    DESIGN_LIBRARY,
     CreativeBrief,
     PageCopy,
     PageLayout,
@@ -237,7 +238,7 @@ async def test_every_local_look_is_readable() -> None:
     for index in range(200):
         _, direction = await words_and_look("en", EN | {"summary": f"Shop {index}: repairs"})
         looks.add(direction.tokens.model_dump_json())
-    assert len(looks) == 24, "each palette with each type style and density"
+    assert len(looks) == len(DESIGN_LIBRARY.starting_points), "each look of the library"
 
 
 async def test_copy_and_direction_take_the_largest_plan_and_report_feedback() -> None:

@@ -21,7 +21,7 @@ const Details: Section = ({ items, button, look, ...intro }) => (
   <Band look={look} tone="surface">
     <div className="grid gap-group @tablet:grid-cols-2">
       <div className="grid min-w-0 content-start gap-group">
-        <Intro look={still(look)} {...intro} />
+        <Intro part="part-half" look={still(look)} {...intro} />
         <Action button={button} />
       </div>
       <dl className="grid min-w-0 content-start">

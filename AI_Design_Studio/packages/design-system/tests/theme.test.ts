@@ -24,7 +24,7 @@ const tokens: ClientTokens = {
 describe("a client's theme", () => {
   it("only changes variables the design system defines", () => {
     const names = [...themeCss(id, tokens).matchAll(/--studio-[\w-]+(?=:)/g)].map(([name]) => name);
-    expect(names).toHaveLength(36);
+    expect(names).toHaveLength(55);
     for (const name of names) expect(generated).toContain(`${name}:`);
   });
 

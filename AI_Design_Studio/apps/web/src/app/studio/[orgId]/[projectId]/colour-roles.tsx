@@ -6,6 +6,8 @@ const roles = [
   ["primary_foreground", "Text on buttons"],
   ["accent", "Highlighted areas"],
   ["accent_foreground", "Text on highlighted areas"],
+  ["second", "Second highlight"],
+  ["second_foreground", "Text on the second highlight"],
   ["background", "Page"],
   ["foreground", "Text"],
   ["surface", "Cards"],
@@ -24,7 +26,11 @@ function Swatch({ color }: { color: string }) {
   );
 }
 
-export function ColourRoles({ tokens }: { tokens: VisualDirection["tokens"] }) {
+export function ColourRoles({
+  tokens,
+}: {
+  tokens: Pick<VisualDirection["tokens"], "light" | "dark">;
+}) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {roles.map(([name, use]) => {

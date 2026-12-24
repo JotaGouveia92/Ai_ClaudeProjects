@@ -7,7 +7,7 @@ const Cards: Section = ({ items, button, look, ...intro }) => (
     <Intro look={look} {...intro} />
     <ul className={cn("grid gap-4", columns(look, 2))}>
       {items?.map((item) => (
-        <li key={item.title} className="min-w-0 rounded-lg border bg-surface p-6">
+        <li key={item.title} className="min-w-0 rounded-lg card bg-surface p-6">
           <figure className="grid h-full content-between gap-4">
             <blockquote className="text-lg leading-normal break-words">{item.text}</blockquote>
             <figcaption className="text-sm text-muted-foreground">{item.title}</figcaption>
@@ -24,7 +24,7 @@ const Single: Section = ({ items, button, look, ...intro }) => (
     <Intro look={still(look)} {...intro} />
     {items?.map((item) => (
       <figure key={item.title} className="grid gap-4 border-t pt-group">
-        <blockquote className="max-w-prose font-heading text-xl leading-snug break-words">
+        <blockquote className="max-w-prose statement heading leading-tight break-words">
           {item.text}
         </blockquote>
         <figcaption className="text-sm text-muted-foreground">{item.title}</figcaption>

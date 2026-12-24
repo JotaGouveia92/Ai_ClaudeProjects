@@ -22,12 +22,13 @@ const tones = {
   muted: "on the quiet colour",
   primary: "on the main colour",
   accent: "on the highlight colour",
+  second: "on the second colour",
   inverse: "with page and text colours swapped",
 } as const;
 
 /** The section's version and what was adjusted, in words. */
 function describe(section: PageLayout["sections"][number]) {
-  const { block, tone, heading, align, columns, picture_side: side } = section;
+  const { block, tone, heading, align, columns, picture_side: side, band } = section;
   return [
     blockName(block),
     tone && tones[tone],
@@ -35,6 +36,7 @@ function describe(section: PageLayout["sections"][number]) {
     align && (align === "centre" ? "centred" : "aligned to the start"),
     columns && `${columns} columns`,
     side && `picture at the ${side}`,
+    band && "with a strip of the drawing",
   ]
     .filter(Boolean)
     .join(", ");
@@ -58,7 +60,11 @@ export function LayoutReview({ base, artifact, layout, all }: Props) {
           </div>
           <div className="outline outline-border">
             <ClientTheme base={base} artifactId={direction.id} theme="light">
-              <ClientPage id={artifact.id} {...{ layout, copy, strategy }} />
+              <ClientPage
+                id={artifact.id}
+                {...{ layout, copy, strategy }}
+                motif={direction.content.tokens.motif}
+              />
             </ClientTheme>
           </div>
           <p className="text-sm text-muted-foreground">

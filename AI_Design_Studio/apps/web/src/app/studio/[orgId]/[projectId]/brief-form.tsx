@@ -63,6 +63,22 @@ export function BriefForm({ refs, idempotencyKey }: Props) {
             maxLength={600}
           />
         </Field>
+        <Field
+          id="intensity"
+          label="How bold the page should be"
+          hint="Calm is quiet and measured. Bold has very large type and blocks of colour."
+        >
+          <select
+            id="intensity"
+            name="intensity"
+            aria-describedby="intensity-hint"
+            className="h-10 w-full rounded-md border border-input bg-surface px-3"
+          >
+            <option value="">Let the art director propose</option>
+            <option value="calm">Calm</option>
+            <option value="bold">Bold</option>
+          </select>
+        </Field>
         <Field id="language" label="Page language">
           <select
             id="language"

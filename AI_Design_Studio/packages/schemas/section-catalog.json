@@ -3,6 +3,7 @@
     "block": "hero.centred",
     "use": "Opening in words alone, centred. For a short, strong headline.",
     "items": false,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
@@ -11,6 +12,7 @@
     "block": "hero.split",
     "use": "Opening with words beside one picture.",
     "items": false,
+    "bold": false,
     "min_pictures": 1,
     "max_pictures": 1,
     "adjustments": ["picture_side"]
@@ -19,6 +21,7 @@
     "block": "hero.bold",
     "use": "Opening on the main colour. The loudest start, with no picture.",
     "items": false,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align"]
@@ -27,6 +30,7 @@
     "block": "hero.aside",
     "use": "Opening with a large headline and its text at the side. Calm.",
     "items": false,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
@@ -35,6 +39,7 @@
     "block": "hero.wide",
     "use": "Opening in words above one wide picture.",
     "items": false,
+    "bold": false,
     "min_pictures": 1,
     "max_pictures": 1,
     "adjustments": ["align"]
@@ -43,14 +48,52 @@
     "block": "hero.mosaic",
     "use": "Opening with words beside three pictures.",
     "items": false,
+    "bold": false,
     "min_pictures": 3,
     "max_pictures": 3,
     "adjustments": ["picture_side"]
   },
   {
+    "block": "hero.poster",
+    "use": "Opening as a poster on the main colour, with the client's drawing.",
+    "items": false,
+    "bold": true,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": []
+  },
+  {
+    "block": "hero.halves",
+    "use": "Opening in halves: words, and a picture or the drawing.",
+    "items": false,
+    "bold": true,
+    "min_pictures": 0,
+    "max_pictures": 1,
+    "adjustments": ["picture_side"]
+  },
+  {
+    "block": "hero.stage",
+    "use": "Opening in words above the client's drawing at full width.",
+    "items": false,
+    "bold": true,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": ["align"]
+  },
+  {
+    "block": "hero.shelf",
+    "use": "Opening headline above a full-width row of pictures.",
+    "items": false,
+    "bold": true,
+    "min_pictures": 2,
+    "max_pictures": 4,
+    "adjustments": ["align"]
+  },
+  {
     "block": "offer.cards",
     "use": "Products, services or benefits as cards of equal weight.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align", "columns"]
@@ -59,6 +102,7 @@
     "block": "offer.rows",
     "use": "Products, services or benefits as rows, for longer texts.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align"]
@@ -67,6 +111,7 @@
     "block": "offer.pictures",
     "use": "Things worth seeing. Takes one picture per item.",
     "items": true,
+    "bold": false,
     "min_pictures": 1,
     "max_pictures": 8,
     "adjustments": ["align", "columns"]
@@ -75,14 +120,43 @@
     "block": "offer.mosaic",
     "use": "Features as tiles of two sizes, the first one largest.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
+    "adjustments": ["align"]
+  },
+  {
+    "block": "offer.index",
+    "use": "Few items with short names, in very large rows edge to edge.",
+    "items": true,
+    "bold": true,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": []
+  },
+  {
+    "block": "offer.blocks",
+    "use": "Items as blocks of the client's strong colours, edge to edge.",
+    "items": true,
+    "bold": true,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": ["align", "columns"]
+  },
+  {
+    "block": "offer.showcase",
+    "use": "Pieces to look at, as large coloured pictures.",
+    "items": true,
+    "bold": true,
+    "min_pictures": 1,
+    "max_pictures": 8,
     "adjustments": ["align"]
   },
   {
     "block": "steps.columns",
     "use": "What happens first, next and last, as numbered columns.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align", "columns"]
@@ -91,14 +165,25 @@
     "block": "steps.path",
     "use": "The same, as a numbered path beside the introduction.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
   },
   {
+    "block": "steps.numbers",
+    "use": "Three or four steps under very large numbers.",
+    "items": true,
+    "bold": true,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": ["align", "columns"]
+  },
+  {
     "block": "about.portrait",
     "use": "Who they are or why it matters, beside one picture.",
     "items": false,
+    "bold": false,
     "min_pictures": 1,
     "max_pictures": 1,
     "adjustments": ["picture_side"]
@@ -107,6 +192,7 @@
     "block": "about.statement",
     "use": "One idea in large type. Give it a short text.",
     "items": false,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
@@ -115,6 +201,7 @@
     "block": "about.people",
     "use": "The team. Takes one portrait per person.",
     "items": true,
+    "bold": false,
     "min_pictures": 1,
     "max_pictures": 8,
     "adjustments": ["align", "columns"]
@@ -123,6 +210,7 @@
     "block": "proof.cards",
     "use": "Customers' own words, side by side.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align", "columns"]
@@ -131,6 +219,7 @@
     "block": "proof.single",
     "use": "Customers' own words in large type, one below the other.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
@@ -139,6 +228,7 @@
     "block": "gallery.grid",
     "use": "Pictures of equal weight.",
     "items": false,
+    "bold": false,
     "min_pictures": 2,
     "max_pictures": 8,
     "adjustments": ["align", "columns"]
@@ -147,6 +237,7 @@
     "block": "gallery.feature",
     "use": "One leading picture with others beside it.",
     "items": false,
+    "bold": false,
     "min_pictures": 2,
     "max_pictures": 4,
     "adjustments": ["align"]
@@ -155,6 +246,7 @@
     "block": "pricing.cards",
     "use": "Plans or prices to compare, as cards.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align", "columns"]
@@ -163,6 +255,7 @@
     "block": "pricing.list",
     "use": "A longer price list, one line each.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
@@ -171,6 +264,7 @@
     "block": "questions.folded",
     "use": "Questions that open one by one. For many or long answers.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []
@@ -179,6 +273,7 @@
     "block": "questions.open",
     "use": "Questions with every answer in view. For few, short ones.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align", "columns"]
@@ -187,6 +282,7 @@
     "block": "contact.bold",
     "use": "The last invitation to act, on the main colour.",
     "items": false,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": ["align"]
@@ -195,6 +291,7 @@
     "block": "contact.details",
     "use": "Ways to reach the business: address, phone, hours.",
     "items": true,
+    "bold": false,
     "min_pictures": 0,
     "max_pictures": 0,
     "adjustments": []

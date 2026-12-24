@@ -18,7 +18,7 @@ const Portrait: Section = ({ images, button, look, ...intro }) => (
     <div className="grid items-center gap-group @tablet:grid-cols-2">
       <Picture label={images?.[0]} className={cn("aspect-4/3", pictureSide(look, "start"))} />
       <div className="grid min-w-0 gap-group">
-        <Intro look={still(look)} {...intro} />
+        <Intro part="part-half" look={still(look)} {...intro} />
         <Action button={button} />
       </div>
     </div>
@@ -28,11 +28,11 @@ const Portrait: Section = ({ images, button, look, ...intro }) => (
 const Statement: Section = ({ headline, body, button, look }) => (
   <Band look={look} tone="muted">
     <div className="grid gap-group @tablet:grid-cols-3">
-      <Headline look={look} className={look?.heading ? undefined : "text-lg"}>
+      <Headline look={look} size="small" className="part-third">
         {headline}
       </Headline>
       <div className="grid min-w-0 gap-group @tablet:col-span-2">
-        <Lead className="font-heading text-xl leading-snug text-foreground">{body}</Lead>
+        <Lead className="statement heading leading-tight text-foreground">{body}</Lead>
         <Action button={button} />
       </div>
     </div>

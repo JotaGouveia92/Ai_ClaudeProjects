@@ -142,7 +142,9 @@ describe("the client's page", () => {
     ],
   } as unknown as PageLayout;
   const strategy = { navigation: [{ label: "Our breads", section_id: "list" }] } as UXStrategy;
-  const html = renderToStaticMarkup(<ClientPage id="v1" {...{ layout, copy, strategy }} />);
+  const html = renderToStaticMarkup(
+    <ClientPage id="v1" {...{ layout, copy, strategy }} motif="waves" />,
+  );
 
   it("shows every approved word, in order and as text", () => {
     const words = ["Welcome", "A warm loaf", "Breads", "Rye", "&lt;i&gt;Dark&lt;/i&gt;", "Talk"];

@@ -37,12 +37,18 @@ async function createProject(page: Page): Promise<string> {
   return page.url();
 }
 
-async function submitBrief(page: Page, business: string, language = "en"): Promise<void> {
+async function submitBrief(
+  page: Page,
+  business: string,
+  language = "en",
+  look = "",
+): Promise<void> {
   await page.getByLabel("Business name").fill(business);
   await page.getByLabel("What it does").fill("A family bakery in Porto that sells sourdough");
   await page.getByLabel("What the page should achieve").fill("Get people to order online");
   await page.getByLabel("Deadline").fill("March");
   await page.getByLabel("Out of scope").fill("Home delivery");
+  await page.getByLabel("How bold the page should be").selectOption(look);
   await page.getByLabel("Page language").selectOption(language);
   await page.getByRole("button", { name: "Write the brief" }).click();
 }
@@ -102,7 +108,7 @@ async function checkDesignSystem(page: Page): Promise<void> {
   await page.getByRole("link", { name: "See every section of the design system" }).click();
   await expect(page.getByRole("heading", { name: "Design system", level: 1 })).toBeVisible();
   const frames = page.locator("[data-client-theme]");
-  await expect(frames).toHaveCount(25);
+  await expect(frames).toHaveCount(38);
 
   await checkWidths(page);
 
@@ -129,6 +135,8 @@ async function checkDesignSystem(page: Page): Promise<void> {
 const languages = [
   {
     code: "en",
+    look: "calm",
+    type: "Calm: quiet colours",
     deadline: "Deadline given by the client: March",
     pending: "Change requested and not handled by the local provider: ",
     section: "Common questions",
@@ -137,6 +145,8 @@ const languages = [
   },
   {
     code: "pt-PT",
+    look: "bold",
+    type: "Bold: headlines as wide",
     deadline: "Prazo indicado pelo cliente: March",
     pending: "Alteração pedida e não tratada pelo simulador local: ",
     section: "Perguntas frequentes",
@@ -145,14 +155,14 @@ const languages = [
   },
 ];
 
-for (const { code, deadline, pending, section, copy, concept } of languages) {
+for (const { code, look, type, deadline, pending, section, copy, concept } of languages) {
   test(`every stage is approved one by one (${code})`, async ({ browser }) => {
     const page = await signIn(browser);
     const project = await createProject(page);
     const stages = page.getByRole("list", { name: "Stages" }).getByRole("listitem");
     await addMaterial(page, "Interview", "I queue every Saturday.\nI would order the day before.");
 
-    await submitBrief(page, "Padaria Sol", code);
+    await submitBrief(page, "Padaria Sol", code, look);
     await expect(page.getByRole("heading", { name: "Creative brief, version 1" })).toBeVisible();
     await expect(page.getByText("Simulated content")).toBeVisible();
     await expect(page.getByText(deadline)).toBeVisible();
@@ -179,6 +189,7 @@ for (const { code, deadline, pending, section, copy, concept } of languages) {
 
     await expect(page.getByRole("heading", { name: "Visual direction, version 1" })).toBeVisible();
     await expect(page.getByRole("article").getByText(concept)).toBeVisible();
+    await expect(page.getByRole("article").getByText(type)).toBeVisible();
     // The sample shows the approved words in both themes.
     await expect(page.locator("figure").getByText(copy)).toHaveCount(2);
     await page.getByRole("button", { name: "Approve visual direction version 1" }).click();
@@ -205,6 +216,24 @@ for (const { code, deadline, pending, section, copy, concept } of languages) {
     }
   });
 }
+
+test("the library shows every look, and each one on a whole page", async ({ browser }) => {
+  const page = await signIn(browser);
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
+  // Sixteen looks, eight font pairings and four component styles.
+  const frames = page.locator("[data-client-theme]");
+  await expect(frames).toHaveCount(28);
+  const fonts = await frames.evaluateAll((all) =>
+    all.map((e) => getComputedStyle(e.querySelector(".heading")!).fontFamily),
+  );
+  expect(new Set(fonts).size).toBe(8);
+  await page.getByRole("link", { name: "Trade, bold" }).click();
+  await expect(page.getByRole("heading", { name: "Trade, bold", level: 1 })).toBeVisible();
+  await checkWidths(page);
+  expect((await page.request.get("/studio/library/nothing")).status()).toBe(404);
+  expect((await page.request.get("/studio/library/theme/nothing")).status()).toBe(404);
+});
 
 test("with two briefs in one project, each button approves the version above it", async ({
   browser,

@@ -6,6 +6,7 @@ from studio_schemas import (
     Adjustment,
     Contract,
     CreativeBrief,
+    Intensity,
     PageCopy,
     PageLayout,
     ResearchDossier,
@@ -76,6 +77,20 @@ def _possible_adjustments(_: UIDesignerInput, out: PageLayout) -> str | None:
     return f"Leave out what the block does not have: {'; '.join(problems)}." if problems else None
 
 
+def _fits_the_direction(given: UIDesignerInput, out: PageLayout) -> str | None:
+    tokens = given.direction.tokens
+    problems = []
+    if tokens.intensity is Intensity.CALM:
+        problems += [
+            f"{section.section_id} uses a block for bold pages only"
+            for section in out.sections
+            if _OPTIONS[section.block].bold
+        ]
+    if tokens.motif is None and any(section.band for section in out.sections):
+        problems.append("the direction has no drawing, so no section can have a band")
+    return f"Follow the approved direction: {'; '.join(problems)}." if problems else None
+
+
 def _one_opening(given: UIDesignerInput, out: PageLayout) -> str | None:
     if any(section.block.section == "hero" for section in out.sections[1:]):
         return "Use a hero block only for the first section."
@@ -133,6 +148,7 @@ UI_DESIGNER = AgentSpec(
         _shows_every_word,
         _right_pictures,
         _possible_adjustments,
+        _fits_the_direction,
         _one_opening,
         _testimonials_are_real,
         _real_name,

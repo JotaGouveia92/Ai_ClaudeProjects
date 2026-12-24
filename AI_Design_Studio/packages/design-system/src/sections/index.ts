@@ -12,7 +12,8 @@ import { proof } from "./proof";
 import { questions } from "./questions";
 import { steps } from "./steps";
 
-export type { Section, SectionContent, SectionItem, SectionLink } from "./parts";
+export { Motif, type MotifName } from "./motif";
+export type { Section, SectionContent, SectionItem, SectionLink, SectionLook } from "./parts";
 
 /** In the order they usually appear on a page. */
 export const sections = {

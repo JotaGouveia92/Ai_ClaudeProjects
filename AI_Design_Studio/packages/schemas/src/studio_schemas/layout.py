@@ -17,12 +17,20 @@ class SectionBlock(StrEnum):
     HERO_ASIDE = "hero.aside"
     HERO_WIDE = "hero.wide"
     HERO_MOSAIC = "hero.mosaic"
+    HERO_POSTER = "hero.poster"
+    HERO_HALVES = "hero.halves"
+    HERO_STAGE = "hero.stage"
+    HERO_SHELF = "hero.shelf"
     OFFER_CARDS = "offer.cards"
     OFFER_ROWS = "offer.rows"
     OFFER_PICTURES = "offer.pictures"
     OFFER_MOSAIC = "offer.mosaic"
+    OFFER_INDEX = "offer.index"
+    OFFER_BLOCKS = "offer.blocks"
+    OFFER_SHOWCASE = "offer.showcase"
     STEPS_COLUMNS = "steps.columns"
     STEPS_PATH = "steps.path"
+    STEPS_NUMBERS = "steps.numbers"
     ABOUT_PORTRAIT = "about.portrait"
     ABOUT_STATEMENT = "about.statement"
     ABOUT_PEOPLE = "about.people"
@@ -60,6 +68,7 @@ class Tone(StrEnum):
     MUTED = "muted"
     PRIMARY = "primary"
     ACCENT = "accent"
+    SECOND = "second"
     INVERSE = "inverse"
 
 
@@ -97,17 +106,35 @@ class SectionOption(Contract):
     block: SectionBlock
     use: MediumText
     items: bool
+    # Only for a direction whose intensity is bold.
+    bold: bool = False
     min_pictures: int = Field(default=0, ge=0)
     max_pictures: int = Field(default=0, ge=0)
     adjustments: list[Adjustment] = Field(default_factory=list)
 
 
 _A = Adjustment
+_BOLD = {
+    SectionBlock.HERO_POSTER,
+    SectionBlock.HERO_HALVES,
+    SectionBlock.HERO_STAGE,
+    SectionBlock.HERO_SHELF,
+    SectionBlock.OFFER_INDEX,
+    SectionBlock.OFFER_BLOCKS,
+    SectionBlock.OFFER_SHOWCASE,
+    SectionBlock.STEPS_NUMBERS,
+}
 _ADJUSTMENTS = {
     SectionBlock.HERO_SPLIT: [_A.PICTURE_SIDE],
     SectionBlock.HERO_BOLD: [_A.ALIGN],
     SectionBlock.HERO_WIDE: [_A.ALIGN],
     SectionBlock.HERO_MOSAIC: [_A.PICTURE_SIDE],
+    SectionBlock.HERO_HALVES: [_A.PICTURE_SIDE],
+    SectionBlock.HERO_STAGE: [_A.ALIGN],
+    SectionBlock.HERO_SHELF: [_A.ALIGN],
+    SectionBlock.OFFER_BLOCKS: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.OFFER_SHOWCASE: [_A.ALIGN],
+    SectionBlock.STEPS_NUMBERS: [_A.ALIGN, _A.COLUMNS],
     SectionBlock.OFFER_CARDS: [_A.ALIGN, _A.COLUMNS],
     SectionBlock.OFFER_ROWS: [_A.ALIGN],
     SectionBlock.OFFER_PICTURES: [_A.ALIGN, _A.COLUMNS],
@@ -132,6 +159,7 @@ def _option(block: SectionBlock, use: str, items: bool = False, *pictures: int) 
         items=items,
         min_pictures=low,
         max_pictures=high,
+        bold=block in _BOLD,
         adjustments=_ADJUSTMENTS.get(block, []),
     )
 
@@ -144,12 +172,20 @@ SECTION_CATALOG = (
     _option(_B.HERO_ASIDE, "Opening with a large headline and its text at the side. Calm."),
     _option(_B.HERO_WIDE, "Opening in words above one wide picture.", False, 1, 1),
     _option(_B.HERO_MOSAIC, "Opening with words beside three pictures.", False, 3, 3),
+    _option(_B.HERO_POSTER, "Opening as a poster on the main colour, with the client's drawing."),
+    _option(_B.HERO_HALVES, "Opening in halves: words, and a picture or the drawing.", False, 0, 1),
+    _option(_B.HERO_STAGE, "Opening in words above the client's drawing at full width."),
+    _option(_B.HERO_SHELF, "Opening headline above a full-width row of pictures.", False, 2, 4),
     _option(_B.OFFER_CARDS, "Products, services or benefits as cards of equal weight.", True),
     _option(_B.OFFER_ROWS, "Products, services or benefits as rows, for longer texts.", True),
     _option(_B.OFFER_PICTURES, "Things worth seeing. Takes one picture per item.", True, 1, 8),
     _option(_B.OFFER_MOSAIC, "Features as tiles of two sizes, the first one largest.", True),
+    _option(_B.OFFER_INDEX, "Few items with short names, in very large rows edge to edge.", True),
+    _option(_B.OFFER_BLOCKS, "Items as blocks of the client's strong colours, edge to edge.", True),
+    _option(_B.OFFER_SHOWCASE, "Pieces to look at, as large coloured pictures.", True, 1, 8),
     _option(_B.STEPS_COLUMNS, "What happens first, next and last, as numbered columns.", True),
     _option(_B.STEPS_PATH, "The same, as a numbered path beside the introduction.", True),
+    _option(_B.STEPS_NUMBERS, "Three or four steps under very large numbers.", True),
     _option(_B.ABOUT_PORTRAIT, "Who they are or why it matters, beside one picture.", False, 1, 1),
     _option(_B.ABOUT_STATEMENT, "One idea in large type. Give it a short text."),
     _option(_B.ABOUT_PEOPLE, "The team. Takes one portrait per person.", True, 1, 8),
@@ -178,6 +214,8 @@ class LayoutSection(Contract):
     align: Align | None = None
     columns: int | None = Field(default=None, ge=2, le=4)
     picture_side: PictureSide | None = None
+    # A strip of the client's drawing below the section.
+    band: bool = False
     reason: MediumText
 
     @model_validator(mode="after")

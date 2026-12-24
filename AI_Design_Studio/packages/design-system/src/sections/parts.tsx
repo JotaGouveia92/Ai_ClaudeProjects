@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Button } from "../components/button";
+import { headlineLength } from "./headline";
+import { Motif, type MotifName } from "./motif";
 
 export type SectionItem = { title: string; text: string; detail?: string };
 /** Only places on the same page, so no text can ever become an outside link. */
@@ -9,12 +11,18 @@ export type SectionLink = { label: string; href: `#${string}` };
 
 /** Choices that adjust a section without changing its words. Each one left out keeps its own look. */
 export type SectionLook = {
-  tone?: "page" | "surface" | "muted" | "primary" | "accent" | "inverse" | null | undefined;
+  tone?:
+    "page" | "surface" | "muted" | "primary" | "accent" | "second" | "inverse" | null | undefined;
   heading?: "regular" | "large" | "huge" | null | undefined;
   align?: "start" | "centre" | null | undefined;
   /** On a wide screen, from 2 to 4. Narrower ones show fewer. */
   columns?: number | null | undefined;
   picture_side?: "start" | "end" | null | undefined;
+  /** A strip of the client's drawing below the section. */
+  band?: boolean | undefined;
+  motif?: MotifName | null | undefined;
+  /** What the drawing called `letter` shows. */
+  letter?: string | undefined;
 };
 
 /** What every section accepts. Each one leaves out what it is not given. */
@@ -36,16 +44,40 @@ export type Section = (content: SectionContent) => ReactNode;
  * Sections follow the width of the element around them (`@tablet`), not of the window, so a
  * preview at phone width looks the same as a phone.
  */
-type BandProps = { children: ReactNode; look: SectionLook | undefined; tone?: SectionLook["tone"] };
+type BandProps = {
+  children: ReactNode;
+  look: SectionLook | undefined;
+  tone?: SectionLook["tone"];
+  /** Lets the content reach the edges and bring its own room. */
+  bleed?: boolean;
+  /** Stands below the content, outside its tone, for blocks that have tones of their own. */
+  after?: ReactNode;
+};
 
 /** `tone` is the section's own, used when the look has none. styles.css gives each its colours. */
-export function Band({ children, look, tone = "page" }: BandProps) {
+export function Band({ children, look, tone = "page", bleed = false, after }: BandProps) {
   return (
-    <section
-      data-tone={look?.tone ?? tone}
-      className="px-4 py-group @tablet:px-8 @tablet:py-section"
-    >
-      <div className="mx-auto grid max-w-page gap-group">{children}</div>
+    <section>
+      <div
+        data-tone={look?.tone ?? tone}
+        className={cn(!bleed && "px-4 py-group @tablet:px-8 @tablet:py-section")}
+      >
+        <div className={cn(!bleed && "mx-auto grid max-w-page gap-group")}>{children}</div>
+      </div>
+      {after}
+      {look?.band && look.motif && look.motif !== "letter" ? (
+        <div data-tone="accent" aria-hidden="true">
+          <div className="grid h-40 auto-cols-fr grid-flow-col overflow-hidden @tablet:h-60">
+            {[0, 1, 2, 3].map((piece) => (
+              <Motif
+                key={piece}
+                name={look.motif!}
+                variant={look.motif === "vessels" ? piece : 0}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -72,12 +104,15 @@ export function pictureSide(look: SectionLook | undefined, usual: "start" | "end
 type TextProps = { children?: ReactNode; className?: string | undefined };
 
 const headingSizes = {
-  regular: "text-xl",
-  large: "text-xl @prose:text-2xl",
-  huge: "text-2xl @tablet:text-3xl",
+  small: "headline-small",
+  regular: "headline-regular",
+  large: "headline-large",
+  huge: "headline-huge",
 } as const;
 
-type HeadlineProps = TextProps & {
+type HeadlineProps = {
+  children: string;
+  className?: string | undefined;
   look: SectionLook | undefined;
   size?: keyof typeof headingSizes;
 };
@@ -86,8 +121,9 @@ export function Headline({ children, className, look, size = "regular" }: Headli
   return (
     <h2
       className={cn(
-        "font-heading leading-tight font-semibold break-words",
+        "headline heading break-words",
         headingSizes[look?.heading ?? size],
+        headlineLength(children),
         className,
       )}
     >
@@ -110,11 +146,14 @@ export function Lead({ children, className }: TextProps) {
   );
 }
 
-export function Intro({ headline, body, look }: SectionContent) {
+/** `part` says how much of the width the words have, as in styles.css. */
+export function Intro({ headline, body, look, part }: SectionContent & { part?: string }) {
   const centred = look?.align === "centre";
   return (
     <div className={cn("grid gap-3", centred && "justify-items-center text-center")}>
-      <Headline look={look}>{headline}</Headline>
+      <Headline look={look} className={part}>
+        {headline}
+      </Headline>
       <Lead>{body}</Lead>
     </div>
   );
@@ -122,9 +161,7 @@ export function Intro({ headline, body, look }: SectionContent) {
 
 export function ItemTitle({ children, className }: TextProps) {
   return (
-    <h3 className={cn("font-heading text-lg leading-snug font-semibold break-words", className)}>
-      {children}
-    </h3>
+    <h3 className={cn("item-title heading leading-snug break-words", className)}>{children}</h3>
   );
 }
 
@@ -183,6 +220,41 @@ export function Picture({ label, className }: { label: string | undefined; class
       )}
     >
       {label}
+    </div>
+  );
+}
+
+const tileTones = ["primary", "accent", "second", "inverse"] as const;
+
+type TileProps = {
+  index: number;
+  look: SectionLook | undefined;
+  /** What the picture should show, until the client supplies it. */
+  label?: string | undefined;
+  children?: ReactNode;
+  className?: string;
+};
+
+/** A block of one of the client's strong colours. With a label, it holds a picture's place. */
+export function Tile({ index, look, label, children, className }: TileProps) {
+  return (
+    <div data-tone={tileTones[index % tileTones.length]} className={cn("grid min-w-0", className)}>
+      <div className="flex min-w-0 flex-col">
+        {label ? (
+          <div className="relative min-h-60 grow overflow-hidden">
+            {look?.motif ? (
+              <Motif
+                name={look.motif}
+                variant={index}
+                letter={look.letter}
+                className="absolute inset-0"
+              />
+            ) : null}
+            <p className="absolute bottom-0 left-0 bg-background px-4 py-2 text-sm">{label}</p>
+          </div>
+        ) : null}
+        {children}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,17 @@
 @import "tailwindcss";
 @import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/karla";
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/nunito-sans";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/work-sans";
 @import "./generated/tokens.css";
 
 @source "./components";
@@ -17,6 +29,9 @@
   [data-tone="surface"] {
     background: var(--studio-surface);
   }
+  [data-tone="surface"] > * {
+    --studio-surface: var(--studio-background);
+  }
   [data-tone="muted"] {
     background: var(--studio-muted);
     --tone-quiet: var(--studio-surface);
@@ -32,15 +47,32 @@
     --tone-back: var(--studio-accent);
     --tone-front: var(--studio-accent-foreground);
   }
+  [data-tone="second"] {
+    --tone-back: var(--studio-second);
+    --tone-front: var(--studio-second-foreground);
+  }
   [data-tone="inverse"] {
     --tone-back: var(--studio-foreground);
     --tone-front: var(--studio-background);
   }
-  :is([data-tone="primary"], [data-tone="accent"], [data-tone="inverse"]) {
+  [data-tone="primary"],
+  [data-tone="inverse"] {
+    --tone-motif: var(--studio-motif-on-primary);
+  }
+  [data-tone="accent"] {
+    --tone-motif: var(--studio-motif-on-accent);
+  }
+  [data-tone="second"] {
+    --tone-motif: var(--tone-front);
+  }
+  :is([data-tone="primary"], [data-tone="accent"], [data-tone="second"], [data-tone="inverse"]) {
+    /* A card has the colour of the section here, so it always needs a line. */
+    --tone-line: max(1px, var(--studio-card-line));
     background: var(--tone-back);
     color: var(--tone-front);
   }
-  :is([data-tone="primary"], [data-tone="accent"], [data-tone="inverse"]) > * {
+  :is([data-tone="primary"], [data-tone="accent"], [data-tone="second"], [data-tone="inverse"])
+    > * {
     --studio-background: var(--tone-back);
     --studio-surface: var(--tone-back);
     --studio-muted: var(--tone-back);
@@ -50,12 +82,112 @@
     --studio-primary-foreground: var(--tone-back);
     --studio-accent: var(--tone-front);
     --studio-accent-foreground: var(--tone-back);
+    --studio-second: var(--tone-front);
+    --studio-second-foreground: var(--tone-back);
     --studio-ring: var(--tone-front);
+    --studio-motif: var(--tone-motif);
+    --studio-card-line: var(--tone-line);
     --studio-border: color-mix(in srgb, var(--tone-front) 35%, var(--tone-back));
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
+  }
+}
+
+@utility card {
+  border: var(--studio-card-line) solid
+    color-mix(in srgb, var(--studio-foreground) var(--studio-card-ink), var(--studio-border));
+}
+
+@utility heading {
+  font-family: var(--studio-font-heading);
+  font-weight: var(--studio-heading-weight);
+  letter-spacing: var(--studio-heading-tracking);
+  font-stretch: var(--studio-heading-stretch);
+  text-transform: var(--studio-heading-case);
+}
+
+/* A calm headline has a set size. A bold one grows until its longest word fills the width it has
+   (`--part`), or until it reaches the limit for its length. `sections/headline.ts` picks these. */
+@layer components {
+  .headline {
+    --fit: calc(88cqi * var(--part, 1) / (var(--word) * var(--studio-heading-width)));
+    font-size: calc(
+      var(--calm) * (1 - var(--studio-scale-bold)) +
+        max(1.75rem, min(var(--fit), var(--limit) * var(--grow))) * var(--studio-scale-bold)
+    );
+    line-height: calc(1.25 - 0.28 * var(--studio-scale-bold));
+  }
+  .headline-small {
+    --calm: var(--studio-text-lg);
+    --grow: 0.5;
+  }
+  .headline-regular {
+    --calm: var(--studio-text-xl);
+    --grow: 1;
+  }
+  .headline-large {
+    --calm: clamp(var(--studio-text-xl), 7cqi, var(--studio-text-2xl));
+    --grow: 1.3;
+  }
+  .headline-huge {
+    --calm: clamp(var(--studio-text-2xl), 7cqi, var(--studio-text-3xl));
+    --grow: 1.75;
+  }
+  .word-6 {
+    --word: 6;
+  }
+  .word-9 {
+    --word: 9;
+  }
+  .word-12 {
+    --word: 12;
+  }
+  .word-16 {
+    --word: 16;
+  }
+  .word-24 {
+    --word: 24;
+  }
+  .length-short {
+    --limit: 8rem;
+  }
+  .length-medium {
+    --limit: 6rem;
+  }
+  .length-long {
+    --limit: 4.25rem;
+  }
+  .length-longest {
+    --limit: 3.25rem;
+  }
+  @container (width >= 48rem) {
+    .part-half {
+      --part: 0.5;
+    }
+    .part-most {
+      --part: 0.62;
+    }
+    .part-third {
+      --part: 0.3;
+    }
+  }
+  .item-title {
+    font-size: calc(var(--studio-text-lg) * (1 + 0.3 * var(--studio-scale-bold)));
+  }
+  .statement {
+    font-size: calc(
+      var(--studio-text-xl) * (1 - var(--studio-scale-bold)) +
+        clamp(var(--studio-text-xl), 5cqi, 4rem) * var(--studio-scale-bold)
+    );
+  }
+  .numeral {
+    font-size: clamp(8rem, 24cqi, 18rem);
+    line-height: 0.8;
+  }
+  .measure {
+    max-width: calc(42rem + 60rem * var(--studio-scale-bold));
   }
 }
