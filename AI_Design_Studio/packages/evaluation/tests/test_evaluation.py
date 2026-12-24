@@ -9,11 +9,12 @@ from typing import Any
 import httpx2
 import pytest
 from anthropic import AsyncAnthropic, DefaultAsyncHttpxClient
+from pydantic import ValidationError
 from studio_agents import BRIEF_ANALYST, AgentError, AgentErrorCode, Generation
 from studio_evaluation import cli
 from studio_evaluation.cases import load_cases
 from studio_evaluation.report import render, summarize
-from studio_evaluation.run import Spend, cost_usd, evaluate, largest_call_usd
+from studio_evaluation.run import Evaluation, Spend, cost_usd, evaluate, largest_call_usd
 from studio_evaluation.scoring import CHECKS, page_text, score
 from studio_orchestration import (
     ClaudeGateway,
@@ -223,6 +224,8 @@ async def test_a_live_run_uses_the_official_address_and_saves_its_work(
 
 # Nothing is paid for by accident
 
+KEY = {"ANTHROPIC_API_KEY": "sk-test", "ANTHROPIC_SPEND_LIMIT_USD": "10"}
+
 
 @pytest.fixture
 def never_live(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -249,7 +252,12 @@ def test_the_command_only_shows_a_plan_by_default(
         ({}, ["--live"], "Set ANTHROPIC_API_KEY"),
         ({"ANTHROPIC_API_KEY": " "}, ["--live"], "Set ANTHROPIC_API_KEY"),
         ({"ANTHROPIC_API_KEY": "sk-test", "CI": "true"}, ["--live"], "never run in CI"),
-        ({"ANTHROPIC_API_KEY": "sk-test"}, ["--live", "--max-usd", "0.1"], "at least"),
+        ({"ANTHROPIC_API_KEY": "sk-test"}, ["--live"], "Set a spending limit"),
+        (KEY | {"ANTHROPIC_SPEND_LIMIT_USD": ""}, ["--live"], "Set a spending limit"),
+        (KEY, ["--live", "--max-usd", "0.1"], "at least"),
+        (KEY, ["--live", "--max-usd", "nan"], "at least"),
+        (KEY, ["--live", "--max-usd", "11"], "at most $10.00"),
+        (KEY | {"ANTHROPIC_SPEND_LIMIT_USD": "0.1"}, ["--live"], "at most $0.10"),
         ({"ANTHROPIC_API_KEY": "sk-test"}, ["--live", "--case", "nope"], "Unknown brief"),
         ({"ANTHROPIC_MODEL": "claude-unpriced"}, [], "No price known"),
     ],
@@ -263,6 +271,37 @@ def test_a_live_run_is_refused(
         cli.main(arguments)
     assert reason in str(caught.value)
     assert "sk-test" not in str(caught.value)
+
+
+@pytest.mark.usefixtures("never_live")
+@pytest.mark.parametrize("value", ["0", "-1", "inf", "nan"])
+def test_a_spending_limit_must_be_a_real_amount(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("ANTHROPIC_SPEND_LIMIT_USD", value)
+    with pytest.raises(ValidationError, match="anthropic_spend_limit_usd"):
+        cli.main(["--live"])
+
+
+@pytest.mark.usefixtures("never_live")
+@pytest.mark.parametrize(
+    ("account_limit", "arguments", "expected"),
+    [("10", [], 5), ("3", [], 3), ("10", ["--max-usd", "8"], 8)],
+)
+def test_a_run_never_gets_more_than_the_limit_at_anthropic(
+    monkeypatch: pytest.MonkeyPatch, account_limit: str, arguments: list[str], expected: float
+) -> None:
+    given: list[float] = []
+
+    async def record(_cases: object, model: str, _key: str, limit_usd: float) -> Evaluation:
+        given.append(limit_usd)
+        return Evaluation(model=model, prompt_ref="p@v1", results=[])
+
+    monkeypatch.setattr(cli, "_run_live", record)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setenv("ANTHROPIC_SPEND_LIMIT_USD", account_limit)
+    cli.main(["--live", *arguments])
+    assert given == [expected]
 
 
 async def test_a_test_that_forgets_to_fake_claude_reaches_nothing() -> None:

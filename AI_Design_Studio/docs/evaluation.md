@@ -29,7 +29,12 @@ uv run studio-eval --live --case pt-bakery      # one brief, to see that the key
 uv run studio-eval --live                       # all twenty
 ```
 
-The key comes from `apps/worker/.env`. The run stops before a call that could pass `--max-usd`, which is $5 unless you change it. Set a spending limit on the key at Anthropic as well: that is the only limit that does not depend on our code.
+A live run needs two lines in `apps/worker/.env`, and is refused without either:
+
+- `ANTHROPIC_API_KEY`, the key;
+- `ANTHROPIC_SPEND_LIMIT_USD`, the spending limit you set at Anthropic. Set it there first: it is the only limit that does not depend on our code. The command cannot look it up, so this line is your confirmation that it exists.
+
+The run stops before a call that could pass its own limit. That limit is $5, or less when your limit at Anthropic is lower. `--max-usd` changes it, but never above your limit at Anthropic.
 
 Results go to `evaluation-results/`, which git ignores. `review.md` shows each submission beside its brief, with a table for your scores. `results.json` has the same data, with cost and time.
 

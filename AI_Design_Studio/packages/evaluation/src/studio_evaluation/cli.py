@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from anthropic import AsyncAnthropic
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from studio_agents import BRIEF_ANALYST
 from studio_orchestration import ClaudeGateway
@@ -21,23 +21,31 @@ from studio_evaluation.run import PRICES, Evaluation, Spend, evaluate, largest_c
 RESULTS = Path("evaluation-results")
 # A guess until the first live run: 6,000 tokens in and 6,000 out.
 _ASSUMED_TOKENS = 6_000
+_DEFAULT_LIMIT_USD = 5.0
 
 
 class EvaluationSettings(BaseSettings):
     """The worker's own file, so the key stays in one place."""
 
     model_config = SettingsConfigDict(
-        env_file="apps/worker/.env", extra="ignore", hide_input_in_errors=True
+        env_file="apps/worker/.env",
+        env_ignore_empty=True,
+        extra="ignore",
+        hide_input_in_errors=True,
     )
 
     anthropic_api_key: SecretStr = SecretStr("")
     anthropic_model: str = "claude-opus-5-6"
+    # The owner's statement of the limit set at Anthropic. Our code cannot look it up.
+    anthropic_spend_limit_usd: float | None = Field(default=None, gt=0, allow_inf_nan=False)
 
 
 def main(arguments: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="studio-eval", description=__doc__)
     parser.add_argument("--live", action="store_true", help="call Claude and spend money")
-    parser.add_argument("--max-usd", type=float, default=5.0, help="money limit (default: 5)")
+    parser.add_argument(
+        "--max-usd", type=float, help="money limit for this run (default: 5, or less)"
+    )
     parser.add_argument("--case", action="append", metavar="ID", help="run only this brief")
     options = parser.parse_args(arguments)
 
@@ -50,11 +58,16 @@ def main(arguments: Sequence[str] | None = None) -> None:
     if (price := PRICES.get(settings.anthropic_model)) is None:
         sys.exit(f"No price known for {settings.anthropic_model}. Add it to PRICES in run.py.")
 
+    account_limit = settings.anthropic_spend_limit_usd
+    limit = options.max_usd
+    if limit is None:
+        limit = min(_DEFAULT_LIMIT_USD, account_limit or _DEFAULT_LIMIT_USD)
+
     expected = len(cases) * _ASSUMED_TOKENS * (price.input + price.output) / 1_000_000
     print(
         f"{len(cases)} briefs, {settings.anthropic_model}, prompt {BRIEF_ANALYST.prompt.ref}.\n"
         f"Estimated cost: ${expected:.2f}, or up to twice that if every answer needs a "
-        f"correction.\nLimit: ${options.max_usd:.2f}."
+        f"correction.\nLimit: ${limit:.2f}."
     )
     if not options.live:
         print("Nothing was sent. Add --live to call Claude.")
@@ -64,11 +77,18 @@ def main(arguments: Sequence[str] | None = None) -> None:
     key = settings.anthropic_api_key.get_secret_value().strip()
     if not key:
         sys.exit("Set ANTHROPIC_API_KEY in apps/worker/.env first.")
-    if options.max_usd < largest_call_usd():
+    if account_limit is None:
         sys.exit(
-            f"--max-usd must be at least {largest_call_usd():.2f}, the most one call can cost."
+            "Set a spending limit at Anthropic, then write the same amount in "
+            "ANTHROPIC_SPEND_LIMIT_USD in apps/worker/.env."
         )
-    evaluation = asyncio.run(_run_live(cases, settings.anthropic_model, key, options.max_usd))
+    # Written so that "nan", which is never less than anything, is refused too.
+    if not largest_call_usd() <= limit <= account_limit:
+        sys.exit(
+            f"The limit for this run must be at least ${largest_call_usd():.2f}, the most one "
+            f"call can cost, and at most ${account_limit:.2f}, your limit at Anthropic."
+        )
+    evaluation = asyncio.run(_run_live(cases, settings.anthropic_model, key, limit))
     if evaluation.stopped:
         sys.exit(1)
 
