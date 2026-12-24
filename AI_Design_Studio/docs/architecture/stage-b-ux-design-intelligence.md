@@ -73,26 +73,31 @@ The ResearchSynthesizer is not an autonomous web crawler in Stage B. It organise
 ## Delivery slices
 
 ### B1 — Contracts and research dossier
+
 - Add typed schemas for evidence items, research dossier, UX strategy, and traceability references.
 - Add deterministic validation for evidence provenance, unsupported claims, and goal/need coverage.
 - Add fixtures in Portuguese and English.
 
 ### B2 — Agent definitions and local provider
+
 - Add Site Strategist and Research Synthesizer definitions.
 - Add deterministic fixture provider implementing the existing `StructuredLLM` protocol.
 - Add versioned prompts and unit tests; do not add provider network calls.
 
 ### B3 — Multi-stage workflow
+
 - Extend the LangGraph workflow with one persisted approval gate per artifact.
 - Add Copywriter, Art Director and UI Designer stages.
 - Preserve idempotency, revision limits, immutable artifacts, tenant isolation, and safe checkpoint state.
 
 ### B4 — Design-system components and preview
+
 - Extend the registered component library with the initial landing-page sections.
 - Add typed layout contracts and strict component/property validation.
 - Render responsive previews from approved contracts only.
 
 ### B5 — Product controls and verification
+
 - Add cancellation and visible stage/progress state where missing.
 - Ensure budget controls are fail-closed but remain inert in local fixture mode.
 - Run the full Python, web, browser, database-isolation, type, lint, and build checks.

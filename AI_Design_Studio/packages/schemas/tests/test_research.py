@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
-
 from studio_schemas.research import (
     EvidenceItem,
     EvidenceSourceType,
@@ -159,3 +159,13 @@ def test_strategy_validates_traceability_and_full_coverage() -> None:
 def test_dossier_supports_portuguese_and_english_language_tags() -> None:
     assert dossier("pt-PT").language == "pt-PT"
     assert dossier("en").language == "en"
+
+
+@pytest.mark.parametrize(
+    ("name", "language"), [("research-pt.json", "pt-PT"), ("research-en.json", "en")]
+)
+def test_fixture_is_a_valid_dossier(name: str, language: str) -> None:
+    text = (Path(__file__).parent / "fixtures" / name).read_text("utf-8")
+    result = ResearchDossier.model_validate_json(text)
+    assert result.language == language
+    assert result.evidence and result.findings and result.assumptions and result.open_questions
