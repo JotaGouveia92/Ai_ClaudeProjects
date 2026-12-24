@@ -153,10 +153,10 @@ LangGraph [runs a paused step again from its start](https://docs.langchain.com/o
 
 ```python
 class StudioState(TypedDict):
-    stage: str               # the current stage, such as "copy"
-    revision: int            # 1 to 3, counted per stage
+    stage: str  # the current stage, such as "copy"
+    revision: int  # 1 to 3, counted per stage
     draft_id: NotRequired[str]
-    inputs: dict[str, str]   # kind of work -> approved version id
+    inputs: dict[str, str]  # kind of work -> approved version id
     outcome: NotRequired[str]
 ```
 
