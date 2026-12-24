@@ -1,0 +1,33 @@
+{
+  "language": "pt-PT",
+  "project_context": "Website para comparar planos de apoio técnico.",
+  "business_goals": ["Aumentar pedidos de contacto qualificados"],
+  "audience_needs": ["Comparar planos e perceber o apoio incluído"],
+  "evidence": [
+    {
+      "id": "entrevista-01",
+      "source_type": "user_provided",
+      "source_label": "Notas de entrevista fornecidas pelo cliente",
+      "captured_at": "2026-12-24T10:00:00Z",
+      "claim": "As pessoas precisam de comparar claramente os planos.",
+      "excerpt": "Não consigo perceber qual dos planos inclui apoio.",
+      "confidence": 0.8
+    }
+  ],
+  "findings": [
+    {
+      "id": "necessidade-comparacao",
+      "statement": "A comparação dos planos deve ser mais clara.",
+      "evidence_ids": ["entrevista-01"]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "trafego-mobile",
+      "statement": "Uma parte significativa das visitas poderá vir de telemóvel.",
+      "reason": "O cliente referiu essa possibilidade, mas não forneceu analytics.",
+      "validation_question": "Podem ser partilhados dados de analytics?"
+    }
+  ],
+  "open_questions": ["Existem dados atuais de conversão?"]
+}
