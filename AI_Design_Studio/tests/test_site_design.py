@@ -16,13 +16,21 @@ from test_run_lifecycle import SUBMISSION, Harness, studio  # noqa: F401
 
 pytestmark = pytest.mark.db
 
-STAGES = ["creative_brief", "research_dossier", "ux_strategy", "page_copy", "visual_direction"]
+STAGES = [
+    "creative_brief",
+    "research_dossier",
+    "ux_strategy",
+    "page_copy",
+    "visual_direction",
+    "page_layout",
+]
 AGENTS = [
     "brief_analyst",
     "research_synthesizer",
     "site_strategist",
     "copywriter",
     "art_director",
+    "ui_designer",
 ]
 INTERVIEW = "I waited 3 days for an answer. MARKER-MATERIAL."
 
@@ -142,7 +150,7 @@ async def test_a_new_direction_starts_from_the_last_one_and_the_approved_copy(
 ) -> None:
     run = await guided.start()
     await guided.work()
-    for _ in STAGES[1:]:
+    for _ in STAGES[1:5]:
         await guided.approve(run)
     copy = await guided.one("page_copy")
     await guided.harness.decide(run["id"], "rejected", "Less orange")
@@ -153,6 +161,23 @@ async def test_a_new_direction_starts_from_the_last_one_and_the_approved_copy(
     direction = await guided.one("visual_direction")
     assert (direction["version"], direction["status"]) == (2, "draft")
     assert await guided.one("page_copy") == copy
+
+
+async def test_a_new_layout_starts_from_the_last_one_and_the_approved_look(guided: Guided) -> None:
+    run = await guided.start()
+    await guided.work()
+    for _ in STAGES[1:]:
+        await guided.approve(run)
+    direction, first = await guided.one("visual_direction"), await guided.one("page_layout")
+    await guided.harness.decide(run["id"], "rejected", "Prices first")
+    await guided.work()
+    agent, asked = guided.llm.asked[-1]
+    assert (agent, asked["reviewer_feedback"]) == ("ui_designer", "Prices first")
+    assert asked["previous_layout"] == first["content"]
+    assert asked["direction"] == direction["content"]
+    layout = await guided.one("page_layout")
+    assert (layout["version"], layout["status"]) == (2, "draft")
+    assert await guided.one("visual_direction") == direction
 
 
 async def test_each_stage_has_three_versions_at_most(guided: Guided) -> None:
@@ -358,6 +383,14 @@ DIRECTION: dict[str, object] = {
         "radius": {"sm": 0, "md": 0, "lg": 0},
     },
 }
+LAYOUT: dict[str, object] = {
+    "concept": "c",
+    "brand": "b",
+    "header": "header.inline",
+    "sections": [{"section_id": "hero", "block": "hero.centred", "reason": "r"}],
+    "footer": "footer.line",
+    "action_section_id": "hero",
+}
 
 
 async def test_no_stage_is_stored_without_the_approval_before_it(
@@ -380,6 +413,8 @@ async def test_no_stage_is_stored_without_the_approval_before_it(
         await add(worker_db, tenant, ArtifactKind.PAGE_COPY, [tenant.artifact], PAGE_COPY)
     with pytest.raises(errors.CheckViolation, match="needs the approved work"):
         await add(worker_db, tenant, ArtifactKind.VISUAL_DIRECTION, [tenant.artifact], DIRECTION)
+    with pytest.raises(errors.CheckViolation, match="needs the approved work"):
+        await add(worker_db, tenant, ArtifactKind.PAGE_LAYOUT, [tenant.artifact], LAYOUT)
 
 
 async def test_the_worker_cannot_approve_anything(worker_db: Database, new_tenant: Any) -> None:

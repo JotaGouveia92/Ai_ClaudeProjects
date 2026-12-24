@@ -315,13 +315,13 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatus: "pending" | "approved" | "rejected";
-        Artifact: components["schemas"]["BriefArtifact"] | components["schemas"]["DossierArtifact"] | components["schemas"]["StrategyArtifact"] | components["schemas"]["CopyArtifact"] | components["schemas"]["DirectionArtifact"];
+        Artifact: components["schemas"]["BriefArtifact"] | components["schemas"]["DossierArtifact"] | components["schemas"]["StrategyArtifact"] | components["schemas"]["CopyArtifact"] | components["schemas"]["DirectionArtifact"] | components["schemas"]["LayoutArtifact"];
         /**
          * ArtifactKind
          * @description In the order the studio works. Each stage builds on the approved ones before it.
          * @enum {string}
          */
-        ArtifactKind: "creative_brief" | "research_dossier" | "ux_strategy" | "page_copy" | "visual_direction";
+        ArtifactKind: "creative_brief" | "research_dossier" | "ux_strategy" | "page_copy" | "visual_direction" | "page_layout";
         /**
          * ArtifactRecovery
          * @description Audit record. `performed_by` is empty only when an operator used a backup.
@@ -651,6 +651,16 @@ export interface components {
          * @enum {string}
          */
         FontFamily: "instrument_sans" | "system_sans" | "system_serif";
+        /**
+         * FooterBlock
+         * @enum {string}
+         */
+        FooterBlock: "footer.line" | "footer.columns";
+        /**
+         * HeaderBlock
+         * @enum {string}
+         */
+        HeaderBlock: "header.inline" | "header.centred";
         HexColor: string;
         /** JourneyStep */
         JourneyStep: {
@@ -658,6 +668,59 @@ export interface components {
             visitor_goal: components["schemas"]["MediumText"];
             /** Section Ids */
             section_ids: components["schemas"]["Slug"][];
+        };
+        /** LayoutArtifact */
+        LayoutArtifact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Version */
+            version: number;
+            status: components["schemas"]["ArtifactStatus"];
+            /** Model */
+            model: string;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sources */
+            sources: components["schemas"]["ArtifactSource"][];
+            /** Outdated */
+            outdated: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "page_layout";
+            content: components["schemas"]["PageLayout"];
+            /**
+             * Simulated
+             * @description Written by the free local provider, not by a real model.
+             */
+            readonly simulated: boolean;
+        };
+        /** LayoutSection */
+        LayoutSection: {
+            section_id: components["schemas"]["Slug"];
+            block: components["schemas"]["SectionBlock"];
+            /** Pictures */
+            pictures?: components["schemas"]["ShortText"][];
+            reason: components["schemas"]["MediumText"];
         };
         LongText: string;
         /** MaterialCreate */
@@ -710,6 +773,21 @@ export interface components {
             page_description: string;
             /** Sections */
             sections: components["schemas"]["SectionCopy"][];
+            /** Open Questions */
+            open_questions?: components["schemas"]["MediumText"][];
+        };
+        /**
+         * PageLayout
+         * @description Output of the UI designer. It chooses and arranges, and holds none of the page's words.
+         */
+        PageLayout: {
+            concept: components["schemas"]["MediumText"];
+            brand: components["schemas"]["ShortText"];
+            header: components["schemas"]["HeaderBlock"];
+            /** Sections */
+            sections: components["schemas"]["LayoutSection"][];
+            footer: components["schemas"]["FooterBlock"];
+            action_section_id: components["schemas"]["Slug"];
             /** Open Questions */
             open_questions?: components["schemas"]["MediumText"][];
         };
@@ -941,6 +1019,12 @@ export interface components {
          * @enum {string}
          */
         RunStatus: "queued" | "running" | "awaiting_approval" | "succeeded" | "failed";
+        /**
+         * SectionBlock
+         * @description A section of the template and one of its versions, as named in the design system.
+         * @enum {string}
+         */
+        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "offer.cards" | "offer.rows" | "offer.pictures" | "steps.columns" | "steps.path" | "about.portrait" | "about.statement" | "proof.cards" | "proof.single" | "gallery.grid" | "gallery.feature" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
         /** SectionCopy */
         SectionCopy: {
             section_id: components["schemas"]["Slug"];

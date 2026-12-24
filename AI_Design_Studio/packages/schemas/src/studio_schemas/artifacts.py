@@ -10,6 +10,7 @@ from pydantic import Field, TypeAdapter, computed_field
 from studio_schemas.base import Contract, MediumText, ShortText
 from studio_schemas.copy import PageCopy
 from studio_schemas.direction import VisualDirection
+from studio_schemas.layout import PageLayout
 from studio_schemas.research import ResearchDossier, UXStrategy
 
 SIMULATED_MODEL = "local-deterministic"
@@ -59,6 +60,7 @@ class ArtifactKind(StrEnum):
     UX_STRATEGY = "ux_strategy"
     PAGE_COPY = "page_copy"
     VISUAL_DIRECTION = "visual_direction"
+    PAGE_LAYOUT = "page_layout"
 
 
 class ArtifactStatus(StrEnum):
@@ -120,8 +122,18 @@ class DirectionArtifact(_ArtifactRecord):
     content: VisualDirection
 
 
+class LayoutArtifact(_ArtifactRecord):
+    kind: Literal[ArtifactKind.PAGE_LAYOUT]
+    content: PageLayout
+
+
 type Artifact = Annotated[
-    BriefArtifact | DossierArtifact | StrategyArtifact | CopyArtifact | DirectionArtifact,
+    BriefArtifact
+    | DossierArtifact
+    | StrategyArtifact
+    | CopyArtifact
+    | DirectionArtifact
+    | LayoutArtifact,
     Field(discriminator="kind"),
 ]
 _artifact: TypeAdapter[Artifact] = TypeAdapter(Artifact)

@@ -11,6 +11,7 @@ export type ArtifactRecovery = Schemas["ArtifactRecovery"];
 export type CreativeBrief = Schemas["CreativeBrief"];
 export type Organization = Schemas["Organization"];
 export type PageCopy = Schemas["PageCopy"];
+export type PageLayout = Schemas["PageLayout"];
 export type Problem = Schemas["Problem"];
 export type Project = Schemas["Project"];
 export type ProjectMaterial = Schemas["ProjectMaterial"];

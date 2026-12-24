@@ -54,14 +54,11 @@ async function addMaterial(page: Page, label: string, content: string): Promise<
   await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
 }
 
-/** Every section in both themes and three widths: nothing cut off, all of it usable by keyboard. */
-async function checkDesignSystem(page: Page): Promise<void> {
-  const studio = await page.locator("body").evaluate((e) => getComputedStyle(e).backgroundColor);
-  await page.getByRole("link", { name: "See every section of the design system" }).click();
-  await expect(page.getByRole("heading", { name: "Design system", level: 1 })).toBeVisible();
+/** The frames that hold a client's look, in both themes and three widths: nothing is cut off. */
+async function checkWidths(page: Page): Promise<void> {
   const frames = page.locator("[data-client-theme]");
-  await expect(frames).toHaveCount(25);
-
+  const background = (e: Element) => getComputedStyle(e).backgroundColor;
+  const studio = await page.locator("body").evaluate(background);
   for (const theme of ["Light", "Dark"]) {
     await page.getByRole("link", { name: theme, exact: true }).click();
     await expect(frames.first()).toHaveAttribute("data-theme", theme.toLowerCase());
@@ -78,10 +75,36 @@ async function checkDesignSystem(page: Page): Promise<void> {
       );
       expect(cut, `${theme} ${width}`).toEqual([]);
     }
-    const background = (e: Element) => getComputedStyle(e).backgroundColor;
     expect(await frames.first().evaluate(background)).not.toBe(studio);
     expect(await page.locator("body").evaluate(background)).toBe(studio);
   }
+}
+
+/** The whole page: approved words, every width, and links that stay on it. */
+async function checkPreview(page: Page, copy: string): Promise<void> {
+  await page.getByRole("link", { name: "Preview on phone, tablet and desktop" }).click();
+  await expect(page.getByRole("heading", { name: "Page preview", level: 1 })).toBeVisible();
+  const frame = page.locator("[data-client-theme]");
+  await expect(frame).toHaveCount(1);
+  await expect(frame.getByRole("heading", { name: "Padaria Sol" })).toBeVisible();
+  await expect(frame.getByText(copy)).toBeVisible();
+  await checkWidths(page);
+  const lost = await frame.evaluate((e) =>
+    [...e.querySelectorAll("a")]
+      .map((a) => a.getAttribute("href")!)
+      .filter((href) => !href.startsWith("#") || !document.getElementById(href.slice(1))),
+  );
+  expect(lost).toEqual([]);
+}
+
+/** Every section of the template, with all of it usable by keyboard. */
+async function checkDesignSystem(page: Page): Promise<void> {
+  await page.getByRole("link", { name: "See every section of the design system" }).click();
+  await expect(page.getByRole("heading", { name: "Design system", level: 1 })).toBeVisible();
+  const frames = page.locator("[data-client-theme]");
+  await expect(frames).toHaveCount(25);
+
+  await checkWidths(page);
 
   // Start on the link before the first section, so that every focus below comes from the keyboard.
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link").last().focus();
@@ -133,12 +156,12 @@ for (const { code, deadline, pending, section, copy, concept } of languages) {
     await expect(page.getByRole("heading", { name: "Creative brief, version 1" })).toBeVisible();
     await expect(page.getByText("Simulated content")).toBeVisible();
     await expect(page.getByText(deadline)).toBeVisible();
-    await expect(stages).toContainText(["Your turn", ...Array(4).fill("Not started")]);
+    await expect(stages).toContainText(["Your turn", ...Array(5).fill("Not started")]);
     await page.getByRole("button", { name: "Approve brief version 1" }).click();
 
     await expect(page.getByRole("heading", { name: "Research, version 1" })).toBeVisible();
     await expect(page.getByText("“I queue every Saturday.”")).toBeVisible();
-    await expect(stages).toContainText(["Approved", "Your turn", ...Array(3).fill("Not started")]);
+    await expect(stages).toContainText(["Approved", "Your turn", ...Array(4).fill("Not started")]);
     await page.getByLabel("What should change").fill("Look at mornings too");
     await page.getByRole("button", { name: "Request a new version" }).click();
     await expect(page.getByRole("heading", { name: "Research, version 2" })).toBeVisible();
@@ -159,15 +182,24 @@ for (const { code, deadline, pending, section, copy, concept } of languages) {
     // The sample shows the approved words in both themes.
     await expect(page.locator("figure").getByText(copy)).toHaveCount(2);
     await page.getByRole("button", { name: "Approve visual direction version 1" }).click();
-    await expect(page.getByText("Visual direction approved")).toBeVisible();
-    await expect(stages).toContainText(Array(5).fill("Approved"));
+
+    await expect(page.getByRole("heading", { name: "Page layout, version 1" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Approve page layout version 1" })).toBeVisible();
+    await checkPreview(page, copy);
+    const preview = page.url();
+    await page.goto(project);
+    await page.getByRole("button", { name: "Approve page layout version 1" }).click();
+    await expect(page.getByText("Page layout approved")).toBeVisible();
+    await expect(stages).toContainText(Array(6).fill("Approved"));
     await expect(page.getByRole("button", { name: "Write the brief" })).toBeHidden();
     await expect(page.getByRole("button", { name: "Add material" })).toBeHidden();
 
+    await page.locator("summary", { hasText: "Visual direction, version 1" }).click();
     await checkDesignSystem(page);
 
     const outsider = await signIn(browser);
-    for (const address of [project, page.url(), page.url().replace("design-system", "theme")]) {
+    const theme = page.url().replace("design-system", "theme");
+    for (const address of [project, preview, page.url(), theme]) {
       expect((await page.request.get(address)).status()).toBe(200);
       expect((await outsider.request.get(address)).status()).toBe(404);
     }

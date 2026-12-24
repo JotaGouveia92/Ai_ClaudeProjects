@@ -9,17 +9,20 @@ from studio_agents import (
     COPYWRITER,
     RESEARCH_SYNTHESIZER,
     SITE_STRATEGIST,
+    UI_DESIGNER,
     ArtDirectorInput,
     BriefAnalystInput,
     CopywriterInput,
     ResearchSynthesizerInput,
     SiteStrategistInput,
+    UIDesignerInput,
     execute,
 )
 from studio_orchestration.providers import LOCAL_MODEL, LocalProvider, NoLocalAnswerError
 from studio_schemas import (
     CreativeBrief,
     PageCopy,
+    PageLayout,
     ProjectBrief,
     ResearchDossier,
     SuppliedMaterial,
@@ -188,7 +191,7 @@ async def test_the_brief_survives_markup_and_the_longest_texts() -> None:
 async def test_an_agent_without_a_local_answer_fails_instead_of_calling_anyone() -> None:
     with pytest.raises(NoLocalAnswerError):
         await LocalProvider().generate(
-            agent="ui_designer",
+            agent="developer",
             prompt=BRIEF_ANALYST.prompt,
             user_content="{}",
             output_model=CreativeBrief,
@@ -242,3 +245,45 @@ async def test_copy_and_direction_take_the_largest_plan_and_report_feedback() ->
     assert len(page_copy.sections) == 12
     for questions in (page_copy.open_questions, direction.open_questions):
         assert any("Warmer" in question for question in questions)
+
+
+async def page(
+    language: str, brief: dict[str, Any], feedback: str | None = None
+) -> tuple[PageCopy, PageLayout]:
+    dossier, strategy = await design(language, brief)
+    page_copy, direction = await words_and_look(language, brief)
+    given = UIDesignerInput(
+        brief=CreativeBrief.model_validate(brief),
+        dossier=dossier,
+        strategy=strategy,
+        page_copy=page_copy,
+        direction=direction,
+        reviewer_feedback=feedback,
+    )
+    return page_copy, (await execute(UI_DESIGNER, given, LocalProvider())).output
+
+
+@pytest.mark.parametrize("language", ["en", "pt-PT"])
+async def test_a_whole_brief_becomes_a_page_with_different_sections(language: str) -> None:
+    submission = ProjectBrief(
+        business_name="Oficina Norte",
+        description="A repair shop for bicycles",
+        goal="Bookings",
+        language=language,
+    )
+    given = BriefAnalystInput(submission=submission)
+    brief = (await execute(BRIEF_ANALYST, given, LocalProvider())).output.model_dump()
+    page_copy, layout = await page(language, brief)
+    assert layout.brand == "Oficina Norte"
+    kinds = [section.block.section for section in layout.sections]
+    assert len(set(kinds)) == len(kinds) == len(page_copy.sections)
+    assert (kinds[0], kinds[-1]) == ("hero", "contact")
+    pictures = [picture for section in layout.sections for picture in section.pictures]
+    assert len(set(pictures)) == len(pictures)
+    assert await page(language, brief) == (page_copy, layout)
+
+
+async def test_a_layout_takes_the_largest_plan_and_reports_feedback() -> None:
+    page_copy, layout = await page("en", LARGEST, feedback="Prices first")
+    assert len(layout.sections) == len(page_copy.sections) == 12
+    assert any("Prices first" in question for question in layout.open_questions)

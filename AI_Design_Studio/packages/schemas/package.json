@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./ts/index.ts"
+    ".": "./ts/index.ts",
+    "./section-catalog": "./section-catalog.json"
   },
   "scripts": {
     "generate": "openapi-typescript openapi.json -o ts/api.gen.ts",

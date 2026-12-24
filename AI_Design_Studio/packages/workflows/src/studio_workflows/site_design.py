@@ -18,12 +18,14 @@ from studio_agents import (
     COPYWRITER,
     RESEARCH_SYNTHESIZER,
     SITE_STRATEGIST,
+    UI_DESIGNER,
     AgentSpec,
     ArtDirectorInput,
     BriefAnalystInput,
     CopywriterInput,
     ResearchSynthesizerInput,
     SiteStrategistInput,
+    UIDesignerInput,
     execute,
 )
 from studio_schemas import (
@@ -31,6 +33,7 @@ from studio_schemas import (
     Contract,
     CreativeBrief,
     PageCopy,
+    PageLayout,
     ResearchDossier,
     UXStrategy,
     VisualDirection,
@@ -49,6 +52,7 @@ DOSSIER = ArtifactKind.RESEARCH_DOSSIER
 STRATEGY = ArtifactKind.UX_STRATEGY
 COPY = ArtifactKind.PAGE_COPY
 DIRECTION = ArtifactKind.VISUAL_DIRECTION
+LAYOUT = ArtifactKind.PAGE_LAYOUT
 
 
 class MissingApprovalError(Exception):
@@ -83,7 +87,7 @@ class _Draft:
 
 async def _run[
     InT: Contract,
-    OutT: (CreativeBrief, ResearchDossier, UXStrategy, PageCopy, VisualDirection),
+    OutT: (CreativeBrief, ResearchDossier, UXStrategy, PageCopy, VisualDirection, PageLayout),
 ](spec: AgentSpec[InT, OutT], given: InT, ctx: WorkflowContext) -> _Draft:
     result = await execute(spec, given, ctx.llm)
     return _Draft(result.output, result.model, spec.prompt.ref)
@@ -148,6 +152,20 @@ async def _write_direction(req: _Request) -> _Draft:
     return await _run(ART_DIRECTOR, given, req.ctx)
 
 
+async def _write_layout(req: _Request) -> _Draft:
+    load = req.ctx.services
+    given = UIDesignerInput(
+        brief=await load.load_brief(req.approved[BRIEF]),
+        dossier=await load.load_dossier(req.approved[DOSSIER]),
+        strategy=await load.load_strategy(req.approved[STRATEGY]),
+        page_copy=await load.load_copy(req.approved[COPY]),
+        direction=await load.load_direction(req.approved[DIRECTION]),
+        previous_layout=await load.load_layout(req.previous) if req.previous else None,
+        reviewer_feedback=req.feedback,
+    )
+    return await _run(UI_DESIGNER, given, req.ctx)
+
+
 @dataclass(frozen=True, slots=True)
 class _Stage:
     name: str
@@ -163,6 +181,7 @@ _STAGES = (
     _Stage("strategy", STRATEGY, (BRIEF, DOSSIER), _write_strategy),
     _Stage("copy", COPY, (BRIEF, DOSSIER, STRATEGY), _write_copy),
     _Stage("direction", DIRECTION, (BRIEF, DOSSIER, STRATEGY, COPY), _write_direction),
+    _Stage("layout", LAYOUT, (BRIEF, DOSSIER, STRATEGY, COPY, DIRECTION), _write_layout),
 )
 
 

@@ -58,7 +58,7 @@ Tables live in a `studio` schema that Supabase's Data API does not expose, and i
 
 ## The guided steps
 
-A run goes through five specialists: creative brief, research, page plan, page copy, visual direction. Each stage checks that the work it builds on is approved, generates one version, and waits for a person, up to three versions. The database refuses a deliverable whose approved sources are missing, records what each one was made from, and later work is marked out of date when a source gets a newer approved version. See [ADR 0011](adr/0011-guided-steps.md) and, for the last two, [ADR 0012](adr/0012-copy-and-visual-direction.md).
+A run goes through six specialists: creative brief, research, page plan, page copy, visual direction, page layout. Each stage checks that the work it builds on is approved, generates one version, and waits for a person, up to three versions. The database refuses a deliverable whose approved sources are missing, records what each one was made from, and later work is marked out of date when a source gets a newer approved version. See [ADR 0011](adr/0011-guided-steps.md) [ADR 0012](adr/0012-copy-and-visual-direction.md) for copy and direction, and [ADR 0014](adr/0014-page-layout.md) for the layout.
 
 An approved visual direction fills the design system template with one client's values. The web app serves them as a stylesheet that reaches only elements marked with that version's id, so no client affects another or the studio. See [ADR 0013](adr/0013-client-design-systems.md).
 

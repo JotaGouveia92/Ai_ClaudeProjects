@@ -27,7 +27,9 @@ from studio_schemas import (
     DirectionArtifact,
     DossierArtifact,
     EvidenceSourceType,
+    LayoutArtifact,
     PageCopy,
+    PageLayout,
     ProjectBrief,
     ResearchDossier,
     Run,
@@ -112,6 +114,9 @@ class RunServices:
 
     async def load_direction(self, artifact_id: UUID) -> VisualDirection:
         return (await self._load(artifact_id, DirectionArtifact)).content
+
+    async def load_layout(self, artifact_id: UUID) -> PageLayout:
+        return (await self._load(artifact_id, LayoutArtifact)).content
 
     async def load_materials(self) -> list[SuppliedMaterial]:
         async with self._db.transaction(self._scope) as conn:

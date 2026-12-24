@@ -17,6 +17,7 @@ from studio_agents import (
     COPYWRITER,
     RESEARCH_SYNTHESIZER,
     SITE_STRATEGIST,
+    UI_DESIGNER,
     AgentSpec,
     ArtDirectorInput,
     BriefAnalystInput,
@@ -25,6 +26,7 @@ from studio_agents import (
     Generation,
     ResearchSynthesizerInput,
     SiteStrategistInput,
+    UIDesignerInput,
     has_placeholder,
 )
 from studio_prompts import Prompt
@@ -32,20 +34,26 @@ from studio_schemas import (
     SIMULATED_MODEL,
     AudienceSegment,
     Contract,
+    CopyItem,
     CornerRadius,
     CreativeBrief,
     Density,
     DesignPrinciple,
     EvidenceItem,
     FontFamily,
+    FooterBlock,
+    HeaderBlock,
     JourneyStep,
+    LayoutSection,
     NavigationLink,
     PageCopy,
+    PageLayout,
     PageSection,
     ProjectTokens,
     ResearchAssumption,
     ResearchDossier,
     ResearchFinding,
+    SectionBlock,
     SectionCopy,
     StrategySection,
     TextSizes,
@@ -100,6 +108,8 @@ class _Phrases:
     ask_proof: str
     bodies: tuple[str, ...]
     other_body: str
+    # For the section in the same place, or none.
+    items: tuple[tuple[tuple[str, str], ...], ...]
     concept: str
     mood: tuple[str, ...]
     principles: tuple[tuple[str, str], ...]
@@ -117,6 +127,9 @@ class _Phrases:
     steps: tuple[tuple[str, str], ...]
     access_title: str
     access: str
+    page_concept: str
+    layout_reasons: Mapping[str, str]
+    ask_destination: str
 
 
 _EN = _Phrases(
@@ -144,6 +157,21 @@ _EN = _Phrases(
         "Tell us what you need. We will take it from there.",
     ),
     other_body="Find out more about this part of our work.",
+    items=(
+        (),
+        (
+            ("Tell us what you need", "Say it in your own words. A few lines are enough."),
+            ("See what fits", "We explain the options before you decide anything."),
+            ("Choose when to start", "Go ahead when the timing is right for you."),
+        ),
+        (),
+        (
+            ("How do I get started?", "Use the button on this page and say what you need."),
+            ("Do I have to decide now?", "No. Read everything first and come back when you like."),
+            ("What should I have ready?", "A short description of what you are looking for."),
+        ),
+        (),
+    ),
     concept="A calm page where one strong colour always means the same thing: act here.",
     mood=("Calm", "Direct", "Welcoming"),
     principles=(
@@ -172,6 +200,16 @@ _EN = _Phrases(
     ),
     access_title="Readable by everyone",
     access="Keep one heading order, visible focus and a single column on small screens.",
+    page_concept="The page says what is offered, answers doubts and ends with one clear action.",
+    layout_reasons={
+        "hero": "It says who the business is and shows the button at once.",
+        "offer": "It keeps the parts of the offer side by side, easy to compare.",
+        "steps": "It shows in which order things happen.",
+        "about": "It gives one idea room of its own, between busier sections.",
+        "questions": "It lets visitors find their own question quickly.",
+        "contact": "It closes the page with the same action it opened with.",
+    },
+    ask_destination="Where should the final button lead: a form, a phone number or an email?",
 )
 _PT = _Phrases(
     no_description="O cliente descreveu o negócio.",
@@ -198,6 +236,21 @@ _PT = _Phrases(
         "Diga-nos do que precisa. Nós tratamos do resto.",
     ),
     other_body="Saiba mais sobre esta parte do nosso trabalho.",
+    items=(
+        (),
+        (
+            ("Diga-nos do que precisa", "Por palavras suas. Bastam algumas linhas."),
+            ("Veja o que se adequa", "Explicamos as opções antes de qualquer decisão."),
+            ("Escolha quando começar", "Avance quando for a altura certa para si."),
+        ),
+        (),
+        (
+            ("Como posso começar?", "Use o botão desta página e diga do que precisa."),
+            ("Tenho de decidir já?", "Não. Leia tudo com calma e volte quando quiser."),
+            ("O que devo ter preparado?", "Uma descrição breve do que procura."),
+        ),
+        (),
+    ),
     concept="Uma página calma, onde uma só cor forte quer dizer sempre o mesmo: agir aqui.",
     mood=("Calmo", "Direto", "Acolhedor"),
     principles=(
@@ -226,6 +279,16 @@ _PT = _Phrases(
     ),
     access_title="Legível para todas as pessoas",
     access="Manter uma só ordem de títulos, foco visível e uma única coluna em ecrãs pequenos.",
+    page_concept="A página diz o que é oferecido, responde às dúvidas e acaba numa só ação clara.",
+    layout_reasons={
+        "hero": "Diz logo quem é o negócio e mostra o botão.",
+        "offer": "Mantém as partes da oferta lado a lado, fáceis de comparar.",
+        "steps": "Mostra por que ordem as coisas acontecem.",
+        "about": "Dá espaço próprio a uma só ideia, entre secções mais cheias.",
+        "questions": "Deixa cada visitante encontrar depressa a sua pergunta.",
+        "contact": "Fecha a página com a mesma ação com que abriu.",
+    },
+    ask_destination="Para onde deve levar o botão final: formulário, telefone ou email?",
 )
 
 
@@ -370,7 +433,8 @@ def _strategy(given: SiteStrategistInput) -> UXStrategy:
     return UXStrategy(
         sections=sections,
         navigation=[
-            NavigationLink(label=section.name, section_id=section.id) for section in sections[:8]
+            NavigationLink(label=section.name, section_id=section.id)
+            for section in (sections[1:9] or sections)
         ],
         journey=[
             JourneyStep(name=name, visitor_goal=goal, section_ids=visited)
@@ -383,7 +447,9 @@ def _strategy(given: SiteStrategistInput) -> UXStrategy:
 def _copy(given: CopywriterInput) -> PageCopy:
     say = _phrases(given.dossier.language)
     button = given.brief.primary_call_to_action
-    known = dict(zip((name for name, _ in say.sections), say.bodies, strict=True))
+    names = [name for name, _ in say.sections]
+    known = dict(zip(names, say.bodies, strict=True))
+    lists = dict(zip(names, say.items, strict=True))
     planned = given.strategy.sections
     summary = _clean([given.brief.summary])
     title, _, about = (summary or [given.brief.goals[0]])[0].partition(": ")
@@ -400,6 +466,10 @@ def _copy(given: CopywriterInput) -> PageCopy:
                 # The opening introduces the business. The others keep the plan's own names.
                 headline=title[:120] if index == 0 else section.name,
                 body=known.get(section.brief_section or section.name, say.other_body),
+                items=[
+                    CopyItem(title=title, text=text)
+                    for title, text in lists.get(section.brief_section or section.name, ())
+                ],
                 button=button if index in (0, len(planned) - 1) else None,
                 missing_facts=[need for need in section.content_needed if need != say.copy_for],
             )
@@ -576,6 +646,54 @@ def _direction(given: ArtDirectorInput) -> VisualDirection:
     )
 
 
+def _layout(given: UIDesignerInput) -> PageLayout:
+    copy, imagery = given.page_copy, given.direction.imagery
+    say = _phrases(copy.language)
+    names = {
+        section.id: section.brief_section or section.name for section in given.strategy.sections
+    }
+    pick = sha256(copy.page_title.encode()).digest()
+    opening = (SectionBlock.HERO_SPLIT, SectionBlock.HERO_CENTRED, SectionBlock.HERO_BOLD)
+    lists = (SectionBlock.OFFER_CARDS, SectionBlock.STEPS_PATH, SectionBlock.OFFER_ROWS)
+    texts = (SectionBlock.ABOUT_PORTRAIT, SectionBlock.ABOUT_STATEMENT)
+    questions_name = say.sections[3][0]
+    sections: list[LayoutSection] = []
+    pictured = 0
+    for index, section in enumerate(copy.sections):
+        turn = pick[1] + index
+        if section.items:
+            is_questions = names.get(section.section_id) == questions_name
+            block = SectionBlock.QUESTIONS_FOLDED if is_questions else lists[turn % len(lists)]
+        elif index == 0:
+            block = opening[pick[0] % len(opening)]
+        elif index == len(copy.sections) - 1:
+            block = SectionBlock.CONTACT_BOLD
+        else:
+            block = texts[turn % len(texts)]
+        shows_picture = block in (SectionBlock.HERO_SPLIT, SectionBlock.ABOUT_PORTRAIT)
+        sections.append(
+            LayoutSection(
+                section_id=section.section_id,
+                block=block,
+                pictures=[imagery[pictured % len(imagery)][:120]] if shows_picture else [],
+                reason=say.layout_reasons[block.section],
+            )
+        )
+        pictured += shows_picture
+    questions = [say.ask_destination]
+    if given.reviewer_feedback:
+        questions += _clean([say.pending_feedback + given.reviewer_feedback[:500]])
+    return PageLayout(
+        concept=say.page_concept,
+        brand=copy.sections[0].headline,
+        header=HeaderBlock.INLINE,
+        sections=sections,
+        footer=FooterBlock.COLUMNS if pick[2] % 2 else FooterBlock.LINE,
+        action_section_id=copy.sections[-1].section_id,
+        open_questions=questions,
+    )
+
+
 def _answer[InT: Contract, OutT: Contract](
     spec: AgentSpec[InT, OutT], build: Callable[[InT], OutT]
 ) -> tuple[str, Callable[[Any], Contract]]:
@@ -589,5 +707,6 @@ _ANSWERS: Mapping[str, Callable[[Any], Contract]] = dict(
         _answer(SITE_STRATEGIST, _strategy),
         _answer(COPYWRITER, _copy),
         _answer(ART_DIRECTOR, _direction),
+        _answer(UI_DESIGNER, _layout),
     ]
 )

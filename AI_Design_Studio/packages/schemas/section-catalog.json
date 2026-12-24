@@ -1,0 +1,142 @@
+[
+  {
+    "block": "hero.centred",
+    "use": "Opening in words alone, centred. For a short, strong headline.",
+    "items": false,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "hero.split",
+    "use": "Opening with words beside one picture.",
+    "items": false,
+    "min_pictures": 1,
+    "max_pictures": 1
+  },
+  {
+    "block": "hero.bold",
+    "use": "Opening on the main colour. The loudest start, with no picture.",
+    "items": false,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "offer.cards",
+    "use": "Products, services or benefits as cards of equal weight.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "offer.rows",
+    "use": "Products, services or benefits as rows, for longer texts.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "offer.pictures",
+    "use": "Things worth seeing. Takes one picture per item.",
+    "items": true,
+    "min_pictures": 1,
+    "max_pictures": 8
+  },
+  {
+    "block": "steps.columns",
+    "use": "What happens first, next and last, as numbered columns.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "steps.path",
+    "use": "The same, as a numbered path beside the introduction.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "about.portrait",
+    "use": "Who they are or why it matters, beside one picture.",
+    "items": false,
+    "min_pictures": 1,
+    "max_pictures": 1
+  },
+  {
+    "block": "about.statement",
+    "use": "One idea in large type. Give it a short text.",
+    "items": false,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "proof.cards",
+    "use": "Customers' own words, side by side.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "proof.single",
+    "use": "Customers' own words in large type, one below the other.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "gallery.grid",
+    "use": "Pictures of equal weight.",
+    "items": false,
+    "min_pictures": 2,
+    "max_pictures": 8
+  },
+  {
+    "block": "gallery.feature",
+    "use": "One leading picture with others beside it.",
+    "items": false,
+    "min_pictures": 2,
+    "max_pictures": 4
+  },
+  {
+    "block": "pricing.cards",
+    "use": "Plans or prices to compare, as cards.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "pricing.list",
+    "use": "A longer price list, one line each.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "questions.folded",
+    "use": "Questions that open one by one. For many or long answers.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "questions.open",
+    "use": "Questions with every answer in view. For few, short ones.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "contact.bold",
+    "use": "The last invitation to act, on the main colour.",
+    "items": false,
+    "min_pictures": 0,
+    "max_pictures": 0
+  },
+  {
+    "block": "contact.details",
+    "use": "Ways to reach the business: address, phone, hours.",
+    "items": true,
+    "min_pictures": 0,
+    "max_pictures": 0
+  }
+]

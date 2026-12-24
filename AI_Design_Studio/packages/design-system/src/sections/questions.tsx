@@ -1,6 +1,6 @@
-import { Band, Intro, ItemTitle, type Section } from "./parts";
+import { Action, Band, Intro, ItemTitle, type Section } from "./parts";
 
-const Folded: Section = ({ items, ...intro }) => (
+const Folded: Section = ({ items, button, ...intro }) => (
   <Band>
     <Intro {...intro} />
     <div className="max-w-prose border-b">
@@ -13,10 +13,11 @@ const Folded: Section = ({ items, ...intro }) => (
         </details>
       ))}
     </div>
+    <Action button={button} />
   </Band>
 );
 
-const Open: Section = ({ items, ...intro }) => (
+const Open: Section = ({ items, button, ...intro }) => (
   <Band className="bg-surface">
     <Intro {...intro} />
     <ul className="grid gap-group @tablet:grid-cols-2">
@@ -27,6 +28,7 @@ const Open: Section = ({ items, ...intro }) => (
         </li>
       ))}
     </ul>
+    <Action button={button} />
   </Band>
 );
 

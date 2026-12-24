@@ -95,7 +95,7 @@ The ResearchSynthesizer is not an autonomous web crawler in Stage B. It organise
 ### B4 — Design-system components and preview
 
 - **B4.1, built:** a design system template that adapts to each client: eleven page sections in 24 versions, filled with the values of the approved visual direction, on a screen of its own. See [ADR 0013](../adr/0013-client-design-systems.md) and the [proposal](stage-b4-proposal.md).
-- **B4.2, next:** the UI Designer, its approval and the page preview.
+- **B4.2, built:** the UI Designer, its approval, and the whole page in a preview at phone, tablet and desktop width. A layout chooses blocks of the template and never holds a word or a style. See [ADR 0014](../adr/0014-page-layout.md).
 - Add typed layout contracts and strict component/property validation.
 - Render responsive previews from approved contracts only.
 

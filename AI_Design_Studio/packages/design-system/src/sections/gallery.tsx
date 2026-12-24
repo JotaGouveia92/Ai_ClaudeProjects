@@ -1,6 +1,6 @@
-import { Band, Intro, Picture, type Section } from "./parts";
+import { Action, Band, Intro, Picture, type Section } from "./parts";
 
-const Grid: Section = ({ images, ...intro }) => (
+const Grid: Section = ({ images, button, ...intro }) => (
   <Band>
     <Intro {...intro} />
     <ul className="grid grid-cols-2 gap-4 @tablet:grid-cols-4">
@@ -10,11 +10,12 @@ const Grid: Section = ({ images, ...intro }) => (
         </li>
       ))}
     </ul>
+    <Action button={button} />
   </Band>
 );
 
 /** The first picture leads and the others stand beside it. */
-const Feature: Section = ({ images = [], ...intro }) => (
+const Feature: Section = ({ images = [], button, ...intro }) => (
   <Band>
     <Intro {...intro} />
     <div className="grid gap-4 @prose:grid-cols-3">
@@ -27,6 +28,7 @@ const Feature: Section = ({ images = [], ...intro }) => (
         ))}
       </ul>
     </div>
+    <Action button={button} />
   </Band>
 );
 

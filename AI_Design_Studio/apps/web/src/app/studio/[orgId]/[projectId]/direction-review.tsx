@@ -47,7 +47,7 @@ export function DirectionReview({ base, artifactId, direction, dossier, copy }: 
             <DirectionSample {...{ base, artifactId, copy }} theme="dark" />
           </div>
           <p className="text-sm text-muted-foreground">
-            The page layout is a later stage.{" "}
+            The page layout is the next stage.{" "}
             <Link href={`${base}/design-system/${artifactId}`} className="underline">
               See every section of the design system in this look
             </Link>

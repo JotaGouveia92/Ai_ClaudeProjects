@@ -14,6 +14,7 @@ from studio_schemas.artifacts import (
     CreativeBrief,
     DirectionArtifact,
     DossierArtifact,
+    LayoutArtifact,
     PageSection,
     ProjectBrief,
     RecoveryMethod,
@@ -33,6 +34,15 @@ from studio_schemas.direction import (
     VisualDirection,
 )
 from studio_schemas.errors import Problem
+from studio_schemas.layout import (
+    SECTION_CATALOG,
+    FooterBlock,
+    HeaderBlock,
+    LayoutSection,
+    PageLayout,
+    SectionBlock,
+    SectionOption,
+)
 from studio_schemas.materials import (
     MAX_PROJECT_MATERIALS,
     MaterialCreate,
@@ -76,6 +86,7 @@ from studio_schemas.tenancy import (
 
 __all__ = [
     "MAX_PROJECT_MATERIALS",
+    "SECTION_CATALOG",
     "SIMULATED_MODEL",
     "WRITE_ROLES",
     "Approval",
@@ -101,12 +112,17 @@ __all__ = [
     "EvidenceItem",
     "EvidenceSourceType",
     "FontFamily",
+    "FooterBlock",
+    "HeaderBlock",
     "JourneyStep",
+    "LayoutArtifact",
+    "LayoutSection",
     "MaterialCreate",
     "NavigationLink",
     "Organization",
     "OrganizationCreate",
     "PageCopy",
+    "PageLayout",
     "PageSection",
     "Problem",
     "Project",
@@ -125,7 +141,9 @@ __all__ = [
     "RunEvent",
     "RunEventType",
     "RunStatus",
+    "SectionBlock",
     "SectionCopy",
+    "SectionOption",
     "StrategyArtifact",
     "StrategySection",
     "SuppliedMaterial",

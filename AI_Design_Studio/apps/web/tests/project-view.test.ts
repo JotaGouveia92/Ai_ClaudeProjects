@@ -84,7 +84,7 @@ describe("project view", () => {
       projectView(...args).stages.map(({ state }) => state);
     const brief = artifact("b", "r", 1, "approved");
     const research = artifact("d", "r", 1, "draft", "research_dossier");
-    const later = ["upcoming", "upcoming"];
+    const later = ["upcoming", "upcoming", "upcoming"];
     expect(states([], [], [])).toEqual(["upcoming", "upcoming", "upcoming", ...later]);
     expect(states([run("r", "running")], [brief], [])).toEqual([
       "approved",
