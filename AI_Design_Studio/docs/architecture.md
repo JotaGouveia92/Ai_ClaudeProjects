@@ -76,7 +76,7 @@ stateDiagram-v2
 - **Steps do not repeat paid calls.** Each step looks for its own earlier result before calling Claude.
 - **State holds ids, not content.** LangGraph checkpoints have no row level security, so client content stays in tenant tables. That includes a reviewer's comment, which the next step loads by itself. A test searches the checkpoint tables for client text.
 - **Decisions cannot be lost.** Deciding and pausing lock the same row, so a decision made while the worker is still pausing resumes the run.
-- **Failures are sorted.** Outages and rate limits retry up to four times with growing delays, or longer when Anthropic asks for it, up to an hour. The queue does all the retrying, so one attempt is one request. Refusals, a missing key, a spending limit, spent budgets and data the database cannot store stop at once with a stable code, so none of them is paid for twice. An invalid answer gets one correction, then stops.
+- **Failures are sorted.** Outages and rate limits retry up to four times with growing delays, or longer when Anthropic asks for it, up to an hour. The queue does all the retrying, so one attempt is one request. Refusals, a missing key, a spending limit, spent budgets and data the database cannot store stop at once with a stable code, so none of them is paid for twice. An invalid answer gets one correction, then stops. A draft never pays for more than two answers, whatever fails in between.
 - **A person approves what they see.** A project can have several runs waiting. The page pairs each approval with the version it belongs to, and shows them all.
 
 ## Agents

@@ -185,16 +185,43 @@ async def test_the_wait_anthropic_asks_for_is_kept(header: str, seconds: float |
     assert caught.value.retry_after == seconds
 
 
-async def test_a_spending_limit_is_not_treated_as_a_busy_service() -> None:
-    error = {
-        "type": "rate_limit_error",
-        "message": "x",
-        "details": {"error_code": "enforced_spend_limit_reached"},
-    }
-    setup = Setup(429, type="error", error=error)
+@pytest.mark.parametrize(
+    ("status", "kind", "message", "code"),
+    [
+        (429, "rate_limit_error", "x", "enforced_spend_limit_reached"),
+        (429, "rate_limit_error", "x", "contract_spend_limit_reached"),
+        (400, "invalid_request_error", "You have reached your specified API usage limits.", None),
+        (
+            400,
+            "invalid_request_error",
+            "You have reached your specified workspace API usage limits. Access resumes later.",
+            None,
+        ),
+    ],
+)
+async def test_every_spending_limit_is_reported_as_one(
+    status: int, kind: str, message: str, code: str | None
+) -> None:
+    error = {"type": kind, "message": message, "details": {"error_code": code} if code else None}
+    setup = Setup(status, type="error", error=error)
     with pytest.raises(ProviderRejectedError) as caught:
         await setup.call()
     assert caught.value.code is RejectionCode.SPEND_LIMIT
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"error": {"type": "invalid_request_error", "message": "max_tokens: too large"}},
+        {"error": {"type": "invalid_request_error", "message": None}},
+        {"error": "You have reached your specified API usage limits"},
+    ],
+)
+async def test_any_other_bad_request_is_a_plain_rejection(body: dict[str, Any]) -> None:
+    setup = Setup(400, **body)
+    with pytest.raises(ProviderRejectedError) as caught:
+        await setup.call()
+    assert caught.value.code is RejectionCode.REJECTED
 
 
 @pytest.fixture

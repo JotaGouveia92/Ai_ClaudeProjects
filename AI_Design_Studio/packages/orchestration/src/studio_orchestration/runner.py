@@ -29,6 +29,7 @@ from studio_workflows import Resume, WorkflowContext, build_landing_page_graph
 
 from studio_orchestration.gateway import (
     BudgetExceededError,
+    DraftLimitError,
     LLMUsage,
     ProviderRejectedError,
     TransientLLMError,
@@ -37,6 +38,7 @@ from studio_orchestration.gateway import (
 
 log = get_logger(__name__)
 _MAX_RETRY_DELAY_SECONDS = 3_600
+_MAX_PAID_ANSWERS_PER_DRAFT = 2  # The first one and its correction, across all attempts.
 _tracer = tracer(__name__)
 
 
@@ -271,7 +273,12 @@ class WorkflowRunner:
         # Unknown errors are retried too: the attempt limit stops a deterministic bug.
         # Data the database cannot store fails every time, and each retry would pay Claude again.
         return not isinstance(
-            error, AgentError | ProviderRejectedError | BudgetExceededError | InvalidDataError
+            error,
+            AgentError
+            | ProviderRejectedError
+            | BudgetExceededError
+            | DraftLimitError
+            | InvalidDataError,
         )
 
     @staticmethod
@@ -287,8 +294,13 @@ class WorkflowRunner:
         async def check_budget() -> None:
             async with self._db.transaction(scope) as conn:
                 used, allowed = await repo.tokens_used_this_month(conn, scope.organization_id)
+                answers = await repo.answers_since_last_artifact(
+                    conn, scope.organization_id, run_id
+                )
             if used >= allowed:
                 raise BudgetExceededError
+            if answers >= _MAX_PAID_ANSWERS_PER_DRAFT:
+                raise DraftLimitError
 
         async def record(usage: LLMUsage) -> None:
             async with self._db.transaction(scope) as conn:
@@ -325,6 +337,8 @@ def _error_code(error: BaseException) -> str:
             return error.code.value
         case BudgetExceededError():
             return "monthly_token_limit_reached"
+        case DraftLimitError():
+            return "draft_answer_limit_reached"
         case ProviderRejectedError():
             return error.code.value
         case TransientLLMError():

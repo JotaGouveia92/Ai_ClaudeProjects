@@ -42,6 +42,8 @@ describe("run status", () => {
     expect(failed("monthly_token_limit_reached")).toContain("monthly AI allowance");
     expect(failed("ai_key_missing")).toContain("no key yet");
     expect(failed("agent_output_invalid")).toContain("after one correction");
+    expect(failed("agent_output_truncated")).toContain("cut off");
+    expect(failed("draft_answer_limit_reached")).toContain("two attempts");
     expect(failed("something_new")).toContain("could not be completed");
   });
 });

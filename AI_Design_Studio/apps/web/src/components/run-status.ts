@@ -33,8 +33,12 @@ const failures: Record<string, string> = {
   ai_spend_limit_reached:
     "The studio reached its spending limit at the AI service. Ask the person who runs it.",
   ai_provider_rejected:
-    "The AI service refused the request. Ask the person who runs the studio to check its key.",
+    "The AI service refused the request. Ask the person who runs the studio to check its key and billing.",
   agent_output_invalid: "The agent could not write a valid draft, even after one correction.",
+  agent_output_truncated:
+    "The agent's draft was cut off because it was too long. Shorten the brief and try again.",
+  draft_answer_limit_reached:
+    "The agent used its two attempts at this draft without a result we could keep. Try again.",
   agent_refused: "The AI service declined this brief. Rephrase it and try again.",
   revisions_exhausted: "Three drafts were turned down. Start again with a more detailed brief.",
 };

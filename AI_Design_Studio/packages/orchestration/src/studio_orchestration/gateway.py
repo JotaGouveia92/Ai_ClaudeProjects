@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -22,6 +23,11 @@ _tracer = tracer(__name__)
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 _RETRYABLE_STATUS = {408, 409, 429}
+# Anthropic's own limits come with a code.
+_SPEND_LIMIT_CODES = {"enforced_spend_limit_reached", "contract_spend_limit_reached"}
+# A limit the owner set comes as a 400 without a code, and only its message tells it apart.
+# https://platform.claude.com/docs/en/api/rate-limits#setting-your-own-spend-limit
+_OWN_SPEND_LIMIT = re.compile(r"You have reached your specified (workspace )?API usage limits")
 _MAX_REPORTED_PROBLEMS = 20
 
 
@@ -49,6 +55,10 @@ class ProviderRejectedError(Exception):
 
 class BudgetExceededError(Exception):
     """The organization has used its monthly token allowance."""
+
+
+class DraftLimitError(Exception):
+    """This draft has already used every answer it may pay for."""
 
 
 class _TokenCounts(Protocol):
@@ -156,7 +166,7 @@ class ClaudeGateway:
                     error_code=exc.error_code,
                     request_id=exc.request_id,
                 )
-                if exc.error_code == "enforced_spend_limit_reached":
+                if _is_spend_limit(exc):
                     raise ProviderRejectedError(
                         type(exc).__name__, code=RejectionCode.SPEND_LIMIT
                     ) from exc
@@ -238,6 +248,16 @@ def _describe(error: ValidationError) -> list[str]:
         actual = f", not {len(item['input'])}" if item["type"] == "string_too_long" else ""
         problems.append(f"{where}: {item['msg']}{actual}")
     return problems
+
+
+def _is_spend_limit(error: anthropic.APIStatusError) -> bool:
+    if error.error_code in _SPEND_LIMIT_CODES:
+        return True
+    if error.status_code != 400 or not isinstance(error.body, dict):
+        return False
+    detail = error.body.get("error")
+    message = detail.get("message") if isinstance(detail, dict) else None
+    return isinstance(message, str) and _OWN_SPEND_LIMIT.match(message) is not None
 
 
 def _seconds(header: str | None) -> float | None:

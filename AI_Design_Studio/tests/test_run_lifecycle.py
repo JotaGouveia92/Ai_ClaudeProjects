@@ -5,7 +5,7 @@ import time
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Self
+from typing import Any, Literal, Self
 from uuid import UUID, uuid4
 
 import httpx
@@ -64,6 +64,7 @@ class FakeLLM:
     def __init__(self) -> None:
         self.requests: list[str] = []
         self.failures: list[Exception] = []
+        self.script: list[Literal["good", "too_long", "outage"]] = []
         self.before_return: Callable[[], Any] | None = None
         self.meter: Any = None
 
@@ -75,10 +76,15 @@ class FakeLLM:
         await self.meter.check_budget()
         if self.failures:
             raise self.failures.pop(0)
+        step = self.script.pop(0) if self.script else "good"
+        if step == "outage":
+            raise TransientLLMError("overloaded")
         self.requests.append(user_content)
         await self.meter.record(
             LLMUsage("brief_analyst", "fake", prompt.ref, "end_turn", 700, 300, 0, 0, 5)
         )
+        if step == "too_long":
+            raise SchemaMismatchError(["summary: at most 1200 characters, not 1300"])
         if self.before_return:
             await self.before_return()
         return Generation(output=brief(f"Draft {len(self.requests)}"), model="fake")
@@ -526,6 +532,52 @@ async def test_answers_that_stay_too_long_stop_the_run_and_leave_no_trace(studio
         rows = conn.execute("select blob from langgraph.checkpoint_writes").fetchall()
     assert rows
     assert not any(b"MARKER-PROBLEM" in bytes(row[0]) for row in rows)
+
+
+async def attempt_now(studio: Harness, run: Any) -> None:
+    studio.sql("update studio.workflow_runs set available_at = now() where id = %s", run["id"])
+    await studio.runner.run_once()
+
+
+def paid_answers(studio: Harness, run: Any) -> int:
+    with psycopg.connect(studio.test_db.admin) as conn:
+        row = conn.execute(
+            "select count(*) from studio.llm_usage where run_id = %s", (run["id"],)
+        ).fetchone()
+    assert row
+    return int(row[0])
+
+
+async def test_an_outage_during_the_correction_never_pays_for_a_third_answer(
+    studio: Harness,
+) -> None:
+    """Every first answer is too long, and the service is down for every correction."""
+    studio.llm.script = ["too_long", "outage"] * 4
+    run = await studio.start()
+    for _ in range(4):
+        await attempt_now(studio, run)
+    assert paid_answers(studio, run) == 2
+    final = await studio.run_status(run["id"])
+    assert (final["status"], final["error_code"]) == ("failed", "draft_answer_limit_reached")
+
+
+async def test_a_good_answer_after_that_outage_is_kept(studio: Harness) -> None:
+    studio.llm.script = ["too_long", "outage"]
+    run = await studio.start()
+    for _ in range(2):
+        await attempt_now(studio, run)
+    assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+    assert paid_answers(studio, run) == 2
+
+
+async def test_each_revision_may_be_corrected(studio: Harness) -> None:
+    studio.llm.script = ["too_long", "good"] * 3
+    run = await studio.start()
+    for paid in (2, 4, 6):
+        await studio.runner.run_once()
+        assert (await studio.run_status(run["id"]))["status"] == "awaiting_approval"
+        assert paid_answers(studio, run) == paid
+        await studio.decide(run["id"], "rejected", "Again")
 
 
 async def test_a_missing_key_stops_the_run_at_once_with_a_reason(

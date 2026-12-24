@@ -1,6 +1,6 @@
 # 8. One correction per answer, and one place that retries
 
-**Status:** accepted, 2026-12-24
+**Status:** accepted, 2026-12-24. The limit on paid answers is completed by [ADR 9](0009-two-paid-answers-per-draft.md).
 
 **Context.** Claude's API follows a JSON schema but does not enforce text lengths or list maximums. An answer over a limit therefore reached our own validation, and ended the run without a second chance. Separately, the SDK retried inside each of the queue's attempts, so an outage could cost up to 12 requests, and a missing key looked like an outage.
 

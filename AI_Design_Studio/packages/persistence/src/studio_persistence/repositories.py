@@ -446,6 +446,20 @@ async def tokens_used_this_month(conn: Connection, org_id: UUID) -> tuple[int, i
     return (row["used"], row["allowed"]) if row else (0, 0)
 
 
+async def answers_since_last_artifact(conn: Connection, org_id: UUID, run_id: UUID) -> int:
+    """Answers this run has paid for and not turned into a saved draft."""
+    row = await fetch_one(
+        conn,
+        "select count(*) as answers from studio.llm_usage u"
+        " join studio.workflow_runs r on r.organization_id = u.organization_id and r.id = u.run_id"
+        " where u.organization_id = %s and u.run_id = %s and u.created_at >= r.created_at"
+        " and u.created_at > coalesce((select max(a.created_at) from studio.artifacts a"
+        " where a.organization_id = r.organization_id and a.run_id = r.id), '-infinity')",
+        (org_id, run_id),
+    )
+    return row["answers"] if row else 0
+
+
 async def record_usage(
     conn: Connection,
     *,
