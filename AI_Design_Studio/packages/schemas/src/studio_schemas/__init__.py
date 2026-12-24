@@ -14,6 +14,17 @@ from studio_schemas.artifacts import (
 )
 from studio_schemas.base import Contract
 from studio_schemas.errors import Problem
+from studio_schemas.research import (
+    EvidenceItem,
+    EvidenceSourceType,
+    ResearchAssumption,
+    ResearchDossier,
+    ResearchFinding,
+    TraceabilityKind,
+    TraceabilityReference,
+    UXStrategy,
+    UXStrategyItem,
+)
 from studio_schemas.runs import (
     Approval,
     ApprovalDecision,
@@ -35,6 +46,15 @@ from studio_schemas.tenancy import (
 )
 
 __all__ = [
+    "EvidenceItem",
+    "EvidenceSourceType",
+    "ResearchAssumption",
+    "ResearchDossier",
+    "ResearchFinding",
+    "TraceabilityKind",
+    "TraceabilityReference",
+    "UXStrategy",
+    "UXStrategyItem",
     "WRITE_ROLES",
     "Approval",
     "ApprovalDecision",
