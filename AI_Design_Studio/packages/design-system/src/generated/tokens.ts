@@ -18,13 +18,18 @@ export const tokenNames = [
   "radius.md",
   "radius.lg",
   "font.sans",
+  "font.heading",
+  "spacing.group",
+  "spacing.section",
   "text.sm",
   "text.base",
   "text.lg",
   "text.xl",
   "text.2xl",
+  "container.phone",
   "container.form",
   "container.prose",
+  "container.tablet",
   "container.page",
 ] as const;
 export type TokenName = (typeof tokenNames)[number];

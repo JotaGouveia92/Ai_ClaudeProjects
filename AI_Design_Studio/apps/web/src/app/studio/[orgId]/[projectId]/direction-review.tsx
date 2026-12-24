@@ -1,15 +1,26 @@
 import type { PageCopy, ResearchDossier, VisualDirection } from "@studio/schemas";
 
+import Link from "next/link";
+
 import { referenceTexts } from "@/components/references";
 
-import { DirectionSample, Swatch } from "./direction-sample";
-import { List, Part } from "./parts";
+import { ColourRoles } from "./colour-roles";
+import { DirectionSample } from "./direction-sample";
+import { List, Part, type ProjectBase } from "./parts";
 
 type Props = {
+  base: ProjectBase;
+  artifactId: string;
   direction: VisualDirection;
   dossier: ResearchDossier | undefined;
   copy: PageCopy | undefined;
 };
+
+const density = {
+  compact: "A compact page.",
+  regular: "A page with regular spacing.",
+  airy: "An airy page.",
+} as const;
 
 const fonts = {
   instrument_sans: "Instrument Sans",
@@ -17,21 +28,7 @@ const fonts = {
   system_serif: "the visitor’s own serif",
 } as const;
 
-/** What each colour is for, in the order a person meets it on the page. */
-const roles = [
-  ["primary", "Buttons and links"],
-  ["primary_foreground", "Text on buttons"],
-  ["background", "Page"],
-  ["foreground", "Text"],
-  ["surface", "Cards"],
-  ["muted", "Quiet areas"],
-  ["muted_foreground", "Secondary text"],
-  ["border", "Lines"],
-  ["input", "Form field edges"],
-  ["ring", "Keyboard focus"],
-] as const;
-
-export function DirectionReview({ direction, dossier, copy }: Props) {
+export function DirectionReview({ base, artifactId, direction, dossier, copy }: Props) {
   const { tokens } = direction;
   const { sm, md, lg } = tokens.radius;
   const avoid = direction.avoid ?? [];
@@ -46,11 +43,14 @@ export function DirectionReview({ direction, dossier, copy }: Props) {
         <section className="grid gap-4 border-t py-6">
           <h3 className="font-semibold">Sample with the approved words</h3>
           <div className="grid gap-6 md:grid-cols-2">
-            <DirectionSample tokens={tokens} theme="light" copy={copy} />
-            <DirectionSample tokens={tokens} theme="dark" copy={copy} />
+            <DirectionSample {...{ base, artifactId, copy }} theme="light" />
+            <DirectionSample {...{ base, artifactId, copy }} theme="dark" />
           </div>
           <p className="text-sm text-muted-foreground">
-            This shows colour, type and corners only. The page layout is a later stage.
+            The page layout is a later stage.{" "}
+            <Link href={`${base}/design-system/${artifactId}`} className="underline">
+              See every section of the design system in this look
+            </Link>
           </p>
         </section>
       ) : null}
@@ -69,27 +69,14 @@ export function DirectionReview({ direction, dossier, copy }: Props) {
         </ul>
       </Part>
       <Part title="Colours, light and dark">
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {roles.map(([name, use]) => (
-            <li key={name} className="flex items-center gap-3">
-              <Swatch color={tokens.light[name]} />
-              <Swatch color={tokens.dark[name]} />
-              <span>
-                {use}
-                <span className="block text-sm text-muted-foreground">
-                  {tokens.light[name]} and {tokens.dark[name]}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <ColourRoles tokens={tokens} />
       </Part>
       <Part title="Type, corners and space">
         <List
           items={[
             `Headings in ${fonts[tokens.heading_font]}, text in ${fonts[tokens.body_font]}`,
             `Corners of ${sm}, ${md} and ${lg} pixels, from small to large elements`,
-            direction.spacing,
+            `${density[tokens.density]} ${direction.spacing}`,
           ]}
         />
       </Part>

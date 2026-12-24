@@ -24,8 +24,12 @@ export function build(source) {
         light.push(`  --studio-${name}: ${value};`);
         dark.push(`    --studio-${name}: ${darkValue};`);
         theme.push(`  ${variable}: var(--studio-${name});`);
-      } else {
+      } else if (group === "container") {
+        // These also name container queries, which cannot read a variable.
         theme.push(`  ${variable}: ${value};`);
+      } else {
+        theme.push(`  ${variable}: var(--studio-${group}-${name});`);
+        light.push(`  --studio-${group}-${name}: ${value};`);
       }
     }
   }

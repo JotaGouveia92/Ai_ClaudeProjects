@@ -7,6 +7,8 @@
     "./styles.css": "./src/styles.css",
     "./tokens": "./src/generated/tokens.ts",
     "./components/*": "./src/components/*.tsx",
+    "./sections": "./src/sections/index.ts",
+    "./theme": "./src/theme.ts",
     "./cn": "./src/cn.ts"
   },
   "scripts": {

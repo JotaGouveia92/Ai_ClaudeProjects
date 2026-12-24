@@ -1,6 +1,6 @@
 # 5. One token file is the design source
 
-**Status:** accepted, 2026-12-23
+**Status:** accepted, 2026-12-23. Extended by [ADR 0013](0013-client-design-systems.md): client projects have their own values for the same names
 
 **Context.** Figma and code drift apart when both can be edited, and AI-generated pages drift faster.
 

@@ -94,8 +94,8 @@ The ResearchSynthesizer is not an autonomous web crawler in Stage B. It organise
 
 ### B4 — Design-system components and preview
 
-- Start with a proposal for the owner, before any code. It covers a base design system template that adapts to each client's needs (asked for by the owner on 2026-12-24), filled from the approved visual direction, and whether each project gets its own token values.
-- Extend the registered component library with the initial landing-page sections.
+- **B4.1, built:** a design system template that adapts to each client: eleven page sections in 24 versions, filled with the values of the approved visual direction, on a screen of its own. See [ADR 0013](../adr/0013-client-design-systems.md) and the [proposal](stage-b4-proposal.md).
+- **B4.2, next:** the UI Designer, its approval and the page preview.
 - Add typed layout contracts and strict component/property validation.
 - Render responsive previews from approved contracts only.
 

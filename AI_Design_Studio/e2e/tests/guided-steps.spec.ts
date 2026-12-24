@@ -54,6 +54,55 @@ async function addMaterial(page: Page, label: string, content: string): Promise<
   await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
 }
 
+/** Every section in both themes and three widths: nothing cut off, all of it usable by keyboard. */
+async function checkDesignSystem(page: Page): Promise<void> {
+  const studio = await page.locator("body").evaluate((e) => getComputedStyle(e).backgroundColor);
+  await page.getByRole("link", { name: "See every section of the design system" }).click();
+  await expect(page.getByRole("heading", { name: "Design system", level: 1 })).toBeVisible();
+  const frames = page.locator("[data-client-theme]");
+  await expect(frames).toHaveCount(25);
+
+  for (const theme of ["Light", "Dark"]) {
+    await page.getByRole("link", { name: theme, exact: true }).click();
+    await expect(frames.first()).toHaveAttribute("data-theme", theme.toLowerCase());
+    for (const width of ["Phone", "Tablet", "Desktop"]) {
+      const choice = page.getByRole("link", { name: width, exact: true });
+      await choice.click();
+      await expect(choice).toHaveAttribute("aria-current", "true");
+      const cut = await frames.evaluateAll((all) =>
+        all.flatMap((frame) =>
+          [frame, ...frame.querySelectorAll("*")]
+            .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
+            .map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`),
+        ),
+      );
+      expect(cut, `${theme} ${width}`).toEqual([]);
+    }
+    const background = (e: Element) => getComputedStyle(e).backgroundColor;
+    expect(await frames.first().evaluate(background)).not.toBe(studio);
+    expect(await page.locator("body").evaluate(background)).toBe(studio);
+  }
+
+  // Start on the link before the first section, so that every focus below comes from the keyboard.
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link").last().focus();
+  const controls = await frames.locator("a, button, summary").count();
+  const seen = new Set<string>();
+  for (let step = 0; step < controls + 40; step++) {
+    const state = await page.evaluate(() => {
+      const e = document.activeElement!;
+      const inside = e.closest("[data-client-theme]") !== null;
+      const all = [...document.querySelectorAll("a, button, summary")];
+      return { inside, id: all.indexOf(e), outline: getComputedStyle(e).outlineStyle };
+    });
+    if (state.inside) {
+      expect(state.outline, `focus is visible on control ${state.id}`).not.toBe("none");
+      seen.add(String(state.id));
+    }
+    await page.keyboard.press("Tab");
+  }
+  expect(seen.size, "every control is reached, going round the page once").toBe(controls);
+}
+
 const languages = [
   {
     code: "en",
@@ -115,8 +164,13 @@ for (const { code, deadline, pending, section, copy, concept } of languages) {
     await expect(page.getByRole("button", { name: "Write the brief" })).toBeHidden();
     await expect(page.getByRole("button", { name: "Add material" })).toBeHidden();
 
+    await checkDesignSystem(page);
+
     const outsider = await signIn(browser);
-    expect((await outsider.goto(project))?.status()).toBe(404);
+    for (const address of [project, page.url(), page.url().replace("design-system", "theme")]) {
+      expect((await page.request.get(address)).status()).toBe(200);
+      expect((await outsider.request.get(address)).status()).toBe(404);
+    }
   });
 }
 

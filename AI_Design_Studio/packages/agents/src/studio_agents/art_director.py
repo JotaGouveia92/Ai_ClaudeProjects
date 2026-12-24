@@ -62,6 +62,6 @@ ART_DIRECTOR = AgentSpec(
     input_model=ArtDirectorInput,
     output_model=VisualDirection,
     prompt_name="art_director",
-    prompt_version=1,
+    prompt_version=2,
     rules=(_readable, _themes_differ, _traceable, _no_placeholders),
 )

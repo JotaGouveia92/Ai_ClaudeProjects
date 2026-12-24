@@ -52,7 +52,8 @@ describe("design tokens", () => {
 
   it("are the only source of visual values", () => {
     const offenders: string[] = [];
-    for (const dir of [join(root, "src/components"), join(root, "../../apps/web/src")]) {
+    const own = [join(root, "src/components"), join(root, "src/sections")];
+    for (const dir of [...own, join(root, "../../apps/web/src")]) {
       for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
         if (!file.endsWith(".tsx")) continue;
         const text = readFileSync(join(dir, file), "utf8");

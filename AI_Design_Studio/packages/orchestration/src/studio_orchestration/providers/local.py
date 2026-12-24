@@ -34,6 +34,7 @@ from studio_schemas import (
     Contract,
     CornerRadius,
     CreativeBrief,
+    Density,
     DesignPrinciple,
     EvidenceItem,
     FontFamily,
@@ -569,6 +570,7 @@ def _direction(given: ArtDirectorInput) -> VisualDirection:
             body_font=body,
             text=TextSizes(base=1, lg=1.25, xl=1.75, xxl=2.75),
             radius=CornerRadius(sm=small, md=medium, lg=large),
+            density=list(Density)[pick[2] % len(Density)],
         ),
         open_questions=questions,
     )

@@ -42,6 +42,8 @@ _CONTRAST = (
     ("primary_foreground", "primary", 4.5),
     ("input", "surface", 3.0),
     ("ring", "background", 3.0),
+    ("ring", "surface", 3.0),
+    ("ring", "muted", 3.0),
 )
 
 
@@ -64,6 +66,14 @@ class FontFamily(StrEnum):
     INSTRUMENT_SANS = "instrument_sans"
     SYSTEM_SANS = "system_sans"
     SYSTEM_SERIF = "system_serif"
+
+
+class Density(StrEnum):
+    """How much room the page gives its content. The design system holds the sizes."""
+
+    COMPACT = "compact"
+    REGULAR = "regular"
+    AIRY = "airy"
 
 
 class TextSizes(Contract):
@@ -102,6 +112,7 @@ class ProjectTokens(Contract):
     body_font: FontFamily
     text: TextSizes
     radius: CornerRadius
+    density: Density = Density.REGULAR
 
     def contrast_problems(self) -> list[str]:
         """Every pair that is too hard to read, in either theme."""
@@ -125,8 +136,8 @@ class DesignPrinciple(Contract):
 class VisualDirection(Contract):
     """Output of the art director.
 
-    It is a proposal for one project. Nothing applies it to the design system: how approved values
-    reach a project's pages is decided with the UI designer stage (docs/adr/0012).
+    Its tokens are one project's values for the design system template (docs/adr/0013). They never
+    reach the studio's own interface or another project.
     """
 
     concept: MediumText
