@@ -40,7 +40,7 @@ The studio works as a team of specialists, in this order. The owner is Founder a
 | 7    | Frontend / Backend Developers        | Turn the design into a working website       | Website source, built in a sandbox                          | Phase 4        |
 | 8    | QA Engineer                          | Tests and validates the result               | Accessibility, SEO and speed report                         | Phase 4        |
 
-Each client project has its own values on one shared design system template, a decision the owner made on 2026-12-24. The UI Designer arranges the template's sections into a page, shown in a preview at three widths (B4.2). A library of ready-made looks, calm and bold, and sections that adjust to each client extend the template ([ADR 0015](adr/0015-design-library.md)). It comes before B5.
+Each client project has its own values on one shared design system template, a decision the owner made on 2026-12-24. The UI Designer arranges the template's sections into a page, shown in a preview at three widths (B4.2). A library of ready-made looks, calm and bold, and sections that adjust to each client extend the template ([ADR 0015](adr/0015-design-library.md)). It comes before B5. A set of components, eight more openings and seven more section versions make it the base for client sites, proposed in [ADR 0016](adr/0016-client-design-system.md).
 
 Two limits to know. The UX Researcher works from what the client supplies and does not search the internet. The brief takes an optional deadline and what is out of scope, but no budget.
 

@@ -19,7 +19,7 @@ export function LibraryOpening({ point }: { point: StartingPoint }) {
   }
   const pictures = View === sections.hero.halves ? [] : (hero.images ?? []);
   // A dark main colour says less than the accent beside it.
-  const tone = motif === "wheel" ? "accent" : undefined;
+  const tone = point.palette === "farol" ? "accent" : undefined;
   return View({ ...hero, images: pictures, look: { ...look, tone } });
 }
 

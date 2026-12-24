@@ -119,6 +119,22 @@ def _testimonials_are_real(given: UIDesignerInput, out: PageLayout) -> str | Non
     return f"Proof blocks are only for words found in the evidence. Change: {', '.join(wrong)}."
 
 
+def _facts_are_figures(given: UIDesignerInput, out: PageLayout) -> str | None:
+    items = {section.section_id: section.items for section in given.page_copy.sections}
+    wrong = [
+        section.section_id
+        for section in out.sections
+        if section.block.section == "facts"
+        and any(
+            not any(letter.isdigit() for letter in item.title)
+            for item in items.get(section.section_id, [])
+        )
+    ]
+    if not wrong:
+        return None
+    return f"Facts blocks need a figure in every item's title. Change: {', '.join(wrong)}."
+
+
 def _real_name(given: UIDesignerInput, out: PageLayout) -> str | None:
     copy = given.page_copy
     texts = [given.brief.summary, given.dossier.project_context, copy.page_title]
@@ -151,6 +167,7 @@ UI_DESIGNER = AgentSpec(
         _fits_the_direction,
         _one_opening,
         _testimonials_are_real,
+        _facts_are_figures,
         _real_name,
         _no_placeholders,
     ),

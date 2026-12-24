@@ -1,8 +1,10 @@
 import { cn } from "../cn";
+import { headlineLength } from "./headline";
 import { Motif } from "./motif";
 import {
   Action,
   Band,
+  Cross,
   Headline,
   Lead,
   Picture,
@@ -170,6 +172,197 @@ const Shelf: Section = ({ images = [], look, ...words }) => {
   );
 };
 
+/** A line runs around the words, and the headline interrupts it. The picture closes the corner. */
+const Frame: Section = ({ headline, body, button, images, look }) => (
+  <Band look={look}>
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 frame-top bottom-0 border-2 border-foreground"
+      />
+      <div className="relative grid min-w-0 gap-group px-6 @tablet:px-12">
+        <Headline look={look} size="huge" covers className="part-inset">
+          {headline}
+        </Headline>
+        <div className="-mr-6 grid items-end gap-group @tablet:-mr-12 @tablet:grid-cols-2">
+          <div className="grid min-w-0 gap-group pr-6 @tablet:pb-12">
+            <Lead>{body}</Lead>
+            <Action button={button} />
+          </div>
+          <Picture
+            label={images?.[0]}
+            className="-ml-6 aspect-4/3 rounded-none border-2 border-foreground @tablet:ml-0"
+          />
+        </div>
+      </div>
+    </div>
+  </Band>
+);
+
+const stairs = ["h-32 @tablet:h-48", "h-48 @tablet:h-80", "h-64 @tablet:h-112"];
+
+/** Three pictures climb from one edge of the page to the other. */
+const Stairs: Section = ({ headline, body, button, images = [], look }) => (
+  <Band look={look} bleed>
+    <div className="grid gap-group px-4 pt-group @tablet:grid-cols-3 @tablet:px-8 @tablet:pt-12">
+      <Headline look={look} size="huge" className="part-most @tablet:col-span-2">
+        {headline}
+      </Headline>
+      <div className="grid min-w-0 content-start gap-group">
+        <Lead>{body}</Lead>
+        <Action button={button} />
+      </div>
+    </div>
+    <div className="grid grid-cols-3 items-end pt-group">
+      {images.slice(0, 3).map((label, index) => (
+        <Picture key={label} label={label} className={cn("rounded-none", stairs[index])} />
+      ))}
+    </div>
+  </Band>
+);
+
+/** The words stand between two tall pictures at different heights. */
+const Between: Section = ({ headline, body, button, images, look }) => (
+  <Band look={look}>
+    <div className="grid grid-cols-2 gap-group @tablet:grid-cols-3">
+      <div className="col-span-2 grid min-w-0 content-center gap-group @tablet:order-2 @tablet:col-span-1">
+        <Headline look={look} size="large" className="part-third">
+          {headline}
+        </Headline>
+        <Lead>{body}</Lead>
+        <Action button={button} />
+      </div>
+      <Picture
+        label={images?.[0]}
+        className="mb-12 aspect-2/3 @tablet:order-1 @tablet:mb-section"
+      />
+      <Picture
+        label={images?.[1]}
+        className="mt-12 aspect-2/3 @tablet:order-3 @tablet:mt-section"
+      />
+    </div>
+  </Band>
+);
+
+/** Two small pictures stand in the line of the headline. What they show is written below it. */
+const Woven: Section = ({ headline, body, button, images = [], look }) => {
+  const [first, last] = [0, 1].map((index) =>
+    images[index] ? (
+      <span
+        aria-hidden="true"
+        className="relative mx-2 inline-block shape-word overflow-hidden rounded-md border bg-muted align-baseline"
+      >
+        <Cross />
+      </span>
+    ) : null,
+  );
+  return (
+    <Band look={look}>
+      <h2
+        className={cn(
+          "headline heading break-words",
+          look?.heading ? `headline-${look.heading}` : "headline-huge",
+          headlineLength(headline),
+        )}
+      >
+        {first}
+        {headline}
+        {last}
+      </h2>
+      <div className="grid items-end gap-group border-t pt-6 @tablet:grid-cols-3">
+        <div className="min-w-0 @tablet:col-span-2">
+          <Lead>{body}</Lead>
+          {images.length ? (
+            <p className="mt-4 text-sm text-muted-foreground">{images.slice(0, 2).join(" / ")}</p>
+          ) : null}
+        </div>
+        <Action button={button} className="@tablet:justify-self-end" />
+      </div>
+    </Band>
+  );
+};
+
+/** One picture cut at an angle runs off the page beside the words. */
+const Slant: Section = ({ images, look, ...words }) => (
+  <Band look={look} bleed>
+    <div className="grid items-center gap-group pb-group @tablet:grid-cols-2 @tablet:pb-0">
+      <Picture
+        label={images?.[0]}
+        className="aspect-4/3 h-full w-full shape-slant rounded-none border-0 bg-border text-foreground [&>span]:bg-background @tablet:aspect-auto @tablet:min-h-160"
+      />
+      <div className="min-w-0 px-4 @tablet:py-section @tablet:pr-8 @tablet:pl-0">
+        <Words {...words} look={still(look)} part="part-half" />
+      </div>
+    </div>
+  </Band>
+);
+
+/** A line parts the page: the promise on one side, two overlapping pictures on the other. */
+const Divide: Section = ({ headline, body, button, images, look }) => (
+  <Band look={look} bleed>
+    <div className="grid @tablet:grid-cols-5">
+      <div className="grid min-w-0 content-center gap-group px-4 py-group @tablet:col-span-2 @tablet:min-h-160 @tablet:px-8">
+        <Headline look={look} size="large" className="part-third">
+          {headline}
+        </Headline>
+        <Action button={button} />
+      </div>
+      <div className="grid min-w-0 content-center gap-group border-t border-foreground px-4 py-group @tablet:col-span-3 @tablet:border-t-0 @tablet:border-l @tablet:px-8">
+        <div className="grid grid-cols-12 grid-rows-6">
+          <Picture
+            label={images?.[0]}
+            className="col-span-8 col-start-1 row-span-5 row-start-1 aspect-square rounded-none"
+          />
+          <div className="z-10 col-span-7 col-start-6 row-span-5 row-start-2 grid self-end ground pt-2 pl-2">
+            <Picture label={images?.[1]} className="aspect-4/3 rounded-none" />
+          </div>
+        </div>
+        <Lead>{body}</Lead>
+      </div>
+    </div>
+  </Band>
+);
+
+/** A half circle rises from the bottom edge of the opening. */
+const Arch: Section = ({ headline, body, button, images, look }) => (
+  <Band look={look} bleed>
+    <div className="room-page mx-auto grid max-w-page gap-group px-4 pt-group @tablet:px-8 @tablet:pt-section">
+      <div className="grid gap-group @tablet:grid-cols-3">
+        <Headline look={look} size="huge" className="part-most @tablet:col-span-2">
+          {headline}
+        </Headline>
+        <div className="grid min-w-0 content-start gap-group">
+          <Lead>{body}</Lead>
+          <Action button={button} />
+        </div>
+      </div>
+      <Picture label={images?.[0]} className="aspect-2/1 rounded-none rounded-t-full border-b-0" />
+    </div>
+  </Band>
+);
+
+/** One tall picture carries the business's letter as a seal. */
+const Seal: Section = ({ images, look, ...words }) => (
+  <Band look={look}>
+    <div className="grid gap-group @tablet:grid-cols-2">
+      <div className="grid min-w-0 content-end border-b border-foreground pb-group">
+        <Words {...words} look={still(look)} part="part-half" />
+      </div>
+      <div className={cn("relative grid min-w-0", pictureSide(look, "start"))}>
+        <Picture label={images?.[0]} className="aspect-square rounded-none @tablet:aspect-4/5" />
+        {look?.letter ? (
+          <span
+            aria-hidden="true"
+            className="absolute top-6 right-6 grid size-20 place-items-center rounded-full bg-primary heading text-2xl leading-none text-primary-foreground"
+          >
+            {look.letter}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  </Band>
+);
+
 export const hero = {
   centred: Centred,
   split: Split,
@@ -177,6 +370,14 @@ export const hero = {
   aside: Aside,
   wide: Wide,
   mosaic: Mosaic,
+  frame: Frame,
+  stairs: Stairs,
+  between: Between,
+  woven: Woven,
+  slant: Slant,
+  divide: Divide,
+  arch: Arch,
+  seal: Seal,
   poster: Poster,
   halves: Halves,
   stage: Stage,

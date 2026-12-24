@@ -4,7 +4,7 @@ const upTo = (value: number, steps: readonly number[]) =>
 
 /** Classes that tell styles.css how long a headline is. Only bold clients' headlines use them. */
 export function headlineLength(text: string): string {
-  const longest = Math.max(...text.split(/[\s-]+/).map((word) => word.length));
+  const longest = Math.max(...text.split(/\s+|(?<=-)/).map((word) => word.length));
   const length =
     text.length <= 14
       ? "short"

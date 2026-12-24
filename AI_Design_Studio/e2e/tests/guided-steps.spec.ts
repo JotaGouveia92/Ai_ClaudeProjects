@@ -231,6 +231,11 @@ test("the library shows every look, and each one on a whole page", async ({ brow
   await page.getByRole("link", { name: "Trade, bold" }).click();
   await expect(page.getByRole("heading", { name: "Trade, bold", level: 1 })).toBeVisible();
   await checkWidths(page);
+  await page.getByRole("link", { name: "See every component and section in this look" }).click();
+  await expect(page.getByRole("heading", { name: "Components", level: 2 })).toBeVisible();
+  await expect(page.getByText("frame", { exact: true })).toBeVisible();
+  await page.getByText("Another question?").click();
+  expect((await page.request.get("/studio/library/nothing/parts")).status()).toBe(404);
   expect((await page.request.get("/studio/library/nothing")).status()).toBe(404);
   expect((await page.request.get("/studio/library/theme/nothing")).status()).toBe(404);
 });

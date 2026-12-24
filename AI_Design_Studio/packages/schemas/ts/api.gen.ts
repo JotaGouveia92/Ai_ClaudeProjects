@@ -1082,7 +1082,7 @@ export interface components {
          * @description A section of the template and one of its versions, as named in the design system.
          * @enum {string}
          */
-        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "hero.aside" | "hero.wide" | "hero.mosaic" | "hero.poster" | "hero.halves" | "hero.stage" | "hero.shelf" | "offer.cards" | "offer.rows" | "offer.pictures" | "offer.mosaic" | "offer.index" | "offer.blocks" | "offer.showcase" | "steps.columns" | "steps.path" | "steps.numbers" | "about.portrait" | "about.statement" | "about.people" | "proof.cards" | "proof.single" | "gallery.grid" | "gallery.feature" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
+        SectionBlock: "hero.centred" | "hero.split" | "hero.bold" | "hero.aside" | "hero.wide" | "hero.mosaic" | "hero.frame" | "hero.stairs" | "hero.between" | "hero.woven" | "hero.slant" | "hero.divide" | "hero.arch" | "hero.seal" | "hero.poster" | "hero.halves" | "hero.stage" | "hero.shelf" | "offer.cards" | "offer.rows" | "offer.pictures" | "offer.mosaic" | "offer.leading" | "offer.strip" | "offer.folded" | "offer.index" | "offer.blocks" | "offer.showcase" | "steps.columns" | "steps.path" | "steps.numbers" | "about.portrait" | "about.statement" | "about.people" | "facts.row" | "facts.beside" | "proof.cards" | "proof.single" | "proof.portraits" | "gallery.grid" | "gallery.feature" | "gallery.strip" | "pricing.cards" | "pricing.list" | "questions.folded" | "questions.open" | "contact.bold" | "contact.details";
         /** SectionCopy */
         SectionCopy: {
             section_id: components["schemas"]["Slug"];

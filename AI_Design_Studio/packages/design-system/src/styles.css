@@ -26,13 +26,19 @@
   }
   /* A section's tone gives the names inside it other colours, so every component keeps working.
      The strong tones use one checked pair for everything, which keeps all text readable. */
+  [data-tone] {
+    /* What the section stands on, for a word that covers a line behind it. */
+    --ground: var(--studio-background);
+  }
   [data-tone="surface"] {
+    --ground: var(--studio-surface);
     background: var(--studio-surface);
   }
   [data-tone="surface"] > * {
     --studio-surface: var(--studio-background);
   }
   [data-tone="muted"] {
+    --ground: var(--studio-muted);
     background: var(--studio-muted);
     --tone-quiet: var(--studio-surface);
   }
@@ -68,6 +74,7 @@
   :is([data-tone="primary"], [data-tone="accent"], [data-tone="second"], [data-tone="inverse"]) {
     /* A card has the colour of the section here, so it always needs a line. */
     --tone-line: max(1px, var(--studio-card-line));
+    --ground: var(--tone-back);
     background: var(--tone-back);
     color: var(--tone-front);
   }
@@ -101,6 +108,31 @@
     color-mix(in srgb, var(--studio-foreground) var(--studio-card-ink), var(--studio-border));
 }
 
+@utility ground {
+  background: var(--ground);
+}
+
+/* The shapes a picture can have. */
+/* Stays a square with soft corners even for the roundest client, since a circle means one choice. */
+@utility shape-tick {
+  border-radius: min(var(--studio-radius-sm), 5px);
+}
+
+@utility shape-slant {
+  clip-path: polygon(0 0, 84% 0, 100% 100%, 0 86%);
+}
+
+/* As tall as a capital letter, for a picture in the line of a headline. */
+@utility shape-word {
+  width: 1.5em;
+  height: 0.72em;
+}
+
+/* Meets the first line of the headline, whose size depends on the intensity. */
+@utility frame-top {
+  top: calc(1.75rem + 1.25rem * var(--studio-scale-bold));
+}
+
 @utility heading {
   font-family: var(--studio-font-heading);
   font-weight: var(--studio-heading-weight);
@@ -109,16 +141,25 @@
   text-transform: var(--studio-heading-case);
 }
 
-/* A calm headline has a set size. A bold one grows until its longest word fills the width it has
+/* A calm headline has a set size, and a smaller one where its longest word needs it. A bold one grows until its longest word fills the width it has
    (`--part`), or until it reaches the limit for its length. `sections/headline.ts` picks these. */
 @layer components {
   .headline {
-    --fit: calc(88cqi * var(--part, 1) / (var(--word) * var(--studio-heading-width)));
+    --fit: calc(
+      0.88 * var(--room, 100cqi) * var(--part, 1) / (var(--word) * var(--studio-heading-width))
+    );
     font-size: calc(
-      var(--calm) * (1 - var(--studio-scale-bold)) +
+      max(1.25rem, min(var(--calm), var(--fit))) * (1 - var(--studio-scale-bold)) +
         max(1.75rem, min(var(--fit), var(--limit) * var(--grow))) * var(--studio-scale-bold)
     );
     line-height: calc(1.25 - 0.28 * var(--studio-scale-bold));
+  }
+  /* Content that stops growing at the page's width has no more room than that. */
+  .room-page {
+    --room: min(100cqi, 72rem);
+  }
+  .part-inset {
+    --part: 0.85;
   }
   .headline-small {
     --calm: var(--studio-text-lg);
@@ -182,6 +223,10 @@
       var(--studio-text-xl) * (1 - var(--studio-scale-bold)) +
         clamp(var(--studio-text-xl), 5cqi, 4rem) * var(--studio-scale-bold)
     );
+  }
+  .figure {
+    font-size: clamp(var(--studio-text-2xl), 7cqi, calc(4rem + 2rem * var(--studio-scale-bold)));
+    line-height: 1;
   }
   .numeral {
     font-size: clamp(8rem, 24cqi, 18rem);

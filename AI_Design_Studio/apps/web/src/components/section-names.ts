@@ -6,6 +6,7 @@ export const sectionNames: Record<SectionKind, string> = {
   offer: "What is offered",
   steps: "How it works",
   about: "About",
+  facts: "Figures",
   proof: "Testimonials",
   gallery: "Gallery",
   pricing: "Prices",

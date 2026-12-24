@@ -525,6 +525,9 @@ _CALM_OPENINGS = (
     SectionBlock.HERO_CENTRED,
     SectionBlock.HERO_WIDE,
     SectionBlock.HERO_ASIDE,
+    SectionBlock.HERO_FRAME,
+    SectionBlock.HERO_ARCH,
+    SectionBlock.HERO_SEAL,
 )
 _CALM_LISTS = (SectionBlock.OFFER_CARDS, SectionBlock.STEPS_PATH, SectionBlock.OFFER_ROWS)
 _BOLD_OPENINGS = (SectionBlock.HERO_POSTER, SectionBlock.HERO_HALVES, SectionBlock.HERO_STAGE)
@@ -559,6 +562,9 @@ def _layout(given: UIDesignerInput) -> PageLayout:
         shows_picture = block in (
             SectionBlock.HERO_SPLIT,
             SectionBlock.HERO_WIDE,
+            SectionBlock.HERO_FRAME,
+            SectionBlock.HERO_ARCH,
+            SectionBlock.HERO_SEAL,
             SectionBlock.ABOUT_PORTRAIT,
         )
         sections.append(

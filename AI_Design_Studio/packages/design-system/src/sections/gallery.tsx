@@ -33,4 +33,29 @@ const Feature: Section = ({ images = [], button, look, ...intro }) => (
   </Band>
 );
 
-export const gallery = { grid: Grid, feature: Feature };
+/** One row that moves sideways. It can be reached and moved with the keyboard. */
+const Strip: Section = ({ headline, images, button, look, ...intro }) => (
+  <Band look={look}>
+    <Intro look={look} headline={headline} {...intro} />
+    <div
+      role="region"
+      aria-label={headline}
+      tabIndex={0}
+      className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-4"
+    >
+      <ul className="flex snap-x gap-4 pb-4">
+        {images?.map((label, index) => (
+          <li key={label} className="shrink-0 snap-start">
+            <Picture
+              label={label}
+              className={cn("h-80", index % 3 === 1 ? "aspect-4/3" : "aspect-3/4")}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+    <Action button={button} look={look} />
+  </Band>
+);
+
+export const gallery = { grid: Grid, feature: Feature, strip: Strip };

@@ -859,7 +859,7 @@
       "palette": "farol",
       "fonts": "archivo-wide",
       "components": "straight",
-      "motif": "wheel",
+      "motif": "stripes",
       "density": "compact",
       "text": {
         "base": 1.0625,

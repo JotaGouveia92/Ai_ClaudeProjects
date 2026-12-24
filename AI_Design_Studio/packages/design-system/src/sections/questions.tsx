@@ -1,19 +1,11 @@
 import { cn } from "../cn";
+import { Accordion } from "../components/accordion";
 import { Action, Band, columns, Intro, ItemTitle, still, type Section } from "./parts";
 
 const Folded: Section = ({ items, button, look, ...intro }) => (
   <Band look={look}>
     <Intro look={still(look)} {...intro} />
-    <div className="max-w-prose border-b">
-      {items?.map((item) => (
-        <details key={item.title} className="border-t">
-          <summary className="cursor-pointer py-4 text-lg font-semibold break-words focus-visible:outline-2">
-            {item.title}
-          </summary>
-          <p className="pb-6">{item.text}</p>
-        </details>
-      ))}
-    </div>
+    <Accordion items={items ?? []} className="max-w-prose" />
     <Action button={button} />
   </Band>
 );

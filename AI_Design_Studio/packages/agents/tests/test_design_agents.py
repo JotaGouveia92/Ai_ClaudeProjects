@@ -306,6 +306,7 @@ OPENING, LIST, END = layout().model_dump(mode="json")["sections"]
         (layout(place("hero", "hero.split"), LIST, END), "part-hero needs 1, not 0"),
         (layout(OPENING, place("breads", "offer.pictures"), END), "part-breads needs 1, not 0"),
         (layout(OPENING, LIST, place("order", "gallery.grid", "A loaf")), "needs 2 to 8, not 1"),
+        (layout(OPENING, place("breads", "facts.row"), END), "need a figure in every item's title"),
         (layout(place("hero", "about.statement"), LIST, END), "Use a hero block for the first"),
         (layout(OPENING, LIST, place("order", "hero.bold")), "only for the first section"),
         (

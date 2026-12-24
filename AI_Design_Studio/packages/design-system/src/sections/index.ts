@@ -1,6 +1,7 @@
 /** The design system template: every section a client page can use, and its versions. */
 import { about } from "./about";
 import { contact } from "./contact";
+import { facts } from "./facts";
 import { footer } from "./footer";
 import { gallery } from "./gallery";
 import { header } from "./header";
@@ -22,6 +23,7 @@ export const sections = {
   offer,
   steps,
   about,
+  facts,
   proof,
   gallery,
   pricing,

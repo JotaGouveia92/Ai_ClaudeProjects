@@ -1,4 +1,6 @@
 import { cn } from "../cn";
+import { Accordion } from "../components/accordion";
+import { Icon } from "../components/icon";
 import { headlineLength } from "./headline";
 import {
   Action,
@@ -204,11 +206,71 @@ const Showcase: Section = ({ items = [], images, button, look, ...intro }) => (
   </Band>
 );
 
+/** Cards of equal size, where the first one stands on the client's text colour. */
+const Leading: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look}>
+    <Intro look={look} {...intro} />
+    <ul className={cn("grid gap-4", columns(look, 3))}>
+      {items?.map((item, index) => (
+        <li
+          key={item.title}
+          data-tone={index ? undefined : "inverse"}
+          className={cn("grid min-w-0 overflow-hidden rounded-lg", index > 0 && "card bg-surface")}
+        >
+          <div className="grid min-h-60 min-w-0 content-between gap-group p-6">
+            <h3 className="heading text-xl leading-tight break-words">{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <Action button={button} look={look} />
+  </Band>
+);
+
+/** A single quiet card right below an opening, for what a visitor should know at a glance. */
+const Strip: Section = ({ headline, body, items, button, look }) => (
+  <Band look={look}>
+    <div className="grid gap-group rounded-lg card bg-surface p-6 @tablet:p-8">
+      <div className="grid gap-2">
+        <Headline look={look} size="small">
+          {headline}
+        </Headline>
+        <Lead className="text-base">{body}</Lead>
+      </div>
+      <ul className={cn("grid gap-6", columns(look, 3))}>
+        {items?.map((item) => (
+          <li key={item.title} className="flex min-w-0 gap-3">
+            <Icon name="check" className="mt-0.5 text-primary" />
+            <div className="min-w-0">
+              <h3 className="font-semibold break-words">{item.title}</h3>
+              <p className="text-muted-foreground">{item.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Action button={button} />
+    </div>
+  </Band>
+);
+
+/** Large rows that open one by one, so a long list stays easy to look over. */
+const Folded: Section = ({ items, button, look, ...intro }) => (
+  <Band look={look}>
+    <Intro look={look} {...intro} />
+    <Accordion items={items ?? []} size="large" />
+    <Action button={button} look={look} />
+  </Band>
+);
+
 export const offer = {
   cards: Cards,
   rows: Rows,
   pictures: Pictures,
   mosaic: Mosaic,
+  leading: Leading,
+  strip: Strip,
+  folded: Folded,
   index: Index,
   blocks: Blocks,
   showcase: Showcase,

@@ -17,6 +17,14 @@ class SectionBlock(StrEnum):
     HERO_ASIDE = "hero.aside"
     HERO_WIDE = "hero.wide"
     HERO_MOSAIC = "hero.mosaic"
+    HERO_FRAME = "hero.frame"
+    HERO_STAIRS = "hero.stairs"
+    HERO_BETWEEN = "hero.between"
+    HERO_WOVEN = "hero.woven"
+    HERO_SLANT = "hero.slant"
+    HERO_DIVIDE = "hero.divide"
+    HERO_ARCH = "hero.arch"
+    HERO_SEAL = "hero.seal"
     HERO_POSTER = "hero.poster"
     HERO_HALVES = "hero.halves"
     HERO_STAGE = "hero.stage"
@@ -25,6 +33,9 @@ class SectionBlock(StrEnum):
     OFFER_ROWS = "offer.rows"
     OFFER_PICTURES = "offer.pictures"
     OFFER_MOSAIC = "offer.mosaic"
+    OFFER_LEADING = "offer.leading"
+    OFFER_STRIP = "offer.strip"
+    OFFER_FOLDED = "offer.folded"
     OFFER_INDEX = "offer.index"
     OFFER_BLOCKS = "offer.blocks"
     OFFER_SHOWCASE = "offer.showcase"
@@ -34,10 +45,14 @@ class SectionBlock(StrEnum):
     ABOUT_PORTRAIT = "about.portrait"
     ABOUT_STATEMENT = "about.statement"
     ABOUT_PEOPLE = "about.people"
+    FACTS_ROW = "facts.row"
+    FACTS_BESIDE = "facts.beside"
     PROOF_CARDS = "proof.cards"
     PROOF_SINGLE = "proof.single"
+    PROOF_PORTRAITS = "proof.portraits"
     GALLERY_GRID = "gallery.grid"
     GALLERY_FEATURE = "gallery.feature"
+    GALLERY_STRIP = "gallery.strip"
     PRICING_CARDS = "pricing.cards"
     PRICING_LIST = "pricing.list"
     QUESTIONS_FOLDED = "questions.folded"
@@ -129,6 +144,7 @@ _ADJUSTMENTS = {
     SectionBlock.HERO_BOLD: [_A.ALIGN],
     SectionBlock.HERO_WIDE: [_A.ALIGN],
     SectionBlock.HERO_MOSAIC: [_A.PICTURE_SIDE],
+    SectionBlock.HERO_SEAL: [_A.PICTURE_SIDE],
     SectionBlock.HERO_HALVES: [_A.PICTURE_SIDE],
     SectionBlock.HERO_STAGE: [_A.ALIGN],
     SectionBlock.HERO_SHELF: [_A.ALIGN],
@@ -139,6 +155,12 @@ _ADJUSTMENTS = {
     SectionBlock.OFFER_ROWS: [_A.ALIGN],
     SectionBlock.OFFER_PICTURES: [_A.ALIGN, _A.COLUMNS],
     SectionBlock.OFFER_MOSAIC: [_A.ALIGN],
+    SectionBlock.OFFER_LEADING: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.OFFER_STRIP: [_A.COLUMNS],
+    SectionBlock.OFFER_FOLDED: [_A.ALIGN],
+    SectionBlock.FACTS_ROW: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.PROOF_PORTRAITS: [_A.ALIGN, _A.COLUMNS],
+    SectionBlock.GALLERY_STRIP: [_A.ALIGN],
     SectionBlock.STEPS_COLUMNS: [_A.ALIGN, _A.COLUMNS],
     SectionBlock.ABOUT_PORTRAIT: [_A.PICTURE_SIDE],
     SectionBlock.ABOUT_PEOPLE: [_A.ALIGN, _A.COLUMNS],
@@ -172,6 +194,18 @@ SECTION_CATALOG = (
     _option(_B.HERO_ASIDE, "Opening with a large headline and its text at the side. Calm."),
     _option(_B.HERO_WIDE, "Opening in words above one wide picture.", False, 1, 1),
     _option(_B.HERO_MOSAIC, "Opening with words beside three pictures.", False, 3, 3),
+    _option(_B.HERO_FRAME, "Opening inside a line that the headline interrupts.", False, 1, 1),
+    _option(_B.HERO_STAIRS, "Opening above three pictures that rise like steps.", False, 3, 3),
+    _option(_B.HERO_BETWEEN, "Opening with words between two tall pictures.", False, 2, 2),
+    _option(_B.HERO_WOVEN, "Opening headline with two small pictures in its line.", False, 2, 2),
+    _option(
+        _B.HERO_SLANT, "Opening beside one picture cut at an angle. Has movement.", False, 1, 1
+    ),
+    _option(
+        _B.HERO_DIVIDE, "Opening parted by a line, with two overlapping pictures.", False, 2, 2
+    ),
+    _option(_B.HERO_ARCH, "Opening above one picture in a half circle. Friendly.", False, 1, 1),
+    _option(_B.HERO_SEAL, "Opening beside a tall picture with the brand's letter.", False, 1, 1),
     _option(_B.HERO_POSTER, "Opening as a poster on the main colour, with the client's drawing."),
     _option(_B.HERO_HALVES, "Opening in halves: words, and a picture or the drawing.", False, 0, 1),
     _option(_B.HERO_STAGE, "Opening in words above the client's drawing at full width."),
@@ -180,6 +214,9 @@ SECTION_CATALOG = (
     _option(_B.OFFER_ROWS, "Products, services or benefits as rows, for longer texts.", True),
     _option(_B.OFFER_PICTURES, "Things worth seeing. Takes one picture per item.", True, 1, 8),
     _option(_B.OFFER_MOSAIC, "Features as tiles of two sizes, the first one largest.", True),
+    _option(_B.OFFER_LEADING, "Cards where the first item matters most and stands out.", True),
+    _option(_B.OFFER_STRIP, "Short facts in one quiet card, best right after the opening.", True),
+    _option(_B.OFFER_FOLDED, "Many items with longer texts, in large rows that open.", True),
     _option(_B.OFFER_INDEX, "Few items with short names, in very large rows edge to edge.", True),
     _option(_B.OFFER_BLOCKS, "Items as blocks of the client's strong colours, edge to edge.", True),
     _option(_B.OFFER_SHOWCASE, "Pieces to look at, as large coloured pictures.", True, 1, 8),
@@ -189,10 +226,14 @@ SECTION_CATALOG = (
     _option(_B.ABOUT_PORTRAIT, "Who they are or why it matters, beside one picture.", False, 1, 1),
     _option(_B.ABOUT_STATEMENT, "One idea in large type. Give it a short text."),
     _option(_B.ABOUT_PEOPLE, "The team. Takes one portrait per person.", True, 1, 8),
+    _option(_B.FACTS_ROW, "Figures the client gave, side by side. A title is a figure.", True),
+    _option(_B.FACTS_BESIDE, "The same figures, one below the other beside the words.", True),
     _option(_B.PROOF_CARDS, "Customers' own words, side by side.", True),
     _option(_B.PROOF_SINGLE, "Customers' own words in large type, one below the other.", True),
+    _option(_B.PROOF_PORTRAITS, "Customers' own words beside each one's portrait.", True, 1, 8),
     _option(_B.GALLERY_GRID, "Pictures of equal weight.", False, 2, 8),
     _option(_B.GALLERY_FEATURE, "One leading picture with others beside it.", False, 2, 4),
+    _option(_B.GALLERY_STRIP, "Pictures in one row that moves sideways.", False, 3, 8),
     _option(_B.PRICING_CARDS, "Plans or prices to compare, as cards.", True),
     _option(_B.PRICING_LIST, "A longer price list, one line each.", True),
     _option(_B.QUESTIONS_FOLDED, "Questions that open one by one. For many or long answers.", True),

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -22,7 +22,10 @@ export default async function LookPage({
   return (
     <Shell title={point.name} back={<Link href="/studio/library">Library</Link>}>
       <p className="mb-6 max-w-prose">
-        {point.suits} The words only say what belongs in each place.
+        {point.suits} The words only say what belongs in each place.{" "}
+        <Link href={`/studio/library/${point.id}/parts` as Route} className="underline">
+          See every component and section in this look
+        </Link>
       </p>
       <div className="mb-6">
         <ViewChoice theme={theme} width={width} />

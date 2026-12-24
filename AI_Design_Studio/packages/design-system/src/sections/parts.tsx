@@ -62,7 +62,9 @@ export function Band({ children, look, tone = "page", bleed = false, after }: Ba
         data-tone={look?.tone ?? tone}
         className={cn(!bleed && "px-4 py-group @tablet:px-8 @tablet:py-section")}
       >
-        <div className={cn(!bleed && "mx-auto grid max-w-page gap-group")}>{children}</div>
+        <div className={cn(!bleed && "room-page mx-auto grid max-w-page gap-group")}>
+          {children}
+        </div>
       </div>
       {after}
       {look?.band && look.motif && look.motif !== "letter" ? (
@@ -115,9 +117,11 @@ type HeadlineProps = {
   className?: string | undefined;
   look: SectionLook | undefined;
   size?: keyof typeof headingSizes;
+  /** Covers a line that runs behind the words, as in an opening with a frame. */
+  covers?: boolean;
 };
 
-export function Headline({ children, className, look, size = "regular" }: HeadlineProps) {
+export function Headline({ children, className, look, size = "regular", covers }: HeadlineProps) {
   return (
     <h2
       className={cn(
@@ -127,7 +131,14 @@ export function Headline({ children, className, look, size = "regular" }: Headli
         className,
       )}
     >
-      {children}
+      {covers ? (
+        <span className="-ml-3 ground box-decoration-clone px-3">
+          {/* Stands above the covers of all lines, or a line would hide the one before it. */}
+          <span className="relative">{children}</span>
+        </span>
+      ) : (
+        children
+      )}
     </h2>
   );
 }
@@ -176,8 +187,8 @@ export function Action({ button, look, className }: ActionProps) {
   return (
     <Button
       asChild
+      size="large"
       className={cn(
-        "h-auto min-h-12 max-w-full px-6 py-3 text-base whitespace-normal",
         look?.align === "centre" ? "justify-self-center" : "justify-self-start",
         className,
       )}
@@ -209,18 +220,38 @@ export function Links({ links, label, className }: LinksProps) {
   );
 }
 
+type PictureProps = {
+  label: string | undefined;
+  className?: string | undefined;
+};
+
 /** Holds the place of a picture and says what it should show. No picture is ever made up. */
-export function Picture({ label, className }: { label: string | undefined; className?: string }) {
+export function Picture({ label, className }: PictureProps) {
   if (!label) return null;
   return (
     <div
       className={cn(
-        "grid min-w-0 place-items-center rounded-lg border bg-muted p-6 text-center text-sm text-muted-foreground",
+        "relative grid min-w-0 place-items-center overflow-hidden rounded-lg border bg-muted p-4 text-center text-sm text-muted-foreground",
         className,
       )}
     >
-      {label}
+      <Cross />
+      <span className="relative max-w-full bg-inherit px-2 py-1 break-words">{label}</span>
     </div>
+  );
+}
+
+/** The two lines that mark a picture's place in any shape. */
+export function Cross() {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="absolute inset-0 size-full stroke-muted-foreground opacity-30"
+    >
+      <path d="M0 0 100 100M100 0 0 100" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }
 

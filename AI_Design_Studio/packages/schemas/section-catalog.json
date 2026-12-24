@@ -62,6 +62,80 @@
     ]
   },
   {
+    "block": "hero.frame",
+    "use": "Opening inside a line that the headline interrupts.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 1,
+    "max_pictures": 1,
+    "adjustments": []
+  },
+  {
+    "block": "hero.stairs",
+    "use": "Opening above three pictures that rise like steps.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 3,
+    "max_pictures": 3,
+    "adjustments": []
+  },
+  {
+    "block": "hero.between",
+    "use": "Opening with words between two tall pictures.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 2,
+    "max_pictures": 2,
+    "adjustments": []
+  },
+  {
+    "block": "hero.woven",
+    "use": "Opening headline with two small pictures in its line.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 2,
+    "max_pictures": 2,
+    "adjustments": []
+  },
+  {
+    "block": "hero.slant",
+    "use": "Opening beside one picture cut at an angle. Has movement.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 1,
+    "max_pictures": 1,
+    "adjustments": []
+  },
+  {
+    "block": "hero.divide",
+    "use": "Opening parted by a line, with two overlapping pictures.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 2,
+    "max_pictures": 2,
+    "adjustments": []
+  },
+  {
+    "block": "hero.arch",
+    "use": "Opening above one picture in a half circle. Friendly.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 1,
+    "max_pictures": 1,
+    "adjustments": []
+  },
+  {
+    "block": "hero.seal",
+    "use": "Opening beside a tall picture with the brand's letter.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 1,
+    "max_pictures": 1,
+    "adjustments": [
+      "picture_side"
+    ]
+  },
+  {
     "block": "hero.poster",
     "use": "Opening as a poster on the main colour, with the client's drawing.",
     "items": false,
@@ -141,6 +215,40 @@
   {
     "block": "offer.mosaic",
     "use": "Features as tiles of two sizes, the first one largest.",
+    "items": true,
+    "bold": false,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": [
+      "align"
+    ]
+  },
+  {
+    "block": "offer.leading",
+    "use": "Cards where the first item matters most and stands out.",
+    "items": true,
+    "bold": false,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": [
+      "align",
+      "columns"
+    ]
+  },
+  {
+    "block": "offer.strip",
+    "use": "Short facts in one quiet card, best right after the opening.",
+    "items": true,
+    "bold": false,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": [
+      "columns"
+    ]
+  },
+  {
+    "block": "offer.folded",
+    "use": "Many items with longer texts, in large rows that open.",
     "items": true,
     "bold": false,
     "min_pictures": 0,
@@ -247,6 +355,27 @@
     ]
   },
   {
+    "block": "facts.row",
+    "use": "Figures the client gave, side by side. A title is a figure.",
+    "items": true,
+    "bold": false,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": [
+      "align",
+      "columns"
+    ]
+  },
+  {
+    "block": "facts.beside",
+    "use": "The same figures, one below the other beside the words.",
+    "items": true,
+    "bold": false,
+    "min_pictures": 0,
+    "max_pictures": 0,
+    "adjustments": []
+  },
+  {
     "block": "proof.cards",
     "use": "Customers' own words, side by side.",
     "items": true,
@@ -268,6 +397,18 @@
     "adjustments": []
   },
   {
+    "block": "proof.portraits",
+    "use": "Customers' own words beside each one's portrait.",
+    "items": true,
+    "bold": false,
+    "min_pictures": 1,
+    "max_pictures": 8,
+    "adjustments": [
+      "align",
+      "columns"
+    ]
+  },
+  {
     "block": "gallery.grid",
     "use": "Pictures of equal weight.",
     "items": false,
@@ -286,6 +427,17 @@
     "bold": false,
     "min_pictures": 2,
     "max_pictures": 4,
+    "adjustments": [
+      "align"
+    ]
+  },
+  {
+    "block": "gallery.strip",
+    "use": "Pictures in one row that moves sideways.",
+    "items": false,
+    "bold": false,
+    "min_pictures": 3,
+    "max_pictures": 8,
     "adjustments": [
       "align"
     ]
