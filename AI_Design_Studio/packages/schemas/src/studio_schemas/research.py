@@ -1,0 +1,157 @@
+"""Evidence-led research and UX strategy contracts for Stage B.
+
+These models are deliberately provider- and network-independent. They validate
+provenance and traceability; they do not claim that a source is objectively true.
+"""
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import Field, model_validator
+
+from studio_schemas.base import Contract, LongText, MediumText, ShortText, Slug
+
+
+class EvidenceSourceType(StrEnum):
+    USER_PROVIDED = "user_provided"
+    INTERNAL_FIXTURE = "internal_fixture"
+    LOCAL_DOCUMENT = "local_document"
+
+
+class EvidenceItem(Contract):
+    """A claim with explicit provenance. Confidence is not a truth guarantee."""
+
+    id: Slug
+    source_type: EvidenceSourceType
+    source_label: ShortText
+    source_reference: str | None = Field(default=None, max_length=2_000)
+    captured_at: datetime
+    claim: MediumText
+    excerpt: LongText | None = None
+    confidence: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def require_local_provenance(self) -> "EvidenceItem":
+        if self.source_type is EvidenceSourceType.LOCAL_DOCUMENT and not self.source_reference:
+            raise ValueError("Local-document evidence requires a source_reference")
+        if self.source_type is EvidenceSourceType.INTERNAL_FIXTURE and not self.source_label:
+            raise ValueError("Fixture evidence requires a source_label")
+        return self
+
+
+class ResearchFinding(Contract):
+    id: Slug
+    statement: MediumText
+    evidence_ids: list[Slug] = Field(min_length=1, max_length=12)
+
+
+class ResearchAssumption(Contract):
+    id: Slug
+    statement: MediumText
+    reason: MediumText
+    validation_question: MediumText | None = None
+
+
+class ResearchDossier(Contract):
+    """Research inputs and outputs, with facts kept separate from assumptions."""
+
+    language: str = Field(pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
+    project_context: MediumText
+    business_goals: list[MediumText] = Field(min_length=1, max_length=10)
+    audience_needs: list[MediumText] = Field(min_length=1, max_length=20)
+    evidence: list[EvidenceItem] = Field(default_factory=list, max_length=100)
+    findings: list[ResearchFinding] = Field(default_factory=list, max_length=50)
+    assumptions: list[ResearchAssumption] = Field(default_factory=list, max_length=30)
+    open_questions: list[MediumText] = Field(default_factory=list, max_length=30)
+
+    @model_validator(mode="after")
+    def validate_evidence_references(self) -> "ResearchDossier":
+        evidence_ids = [item.id for item in self.evidence]
+        if len(evidence_ids) != len(set(evidence_ids)):
+            raise ValueError("Evidence IDs must be unique")
+        known = set(evidence_ids)
+        for finding in self.findings:
+            if len(finding.evidence_ids) != len(set(finding.evidence_ids)):
+                raise ValueError(f"Finding {finding.id!r} repeats an evidence reference")
+            missing = set(finding.evidence_ids) - known
+            if missing:
+                raise ValueError(
+                    f"Finding {finding.id!r} references unknown evidence: {sorted(missing)}"
+                )
+        finding_ids = [finding.id for finding in self.findings]
+        assumption_ids = [assumption.id for assumption in self.assumptions]
+        if len(finding_ids) != len(set(finding_ids)):
+            raise ValueError("Finding IDs must be unique")
+        if len(assumption_ids) != len(set(assumption_ids)):
+            raise ValueError("Assumption IDs must be unique")
+        if set(finding_ids) & set(assumption_ids):
+            raise ValueError("Finding and assumption IDs must be distinct")
+        return self
+
+
+class TraceabilityKind(StrEnum):
+    BUSINESS_GOAL = "business_goal"
+    AUDIENCE_NEED = "audience_need"
+    EVIDENCE = "evidence"
+    ASSUMPTION = "assumption"
+
+
+class TraceabilityReference(Contract):
+    kind: TraceabilityKind
+    target_id: Slug
+    rationale: MediumText
+
+
+class UXStrategyItem(Contract):
+    id: Slug
+    title: ShortText
+    recommendation: LongText
+    traceability: list[TraceabilityReference] = Field(min_length=1, max_length=20)
+
+
+class UXStrategy(Contract):
+    """Recommendations must trace to dossier goals, needs, evidence or assumptions."""
+
+    items: list[UXStrategyItem] = Field(min_length=1, max_length=40)
+
+    @model_validator(mode="after")
+    def require_traceable_targets(self) -> "UXStrategy":
+        ids = [item.id for item in self.items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("UX strategy item IDs must be unique")
+        return self
+
+    def validate_against(self, dossier: ResearchDossier) -> None:
+        """Raise ValueError for dangling references or uncovered goals/needs."""
+        known = {
+            TraceabilityKind.BUSINESS_GOAL: set(),
+            TraceabilityKind.AUDIENCE_NEED: set(),
+            TraceabilityKind.EVIDENCE: {item.id for item in dossier.evidence},
+            TraceabilityKind.ASSUMPTION: {item.id for item in dossier.assumptions},
+        }
+        # Goal and need references use stable one-based keys (goal-1, need-1, ...).
+        known[TraceabilityKind.BUSINESS_GOAL] = {
+            f"goal-{index}" for index in range(1, len(dossier.business_goals) + 1)
+        }
+        known[TraceabilityKind.AUDIENCE_NEED] = {
+            f"need-{index}" for index in range(1, len(dossier.audience_needs) + 1)
+        }
+        covered_goals: set[str] = set()
+        covered_needs: set[str] = set()
+        for item in self.items:
+            for reference in item.traceability:
+                if reference.target_id not in known[reference.kind]:
+                    raise ValueError(
+                        f"Strategy item {item.id!r} has unknown "
+                        f"{reference.kind.value} reference {reference.target_id!r}"
+                    )
+                if reference.kind is TraceabilityKind.BUSINESS_GOAL:
+                    covered_goals.add(reference.target_id)
+                elif reference.kind is TraceabilityKind.AUDIENCE_NEED:
+                    covered_needs.add(reference.target_id)
+        missing_goals = known[TraceabilityKind.BUSINESS_GOAL] - covered_goals
+        missing_needs = known[TraceabilityKind.AUDIENCE_NEED] - covered_needs
+        if missing_goals or missing_needs:
+            raise ValueError(
+                "UX strategy does not cover all goals and audience needs "
+                f"(goals: {sorted(missing_goals)}, needs: {sorted(missing_needs)})"
+            )
