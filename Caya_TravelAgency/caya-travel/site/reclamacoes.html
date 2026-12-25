@@ -94,7 +94,10 @@ input::placeholder{color:#6B6455}
 </style>
 
 
-<style>body{margin:0}</style>
+<style>body{margin:0}
+.c-flink{align-self:flex-start;padding-bottom:2px;background:linear-gradient(#FCAE1A,#FCAE1A) no-repeat 0 100%/0 1.5px;transition:color 250ms ease,background-size 350ms cubic-bezier(.16,1,.3,1)}
+.c-flink:hover,.c-flink:focus-visible{color:#FCAE1A;background-size:100% 1.5px}
+@media (prefers-reduced-motion: reduce){.c-flink{transition:color 200ms ease}}</style>
 
 </head>
 <body>
@@ -209,23 +212,23 @@ renderVals() {
       </div>
       <nav aria-label="Rodapé" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
         <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">NAVEGAÇÃO</span>
-        <a href="index.html" style="text-decoration: none">Home</a>
-        <a href="viagens.html" style="text-decoration: none">Viagens</a>
-        <a href="sobre.html" style="text-decoration: none">Sobre nós</a>
-        <a href="contactos.html" style="text-decoration: none">Contactos</a>
+        <a class="c-flink" href="index.html" style="text-decoration: none">Home</a>
+        <a class="c-flink" href="viagens.html" style="text-decoration: none">Viagens</a>
+        <a class="c-flink" href="sobre.html" style="text-decoration: none">Sobre nós</a>
+        <a class="c-flink" href="contactos.html" style="text-decoration: none">Contactos</a>
       </nav>
       <div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
         <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">CONTACTOS</span>
-        <a href="tel:+351913105114" style="text-decoration: none">+351 913 105 114</a>
-        <a href="mailto:home@cayatravel.pt" style="text-decoration: none">home@cayatravel.pt</a>
-        <a href="https://www.instagram.com/cayatravel/" style="text-decoration: none">Instagram · @cayatravel</a>
+        <a class="c-flink" href="tel:+351913105114" style="text-decoration: none">+351 913 105 114</a>
+        <a class="c-flink" href="mailto:home@cayatravel.pt" style="text-decoration: none">home@cayatravel.pt</a>
+        <a class="c-flink" href="https://www.instagram.com/cayatravel/" style="text-decoration: none">Instagram · @cayatravel</a>
       </div>
       <nav aria-label="Informação legal" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
         <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">INFORMAÇÃO LEGAL</span>
-        <a href="condicoes-gerais.html" style="text-decoration: none">Condições Gerais do Programa de Viagem</a>
-        <a href="ficha-informativa.html" style="text-decoration: none">Ficha Informativa Normalizada (FIN)</a>
-        <a href="politica-de-privacidade.html" style="text-decoration: none">Política de Privacidade</a>
-        <a href="reclamacoes.html" style="text-decoration: none">Reclamações</a>
+        <a class="c-flink" href="condicoes-gerais.html" style="text-decoration: none">Condições Gerais do Programa de Viagem</a>
+        <a class="c-flink" href="ficha-informativa.html" style="text-decoration: none">Ficha Informativa Normalizada (FIN)</a>
+        <a class="c-flink" href="politica-de-privacidade.html" style="text-decoration: none">Política de Privacidade</a>
+        <a class="c-flink" href="reclamacoes.html" style="text-decoration: none">Reclamações</a>
       </nav>
     </div>
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid rgba(237,227,198,0.2); font-size: 13px; color: rgba(237,227,198,0.7)">
