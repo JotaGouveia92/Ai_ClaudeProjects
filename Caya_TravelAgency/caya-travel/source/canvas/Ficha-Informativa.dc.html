@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>CAYA Travel — Ficha Informativa Normalizada (FIN)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+@media (max-width: 900px){.c-nav,.c-head-cta{display:none!important}.c-burger{display:flex!important}}
+input::placeholder{color:#6B6455}
+.lg-wrap{max-width:1440px;margin:0 auto;box-sizing:border-box;padding:0 clamp(20px,4vw,56px)}
+.lg-head{padding-top:clamp(32px,6vw,96px);padding-bottom:clamp(40px,5vw,72px);border-bottom:1px solid #D9CDA9}
+.lg-head h1{margin:0;max-width:16ch;font-size:clamp(40px,5.4vw,80px);font-weight:600;line-height:1;letter-spacing:-0.03em;color:#123B1B;text-wrap:balance}
+.lg-meta{margin:28px 0 0;display:flex;flex-wrap:wrap;gap:8px 32px;font-size:16px;line-height:1.5;color:#3B4A3E}
+.lg-meta span{max-width:62ch}
+.lg-body{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(40px,7vw,120px);padding-top:clamp(40px,5vw,72px);padding-bottom:clamp(64px,8vw,120px)}
+.lg-toc{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
+.lg-toc ol,.lg-tocm ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lg-toc a,.lg-tocm a{display:grid;grid-template-columns:28px 1fr;gap:4px;padding:7px 0;font-size:15px;line-height:1.35;text-decoration:none;color:#3B4A3E;border-radius:6px}
+.lg-toc a:hover,.lg-tocm a:hover{color:#123B1B;text-decoration:underline;text-underline-offset:3px}
+.lg-toc a span:first-child,.lg-tocm a span:first-child{color:#6E5410;font-variant-numeric:tabular-nums}
+.lg-toc-title{margin:0 0 12px;font-size:15px;font-weight:600;color:#123B1B}
+.lg-tocm{display:none;margin-bottom:8px;border:1px solid #D9CDA9;border-radius:20px;padding:4px 20px}
+.lg-tocm summary{cursor:pointer;padding:14px 0;font-size:16px;font-weight:600;color:#123B1B}
+.lg-tocm ol{padding-bottom:12px}
+.lg-text{max-width:760px;font-size:17px;line-height:1.7;color:#1F3021}
+.lg-text p{margin:0 0 16px}
+.lg-text a{color:#123B1B;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lg-text a:hover{text-decoration-color:#FCAE1A;text-decoration-thickness:2px}
+.lg-intro{font-size:19px;line-height:1.65;margin-bottom:8px}
+.lg-sec{padding-top:40px;margin-top:40px;border-top:1px solid #D9CDA9;scroll-margin-top:24px}
+.lg-sec h2{margin:0 0 20px;display:flex;gap:12px;align-items:baseline;font-size:clamp(22px,2vw,26px);font-weight:600;line-height:1.25;letter-spacing:-0.01em;color:#123B1B}
+.lg-sec h2 span{flex:none;font-size:0.75em;font-weight:500;color:#6E5410}
+.lg-list{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:12px}
+.lg-item{display:grid;grid-template-columns:40px 1fr;gap:4px}
+.lg-item.lg-sub{margin-left:40px;grid-template-columns:28px 1fr}
+.lg-mk{color:#6E5410;font-variant-numeric:tabular-nums}
+.lg-date{margin-top:40px;padding-top:24px;border-top:1px solid #D9CDA9;font-size:16px;color:#3B4A3E}
+.lg-more{border-top:1px solid #D9CDA9;padding-top:clamp(40px,5vw,64px);padding-bottom:clamp(56px,7vw,96px)}
+.lg-more h2{margin:0 0 24px;font-size:clamp(24px,2.4vw,32px);font-weight:600;letter-spacing:-0.02em;color:#123B1B}
+.lg-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.lg-more a{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:96px;box-sizing:border-box;padding:24px 28px;border-radius:24px;background:#EDE3C6;text-decoration:none;font-size:18px;font-weight:600;line-height:1.3;color:#123B1B;transition:background 300ms ease}
+.lg-more a:hover{background:#E3D7B3}
+.lg-more a span:last-child{flex:none;width:40px;height:40px;border-radius:50%;background:#123B1B;color:#FBF4E4;display:flex;align-items:center;justify-content:center;transition:transform 300ms cubic-bezier(.16,1,.3,1)}
+.lg-more a:hover span:last-child{transform:translateX(4px)}
+@media (max-width: 1000px){.lg-body{grid-template-columns:1fr;gap:24px}.lg-toc{display:none}.lg-tocm{display:block}}
+@media (max-width: 640px){.lg-text{font-size:16px}.lg-intro{font-size:17px}.lg-item.lg-sub{margin-left:20px}}
+</style>
+</helmet>
+<main id="conteudo" tabindex="-1" style="background: #FBF4E4; font-family: 'Instrument Sans', sans-serif; color: #1F3021">
+  <dc-import name="Header" theme="light" active="none" hint-size="100%,104px"></dc-import>
+  <article aria-labelledby="titulo">
+    <header class="lg-wrap"><div class="lg-head">
+      <h1 id="titulo">Ficha Informativa Normalizada</h1>
+      <p class="lg-meta"><span>DL 17/2018 de 8 de março, que transpõe a Diretiva (UE) 2015/2302 — Regime de acesso e de exercício da atividade das agências de viagens e turismo</span><span>CAYA Travel · RNAVT 13678</span></p>
+    </div></header>
+    <div class="lg-wrap lg-body">
+      <div aria-hidden="true"></div>
+      <div class="lg-text">
+        
+        <p class="lg-intro">A combinação de serviços de viagem que lhe é proposta constitui uma viagem organizada na aceção do Decreto-Lei n.º 17/2018 de 8 de março. Por conseguinte, beneficiará de todos os direitos da UE aplicáveis às viagens organizadas. A empresa CORUJA NOMADA UNIPESSOAL LDA, com sede em Avenida Engenheiro Arantes e Oliveira, nº 25 - 11B, 1900-221, Lisboa, com NIPC 519599535, e Registo Nacional de Agências de Viagens e Turismo com o n.º 13678, será plenamente responsável pela correta execução da globalidade da viagem organizada. Além disso, conforme exigido por lei, a empresa CORUJA NOMADA UNIPESSOAL LDA tem uma proteção para reembolsar os pagamentos que efetuou e, se o transporte estiver incluído na viagem organizada, assegurar o seu repatriamento caso seja (m) declarada (s) insolvente (s).</p>
+        <section class="lg-sec" id="s-direitos-essenciais-previstos-no-decreto-lei-n-1" aria-labelledby="s-direitos-essenciais-previstos-no-decreto-lei-n-1-t"><h2 id="s-direitos-essenciais-previstos-no-decreto-lei-n-1-t">Direitos essenciais previstos no Decreto-Lei n.º 17/2018 de 8 de março</h2>
+<ul class="lg-list"><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Os Viajantes receberão todas as informações essenciais sobre a viagem organizada antes de celebrarem o respetivo contrato, nomeadamente, o destino (s), itinerário (s), períodos (s) de estadia (s), data (s), caraterística do alojamento, refeições, meios e caraterísticas do (s) transporte (s) local, data (s) e hora (s) da (s) partida (s), regresso, duração, escala (s) e correspondência (s), visitas, língua (s) em que os serviços serão prestados, informação se a viagem (s) é adequada a pessoas com mobilidade reduzida etc., tudo em conformidade com o referido nos termos do art.º 17 nº 1 a) do supra referido Decreto Lei.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Há sempre pelo menos um operador responsável pela correta execução de todos os serviços de viagem incluídos no contrato.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Os Viajantes dispõem de um número de telefone de emergência ou dos contactos de um ponto de contacto para poderem comunicar com o organizador ou a agência de viagens.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Os Viajantes podem ceder a viagem organizada a outra pessoa, mediante um pré-aviso razoável e, eventualmente, mediante o pagamento de custos adicionais.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>O preço da viagem organizada só pode ser aumentado em caso de aumento de custos específicos (por exemplo, o preço do combustível), se essa possibilidade estiver expressamente prevista no contrato e, em qualquer caso, até 20 (vinte) dias antes do início da viagem organizada. Se o aumento do preço for superior a 8 % (oito por cento) do preço da viagem organizada, o viajante pode rescindir o contrato. Se o organizador se reservar o direito de aumentar o preço, o Viajante tem direito a uma redução do preço em caso de redução dos custos relevantes.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Os Viajantes podem rescindir o contrato sem pagar uma taxa de rescisão e obter o reembolso integral de quaisquer pagamentos efetuados em caso de alteração significativa de algum dos elementos essenciais da viagem organizada, com exceção do preço. Se, antes do início da viagem organizada, o operador responsável pela mesma a anular, os Viajantes têm direito ao reembolso e, se for caso disso, a uma indemnização.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Os Viajantes podem rescindir o contrato sem pagar uma taxa de rescisão antes do início da viagem organizada, em circunstâncias excecionais, por exemplo em caso de graves problemas de segurança no destino suscetíveis de afetar a viagem organizada.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Além disso, os Viajantes podem rescindir o contrato a qualquer momento antes do início da viagem organizada mediante o pagamento de uma taxa de rescisão adequada.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Se, após o início da viagem organizada, não for possível prestar elementos significativos da mesma conforme acordado, terão de ser propostas alternativas adequadas ao viajante, sem custos suplementares.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>O Viajante pode rescindir o contrato de viagem organizada sem pagar uma taxa de rescisão caso os serviços não sejam executados nos termos do contrato, esta falta de conformidade afete consideravelmente a execução da viagem organizada e o Organizador não supra esta falta.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Os Viajantes têm também direito a uma redução do preço e/ou a uma indemnização por danos em caso de incumprimento ou de execução deficiente dos serviços de viagem.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>O Organizador tem de prestar assistência se um viajante estiver em dificuldades.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>Se o organizador ou o retalhista for declarado insolvente, os pagamentos serão reembolsados. Se o organizador ou o retalhista for declarado insolvente após o início da viagem organizada e se o transporte estiver incluído na viagem organizada, é garantido o repatriamento dos viajantes. A CORUJA NOMADA UNIPESSOAL LDA subscreveu uma proteção em caso de insolvência com a companhia de seguros ZURICH que garante a proteção em caso de insolvência.</span></li><li class="lg-item"><span class="lg-mk" aria-hidden="true">•</span><span>A CORUJA NOMADA UNIPESSOAL LDA subscreveu uma proteção em caso de insolvência com o Fundo de Garantia de Viagens e Turismo.</span></li></ul>
+</section>
+<section class="lg-sec" id="s-protecao-em-caso-de-insolvencia" aria-labelledby="s-protecao-em-caso-de-insolvencia-t"><h2 id="s-protecao-em-caso-de-insolvencia-t">Proteção em caso de insolvência</h2>
+<p>Os viajantes podem contactar esta entidade ou, se aplicável, a autoridade competente: Turismo de Portugal, I.P., Rua Ivone Silva, Lote 6, 1050-124 Lisboa, Tel. 211 140 200 | Fax. 211 140 830, email: <a href="mailto:info@turismodeportugal.pt">info@turismodeportugal.pt</a>, se for recusada a prestação de serviços devido à insolvência da CORUJA NOMADA UNIPESSOAL LDA.</p>
+<p>Diretiva (UE) 2015/2302 conforme transposta para o direito nacional: <a href="https://dre.pt/application/conteudo/114832293" target="_blank" rel="noopener">dre.pt/application/conteudo/114832293</a></p>
+</section>
+        
+      </div>
+    </div>
+  </article>
+  <section class="lg-wrap" aria-labelledby="outros"><div class="lg-more">
+    <h2 id="outros">Outros documentos</h2>
+    <ul><li><a href="Condicoes-Gerais.dc.html"><span>Condições Gerais do Programa de Viagem</span><span aria-hidden="true">→</span></a></li><li><a href="Privacidade.dc.html"><span>Política de Privacidade</span><span aria-hidden="true">→</span></a></li><li><a href="Reclamacoes.dc.html"><span>Reclamações</span><span aria-hidden="true">→</span></a></li></ul>
+  </div></section>
+  <dc-import name="Footer" hint-size="100%,900px"></dc-import>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

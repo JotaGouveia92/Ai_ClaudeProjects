@@ -8,8 +8,9 @@ Site, design system and iconography for **CAYA Travel**, a Portuguese online tra
 
 | Folder | What it is |
 |---|---|
-| `site/` | The finished static site: Home, Sobre, Viagens and Contactos. Plain HTML and JS, no build step needed. |
+| `site/` | The finished static site: Home, Sobre, Viagens, Contactos and the four legal pages (Condições Gerais, Ficha Informativa, Política de Privacidade, Reclamações). Plain HTML and JS, no build step needed. |
 | `source/canvas/` | The page sources from the Claude design canvas (`*.dc.html`): Home, Sobre, Viagens, Contactos, plus the shared Header and Footer. |
+| `source/legal/` | The legal pages' official text (`content.py`) and the generator that turns it into canvas pages with the design system's legal-page template (`gen_legal.py`). |
 | `source/build/` | The script that turns the canvas sources into `site/`, and the site's small scripts: page runtime, navbar and page transitions (`navanim.js`), scroll reveal (`scrollfx.js`). |
 | `design-system/` | Colour and type tokens (`tokens.json`, `tokens.css`), component docs and previews for desktop, tablet and mobile, and the brand guide (`README.md`). |
 | `design-system/icons/` | The 48-icon family. `svg/` holds the final icons: crisp, filter-free vectors that are ready to use. `source/` holds the masters with the hand-cut filter, and `gen_icons.py` is the generator. |
