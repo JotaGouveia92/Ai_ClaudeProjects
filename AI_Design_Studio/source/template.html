@@ -5,7 +5,7 @@
 <title>AI Design Studio</title>
 <meta name="description" content="Estúdio de design e engenharia. Levamos a tua ideia do briefing ao produto publicado, com a mesma pessoa a decidir, desenhar e construir.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{--rosa:#f6c7d2;--verde:#0d3b2f;--fogo:#ff4b1f;--tinta:#06231b;--nevoa:#edf0ea;--mudo:#51655c;--m:clamp(16px,2.8vw,48px);--g:clamp(10px,1.12vw,18px);--s:clamp(88px,10vw,176px);--r:clamp(14px,1.4vw,22px);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -13,7 +13,12 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 body{margin:0;background:#fff;color:var(--tinta);font:400 18px/1.5 "Host Grotesk",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}p{text-wrap:pretty}
 h1,h2,h3{font-weight:400;text-wrap:balance}
-h2{font-size:clamp(36px,4.45vw,76px);line-height:1.05;letter-spacing:-.03em}
+.gig{font-weight:600;font-size:var(--t);line-height:.88;letter-spacing:-.042em;text-transform:uppercase;text-wrap:nowrap;margin-left:-.05em}
+.gig span{white-space:nowrap}
+.par{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px var(--g);align-items:end;margin-bottom:clamp(36px,4vw,64px)}
+.par h2{grid-column:span 8;max-width:12em}.par p{grid-column:9/-1}
+@media(max-width:900px){.par h2,.par p{grid-column:1/-1}}
+h2{font-size:clamp(36px,4.45vw,76px);line-height:1.02;letter-spacing:-.04em;font-weight:500}
 .lead{font-size:clamp(18px,1.4vw,23px);line-height:1.45}
 a{color:inherit}svg{display:block}.s{filter:drop-shadow(0 22px 26px rgb(6 35 27/.2))}.s2{filter:drop-shadow(0 10px 14px rgb(6 35 27/.14))}
 .faixa{padding-inline:var(--m)}
@@ -30,121 +35,107 @@ a{color:inherit}svg{display:block}.s{filter:drop-shadow(0 22px 26px rgb(6 35 27/
 .topo{position:sticky;top:0;z-index:9;background:#fff;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:24px;padding:14px var(--m)}
 .marca{display:flex;align-items:center;gap:11px;font-weight:600;font-size:20px;line-height:44px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
 .marca svg{flex:none;width:28px;height:28px;overflow:visible;color:var(--fogo)}
-.topo nav{display:flex;gap:clamp(20px,2.4vw,34px);font-size:17px;white-space:nowrap}.cur{display:none}.topo nav a{text-decoration:none;line-height:44px}.topo nav a:hover{color:var(--mudo)}
+.topo nav{display:flex;gap:clamp(20px,2.4vw,36px);font-size:17px;white-space:nowrap}.cur{display:none}.topo nav a{text-decoration:none;line-height:44px}.topo nav a:hover{text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:2px}
 .topo>div{display:flex;gap:6px;align-items:center;justify-content:flex-end}.topo .btn{min-height:46px;padding:0 22px;font-size:16px}
 .lingua{all:unset;cursor:pointer;min-width:48px;line-height:46px;text-align:center;font-size:16px;font-weight:500}.lingua:focus-visible{outline:3px solid var(--fogo);border-radius:8px}
-@media(max-width:900px){.topo{grid-template-columns:minmax(max-content,1fr) max-content;gap:12px}.topo nav{display:none}}@media(max-width:520px){.lon{display:none}.cur{display:inline}.topo .btn{padding:0 18px}.marca{font-size:18px;gap:9px}.topo{gap:6px}.topo>div{gap:2px}}@media(max-width:350px){.marca{font-size:16px;gap:7px}.marca svg{width:23px;height:23px}.lingua{min-width:44px}.topo .btn{padding:0 14px;font-size:15px}}
-.abre{padding-block:clamp(56px,6.6vw,120px) clamp(44px,5vw,88px);display:grid;justify-items:center;text-align:center}
-.abre h1{font-size:clamp(50px,8.6vw,150px);line-height:.95;letter-spacing:-.042em}
-.abre .lead{max-width:29em;margin:clamp(22px,2.2vw,36px) 0 clamp(26px,2.4vw,38px)}
-.mosaico{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,clamp(200px,21.6vw,390px));gap:var(--g)}
-.t{position:relative;overflow:hidden;border-radius:var(--r);background:var(--b);grid-area:var(--a)}
-.t svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-@media(hover:hover){.t:hover svg{transform:scale(1.035)}}
-@media(max-width:820px){.mosaico{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:46vw}.t{grid-area:var(--am)}}
+.abrir{display:none;position:relative;flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--nevoa);color:inherit;cursor:pointer;padding:0;transition:background .2s}
+.abrir::before,.abrir::after{content:"";position:absolute;left:14px;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s cubic-bezier(.3,.8,.25,1)}
+.abrir::before{top:18px}.abrir::after{top:26px}
+.aberto .abrir{background:#fff}.aberto .abrir::before{transform:translateY(4px) rotate(45deg)}.aberto .abrir::after{transform:translateY(-4px) rotate(-45deg)}
+#menu{display:none}
+@media(max-width:900px){
+.topo{grid-template-columns:minmax(max-content,1fr) max-content;gap:12px;transition:background .3s}.topo nav,.topo .lingua{display:none}.abrir{display:block}.topo.aberto{background:var(--rosa)}.topo.aberto .btn{visibility:hidden}
+#menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(108px,17vh,150px) var(--m) max(24px,env(safe-area-inset-bottom));background:var(--rosa);overflow:hidden auto;overscroll-behavior:contain;visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .45s cubic-bezier(.3,.8,.25,1),visibility 0s .45s}
+#menu.aberto{visibility:visible;clip-path:inset(0);transition-delay:0s}
+#menu>svg{position:absolute;right:-14vmin;bottom:13vh;width:min(68vmin,46vh);color:var(--fogo)}
+#menu nav{position:relative;display:grid;justify-items:start}
+#menu nav a{padding:7px 0;font-size:clamp(38px,10.4vw,76px);line-height:1.1;letter-spacing:-.04em;text-decoration:none;opacity:0;transform:translateY(18px);transition:opacity .3s,transform .45s cubic-bezier(.3,.8,.25,1)}
+#menu.aberto nav a{opacity:1;transform:none;transition-delay:calc(.08s + var(--i)*.05s)}
+#menu>div{position:relative;display:flex;gap:8px}#menu>div .btn{flex:1;max-width:340px;min-height:58px;padding:0 22px}#menu>div .btn.vazio{flex:none;background:#fff}
+}
+@media(max-width:900px) and (max-height:620px){#menu{padding-top:92px}#menu nav a{font-size:32px;padding:5px 0}#menu>svg{display:none}}
+@media(max-width:520px){.lon{display:none}.cur{display:inline}.topo .btn{padding:0 18px}.marca{font-size:18px;gap:9px}.topo{gap:6px}}
+@media(max-width:350px){.marca{font-size:16px;gap:7px}.marca svg{width:23px;height:23px}.topo .btn{padding:0 14px;font-size:15px}}
+.abre{--t:min(12vw,236px);padding-block:clamp(40px,5vw,96px) clamp(36px,3.6vw,64px)}
+.abre>div{display:flex;align-items:center;justify-content:space-between;gap:28px 48px;margin-top:clamp(32px,3.4vw,60px)}.abre .lead{max-width:25em}
+.abre .btn{min-height:62px;padding:0 34px;font-size:18px;background:var(--fogo);color:var(--tinta)}.abre .btn:hover{background:var(--tinta);color:#fff}
+.montra{border-radius:var(--r);overflow:hidden;background:var(--rosa);aspect-ratio:2/1}.montra svg{width:100%;height:100%}
+@media(max-width:700px){.abre{--t:23.2vw;padding-top:34px}.gig span{display:block}.gig br{display:none}.abre>div{flex-direction:column;align-items:flex-start}.montra{aspect-ratio:4/3}}
 </style>
 <header class="topo" id="inicio"><a class="marca" href="#inicio"><svg viewBox="16 -8 112 112" aria-hidden="true"><path class="eleita" fill="currentColor" fill-rule="evenodd"/></svg>AI Design Studio</a>
 <nav aria-label="Principal"><a href="#ofertas" data-en="Services">Ofertas</a><a href="#processo" data-en="Process">Processo</a><a href="#ia" data-en="How we use AI">Como usamos a IA</a></nav>
-<div><button type="button" class="lingua" aria-label="Switch to English">EN</button><a class="btn" href="#contacto"><span class="lon" data-en="Start a project">Começar um projeto</span><span class="cur" data-en="Start">Começar</span></a></div></header>
+<div><button type="button" class="lingua" aria-label="Switch to English">EN</button><a class="btn" href="#contacto"><span class="lon" data-en="Start a project">Começar um projeto</span><span class="cur" data-en="Start">Começar</span></a><button type="button" class="abrir" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"></button></div></header>
+<div id="menu"><svg viewBox="16 -8 112 112" aria-hidden="true"><path class="eleita" fill="currentColor" fill-rule="evenodd"/></svg><nav aria-label="Menu"><a href="#ofertas" style="--i:0" data-en="Services">Ofertas</a><a href="#processo" style="--i:1" data-en="Process">Processo</a><a href="#ia" style="--i:2" data-en="How we use AI">Como usamos a IA</a><a href="#contacto" style="--i:3" data-en="Contact">Contacto</a></nav><div><a class="btn" href="#contacto" data-en="Start a project">Começar um projeto</a><button type="button" class="btn vazio lingua2" aria-label="Switch to English">EN</button></div></div>
 <main>
-<section class="faixa"><div class="abre"><h1><span data-en="Decide well.">Decidir bem.</span> <br><span data-en="Finish better.">Acabar melhor.</span></h1><p class="lead" data-en="We take your idea from brief to published product. The same person decides, designs and builds.">Levamos a tua ideia do briefing ao produto publicado. A mesma pessoa decide, desenha e constrói.</p><a class="btn" href="#contacto" data-en="Start a project">Começar um projeto</a></div>
-<div class="mosaico" aria-hidden="true">
-<div class="t" style="--b:var(--fogo);--a:1/1/3/4;--am:1/1/3/2">{{tel}}</div>
-<div class="t" style="--b:var(--rosa);--a:1/4/2/10;--am:3/1/4/3">{{site}}</div>
-<div class="t" style="--b:var(--tinta);--a:1/10/2/13;--am:1/2/2/3"><svg viewBox="-6 -22 146 146" style="color:var(--rosa)"><path class="eleita" fill="currentColor" fill-rule="evenodd"/></svg></div>
-<div class="t" style="--b:var(--verde);--a:2/4/3/8;--am:2/2/3/3">{{comp}}</div>
-<div class="t" style="--b:var(--nevoa);--a:2/8/3/13;--am:4/1/5/3">{{graf}}</div>
-</div></section>
-
-<style>
-.xadrez{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--g);margin-top:var(--s)}
-.xadrez>*{border-radius:var(--r);overflow:hidden;min-height:clamp(460px,41vw,740px)}
-.fala{grid-column:span 5;padding:clamp(26px,3vw,54px);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:48px;background:var(--nevoa)}
-.fala h2{font-size:clamp(32px,3.35vw,60px)}.fala h2 span{display:block}.fala>div{display:grid;gap:28px;justify-items:start}
-.quadro{grid-column:span 7;position:relative}
-.quadro>svg{position:absolute;inset:0;width:100%;height:100%}
-.jogo{background:var(--tinta);color:var(--rosa);padding:clamp(22px,3vw,54px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
-#formas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,.5vw,8px)}
-#formas button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:clamp(8px,.9vw,14px);color:#2f6654;transition:color .15s,background .15s}
-#formas button:hover{color:var(--rosa)}#formas button[aria-pressed=true]{color:var(--tinta);background:var(--fogo)}
-#formas button:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
-#formas svg{width:100%;height:100%}
-.jogo>div:last-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 24px}.jogo p{max-width:20em;color:#fff}
-.jogo .btn{background:#fff;color:var(--tinta)}.jogo .btn:hover{background:var(--rosa)}
-@media(max-width:900px){.xadrez>*{grid-column:1/-1;min-height:0}.quadro.v{aspect-ratio:92/62;order:4}.fala{gap:28px}}
-@media(max-width:560px){#formas{grid-template-columns:repeat(5,minmax(0,1fr))}#formas button:nth-child(n+26){display:none}}
-</style>
-<section class="faixa"><div class="xadrez">
-<div class="fala"><h2><span data-en="Making more is easy.">Fazer mais é fácil.</span><span data-en="Choosing is hard.">Escolher é que custa.</span></h2><p class="lead" data-en="AI makes a screen in seconds. It doesn't know which one serves your customers, and it doesn't take it all the way to launch. That is our job.">A IA faz um ecrã em segundos. Não sabe qual serve os teus clientes, nem o leva até ao lançamento. Esse é o nosso trabalho.</p></div>
-<div class="quadro jogo"><div id="formas" role="group" aria-label="Formas"></div><div><p data-en="Pick a shape. It becomes this site's mark.">Escolhe uma forma. Passa a ser a marca deste site.</p><button class="btn" id="outras" type="button" data-en="Make new ones">Gerar outras</button></div></div>
-<div class="quadro v" style="background:var(--fogo)">{{tela}}</div>
-<div class="fala"><h2 data-en="One person, from first sketch to last line of code.">Uma pessoa, do primeiro desenho à última linha de código.</h2><p class="lead" data-en="Nothing gets lost between whoever thought of it, whoever drew it and whoever built it. You always talk to the person making the decisions.">Nada se perde entre quem pensou, quem desenhou e quem construiu. Falas sempre com quem toma as decisões.</p></div>
-</div></section>
+<section class="faixa"><div class="abre"><h1 class="gig"><span data-en="Decide">Decidir</span> <span data-en="well.">bem.</span><br><span data-en="Finish">Acabar</span> <span data-en="better.">melhor.</span></h1>
+<div><p class="lead" data-en="We take your idea from brief to published product. The same person decides, designs and builds.">Levamos a tua ideia do briefing ao produto publicado. A mesma pessoa decide, desenha e constrói.</p><a class="btn" href="#contacto" data-en="Start a project">Começar um projeto</a></div></div>
+<div class="montra" aria-hidden="true">{{tela}}</div></section>
 
 <style>
 .ofertas{padding-top:var(--s)}
-.ofertas h2{text-align:center;margin:0 auto clamp(40px,4.6vw,80px);max-width:13em}
 .cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g)}
 .carta>svg{width:100%;height:auto;aspect-ratio:64/42;border-radius:var(--r);background:var(--b)}
 .carta h3{font-size:clamp(30px,2.6vw,44px);line-height:1.05;letter-spacing:-.03em;margin:clamp(22px,2vw,32px) 0 10px}
 .carta p{max-width:21em}.carta ul{margin-top:22px;padding-right:12%}.carta li{padding:13px 0;border-top:1px solid #c6cec7}
 @media(max-width:900px){.cartas{grid-template-columns:minmax(0,1fr);gap:56px}.carta ul{padding-right:0}}
 </style>
-<section class="ofertas faixa" id="ofertas"><h2 data-en="Three ways to work with us">Três formas de trabalhar connosco</h2>
+<section class="ofertas faixa" id="ofertas"><div class="par"><h2 data-en="Three ways to work with us">Três formas de trabalhar connosco</h2></div>
 <div class="cartas">
 <article class="carta" style="--b:var(--nevoa)">{{o1}}<h3 data-en="Define">Definir</h3><p data-en="For when there is an idea, but not yet a product.">Para quando há uma ideia, mas ainda não há um produto.</p><ul><li data-en="Strategy and priorities">Estratégia e prioridades</li><li data-en="Structure and flows">Estrutura e fluxos</li><li data-en="Clickable prototype">Protótipo navegável</li></ul></article>
-<article class="carta" style="--b:var(--rosa)">{{o2}}<h3 data-en="Launch">Lançar</h3><p data-en="For when the product needs a face and a place to live.">Para quando o produto precisa de cara e de um sítio onde viver.</p><ul><li data-en="Essential identity">Identidade essencial</li><li data-en="Website, designed and built">Website desenhado e construído</li><li data-en="Published on your domain">Publicado no teu domínio</li></ul></article>
-<article class="carta" style="--b:var(--verde)">{{o3}}<h3 data-en="Build">Construir</h3><p data-en="For when it has to work, grow and stay coherent.">Para quando tem de funcionar, crescer e continuar coerente.</p><ul><li data-en="Product interface">Interface de produto</li><li data-en="Design system">Design system</li><li data-en="Frontend in production">Frontend em produção</li></ul></article>
+<article class="carta" style="--b:var(--nevoa)">{{o2}}<h3 data-en="Launch">Lançar</h3><p data-en="For when the product needs a face and a place to live.">Para quando o produto precisa de cara e de um sítio onde viver.</p><ul><li data-en="Essential identity">Identidade essencial</li><li data-en="Website, designed and built">Website desenhado e construído</li><li data-en="Published on your domain">Publicado no teu domínio</li></ul></article>
+<article class="carta" style="--b:var(--nevoa)">{{o3}}<h3 data-en="Build">Construir</h3><p data-en="For when it has to work, grow and stay coherent.">Para quando tem de funcionar, crescer e continuar coerente.</p><ul><li data-en="Product interface">Interface de produto</li><li data-en="Design system">Design system</li><li data-en="Frontend in production">Frontend em produção</li></ul></article>
 </div></section>
 
 <style>
 #processo{padding-top:var(--s)}
-.par{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px var(--g);align-items:end;margin-bottom:clamp(36px,4vw,68px)}
-.par h2{grid-column:span 8}.par p{grid-column:9/-1}
-#passos{display:flex;gap:var(--g);height:clamp(440px,37vw,660px)}
-#passos li{flex:1 1 0;position:relative;overflow:hidden;border-radius:var(--r);background:var(--nevoa);transition:flex-grow .55s cubic-bezier(.3,.8,.25,1),background .3s}
-#passos li.on{flex-grow:11;background:var(--b)}#passos li:not(.on):hover{background:#dfe5dc}
-#passos button{all:unset;cursor:pointer;position:absolute;inset:0;z-index:1}#passos button:focus-visible{outline:3px solid var(--tinta);outline-offset:-6px;border-radius:var(--r)}
-#passos button span{position:absolute;left:50%;bottom:28px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(20px,1.6vw,26px);line-height:1;letter-spacing:-.025em;white-space:nowrap}
-#passos .on button{cursor:default}#passos .on button span{opacity:0}
-.corpo{position:absolute;inset:0 auto 0 0;width:calc((100vw - 2*var(--m) - 4*var(--g))*11/15);max-width:1370px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);visibility:hidden;opacity:0;transition:opacity .25s;color:var(--c)}
-.on .corpo{visibility:visible;opacity:1;transition-delay:.22s}
-.corpo>div{padding:clamp(24px,2.8vw,50px) 0 clamp(24px,2.8vw,50px) clamp(24px,2.8vw,50px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.corpo h3{font-size:clamp(36px,3.7vw,64px);line-height:1;letter-spacing:-.035em}
-.corpo svg{width:100%;height:100%;padding:0 3% 0 5%;overflow:visible}
-@media(max-width:900px){.par h2,.par p{grid-column:1/-1}#passos{display:grid;gap:8px;height:auto}#passos button{position:relative;display:block;width:100%;height:66px;inset:auto}#passos button span{writing-mode:horizontal-tb;transform:none;left:22px;bottom:23px}#passos .on button{height:0;overflow:hidden}.corpo{position:static;width:auto;display:none;grid-template-columns:minmax(0,1fr)}.on .corpo{display:grid}.corpo>div{padding:24px 22px 0;gap:12px}.corpo svg{height:auto;padding:0 12px}}
+#passos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--g)}
+#passos li{display:contents}
+#passos button{all:unset;cursor:pointer;grid-row:1;padding:16px 0;margin-bottom:var(--g);border-top:2px solid #c6cec7;font-size:clamp(20px,1.9vw,32px);line-height:1.2;letter-spacing:-.03em;color:var(--mudo);transition:color .2s,border-color .2s}
+#passos button:hover{color:var(--tinta)}#passos .on button{color:var(--tinta);border-color:var(--fogo);font-weight:500}
+#passos button:focus-visible{outline:3px solid var(--fogo);outline-offset:4px}
+.corpo{grid-row:2;grid-column:1/-1;display:none;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;height:clamp(420px,37vw,640px);border-radius:var(--r);overflow:hidden;background:var(--rosa)}
+.on .corpo{display:grid}
+.corpo p{padding-left:clamp(24px,3.6vw,68px);font-size:clamp(22px,2.1vw,36px);line-height:1.25;letter-spacing:-.02em}
+.corpo svg{overflow:visible;width:100%;height:100%;min-height:0;padding:0 5%}
+@media(max-width:900px){#passos{grid-template-columns:minmax(0,1fr)}#passos button,.corpo{grid-row:auto;grid-column:1}#passos button{margin:0;padding:18px 0;font-size:24px}#passos .on button{padding-bottom:14px}.corpo{height:auto;grid-template-columns:minmax(0,1fr);margin-bottom:24px}.corpo p{padding:24px 22px 0}.corpo svg{height:auto;padding:0 12px}}
 </style>
-<section class="faixa" id="processo"><div class="par"><h2 data-en="From brief to published, with your approval along the way.">Do briefing ao publicado, com a tua aprovação pelo caminho.</h2><p class="lead" data-en="We only move to the next stage once you have approved the one before.">Só passamos à etapa seguinte depois de aprovares a anterior.</p></div>
+<section class="faixa" id="processo"><div class="par"><h2 data-en="Five stages, always with your approval">Cinco etapas, sempre com a tua aprovação</h2><p class="lead" data-en="We only move to the next stage once you have approved the one before.">Só passamos à etapa seguinte depois de aprovares a anterior.</p></div>
 <ol id="passos">
-<li class="on" style="--b:var(--rosa);--c:var(--tinta)"><button type="button" aria-expanded="true"><span>Briefing</span></button><div class="corpo"><div><h3>Briefing</h3><p class="lead" data-en="Six questions and a conversation. We leave with a clear problem, a deadline and a scope.">Seis perguntas e uma conversa. Saímos de lá com um problema claro, um prazo e um âmbito.</p></div>{{e0}}</div></li>
-<li style="--b:#d9e0d6;--c:var(--tinta)"><button type="button" aria-expanded="false"><span data-en="Structure">Estrutura</span></button><div class="corpo"><div><h3 data-en="Structure">Estrutura</h3><p class="lead" data-en="Pages, flows and priorities in wireframes, before any colour gets in the way.">Páginas, fluxos e prioridades em wireframe, antes de a cor distrair.</p></div>{{e1}}</div></li>
-<li style="--b:var(--fogo);--c:var(--tinta)"><button type="button" aria-expanded="false"><span data-en="Design">Desenho</span></button><div class="corpo"><div><h3 data-en="Design">Desenho</h3><p class="lead" data-en="We explore several directions and choose one with you. Only then do we design every screen.">Exploramos várias direções e escolhemos uma contigo. Só depois desenhamos todos os ecrãs.</p></div>{{e2}}</div></li>
-<li style="--b:var(--verde);--c:#fff"><button type="button" aria-expanded="false"><span data-en="Code">Código</span></button><div class="corpo"><div><h3 data-en="Code">Código</h3><p class="lead" data-en="What you approved is what gets built, then tested on computers and phones.">O que aprovaste é o que se constrói, testado em computador e telemóvel.</p></div>{{e3}}</div></li>
-<li style="--b:var(--rosa);--c:var(--tinta)"><button type="button" aria-expanded="false"><span data-en="Published">Publicado</span></button><div class="corpo"><div><h3 data-en="Published">Publicado</h3><p class="lead" data-en="Live on your domain, with files, code and instructions in your hands.">No ar, no teu domínio, com ficheiros, código e instruções na tua mão.</p></div>{{e4}}</div></li>
+<li class="on"><button type="button" aria-expanded="true"><span>Briefing</span></button><div class="corpo"><p data-en="Six questions and a conversation. We leave with a clear problem, a deadline and a scope.">Seis perguntas e uma conversa. Saímos de lá com um problema claro, um prazo e um âmbito.</p>{{e0}}</div></li>
+<li><button type="button" aria-expanded="false"><span data-en="Structure">Estrutura</span></button><div class="corpo"><p data-en="Pages, flows and priorities in wireframes, before any colour gets in the way.">Páginas, fluxos e prioridades em wireframe, antes de a cor distrair.</p>{{e1}}</div></li>
+<li><button type="button" aria-expanded="false"><span data-en="Design">Desenho</span></button><div class="corpo"><p data-en="We explore several directions and choose one with you. Only then do we design every screen.">Exploramos várias direções e escolhemos uma contigo. Só depois desenhamos todos os ecrãs.</p>{{e2}}</div></li>
+<li><button type="button" aria-expanded="false"><span data-en="Code">Código</span></button><div class="corpo"><p data-en="What you approved is what gets built, then tested on computers and phones.">O que aprovaste é o que se constrói, testado em computador e telemóvel.</p>{{e3}}</div></li>
+<li><button type="button" aria-expanded="false"><span data-en="Published">Publicado</span></button><div class="corpo"><p data-en="Live on your domain, with files, code and instructions in your hands.">No ar, no teu domínio, com ficheiros, código e instruções na tua mão.</p>{{e4}}</div></li>
 </ol></section>
 
 <style>
-.ia{background:var(--tinta);color:#fff;margin-top:var(--s);padding-block:var(--s)}
-.ia h2{max-width:12em;margin-bottom:clamp(44px,5vw,88px)}
-.ia dl{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);font-size:clamp(18px,1.4vw,23px);line-height:1.35}
-.ia dl>div{display:contents}.ia dt,.ia dd{padding:clamp(20px,1.9vw,32px) 24px clamp(20px,1.9vw,32px) 0;border-top:1px solid #2b4a40}
-.ia dt{font-size:clamp(24px,2.1vw,36px);line-height:1.1;letter-spacing:-.03em}
-.ia dd:nth-of-type(1){color:#b9c9c1}.ia dd:nth-of-type(2){background:var(--rosa);color:var(--tinta);padding-inline:clamp(20px,2.4vw,40px);border-color:#dfa9b6}
-.ia .cab>*{border:0;font-weight:500;color:#fff}.ia .cab dd:nth-of-type(2){border-radius:var(--r) var(--r) 0 0;color:var(--tinta)}.ia dl>div:last-child dd:nth-of-type(2){border-radius:0 0 var(--r) var(--r)}
-@media(max-width:820px){.ia dl{display:block}.ia .cab{display:none}.ia dl>div{display:block;padding-bottom:28px}.ia dt{padding-bottom:6px}.ia dd{border:0;padding:0 0 14px}.ia dd::before{content:attr(data-l) " "}.ia dd:nth-of-type(2){border-radius:12px!important;padding:16px 18px}}
+.ia{padding-top:var(--s);padding-bottom:var(--s)}
+.prova{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--g)}
+.jogo{grid-column:span 5;border-radius:var(--r);background:var(--tinta);padding:clamp(22px,2.6vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+#formas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.4vw,6px)}
+#formas button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:clamp(8px,.8vw,12px);color:#3b7a66;transition:color .15s,background .15s}
+#formas button:hover{color:var(--rosa)}#formas button[aria-pressed=true]{color:var(--tinta);background:var(--fogo)}
+#formas button:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}#formas svg{width:100%;height:100%}
+.jogo>div:last-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 24px}.jogo p{max-width:15em;color:#fff}
+.jogo .btn{background:#fff;color:var(--tinta)}.jogo .btn:hover{background:var(--rosa)}
+.ia dl{grid-column:span 7;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g)}
+.ia dl>div{border-radius:var(--r);background:var(--nevoa);padding:clamp(24px,2.6vw,44px)}.ia dl>div+div{background:var(--rosa)}
+.ia dt{font-size:clamp(26px,2.2vw,38px);line-height:1.1;letter-spacing:-.03em;font-weight:500;margin-bottom:clamp(24px,4vw,72px)}
+.ia dd{padding:16px 0;border-top:1px solid rgb(6 35 27/.2);line-height:1.35}
+@media(max-width:1100px){.jogo,.ia dl{grid-column:1/-1}}@media(max-width:620px){.ia dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#formas{grid-template-columns:repeat(5,minmax(0,1fr))}#formas button:nth-child(n+26){display:none}}
 </style>
-<section class="ia faixa" id="ia"><h2 data-en="AI opens up options. A person answers for the result.">A IA abre caminhos. Uma pessoa responde pelo resultado.</h2>
-<dl><div class="cab"><dt></dt><dd data-en="AI helps with">A IA ajuda a</dd><dd data-en="A person decides">Uma pessoa decide</dd></div>
-<div><dt data-en="Structure">Estrutura</dt><dd data-en="gather references and compare paths">reunir referências e comparar percursos</dd><dd data-en="what stays in and what can wait">o que entra e o que pode esperar</dd></div>
-<div><dt data-en="Design">Desenho</dt><dd data-en="explore variations quickly">explorar variações depressa</dd><dd data-en="which direction, and why">que direção seguir, e porquê</dd></div>
-<div><dt data-en="Code">Código</dt><dd data-en="write and review repetitive parts">escrever e rever partes repetitivas</dd><dd data-en="how it is built and what is good enough to ship">como se constrói e o que está pronto a sair</dd></div>
-<div><dt data-en="Testing">Testes</dt><dd data-en="find faults on many screens">encontrar falhas em muitos ecrãs</dd><dd data-en="when it is finished">quando está acabado</dd></div></dl></section>
+<section class="ia faixa" id="ia"><div class="par"><h2 data-en="AI opens up options. A person answers for the result.">A IA abre caminhos. Uma pessoa responde pelo resultado.</h2></div>
+<div class="prova"><div class="jogo"><div id="formas" role="group" aria-label="Formas"></div><div><p data-en="Pick a shape. It becomes this site's mark.">Escolhe uma forma. Passa a ser a marca deste site.</p><button class="btn" id="outras" type="button" data-en="Make new ones">Gerar outras</button></div></div>
+<dl><div><dt data-en="AI helps">A IA ajuda a</dt><dd data-en="gather references and compare paths">reunir referências e comparar percursos</dd><dd data-en="explore variations quickly">explorar variações depressa</dd><dd data-en="write and review repetitive code">escrever e rever código repetitivo</dd><dd data-en="find faults on many screens">encontrar falhas em muitos ecrãs</dd></div>
+<div><dt data-en="A person decides">Uma pessoa decide</dt><dd data-en="what stays in and what can wait">o que entra e o que pode esperar</dd><dd data-en="which direction to take, and why">que direção seguir, e porquê</dd><dd data-en="how it is built">como se constrói</dd><dd data-en="when it is finished">quando está acabado</dd></div></dl></div></section>
 </main>
 
 <style>
-.contacto{padding-block:var(--s);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:44px var(--g);align-items:start}
-.contacto>div:first-child{grid-column:span 5}.contacto h2{font-size:clamp(50px,6.6vw,116px);line-height:.98;letter-spacing:-.04em}.contacto .lead{margin-top:24px;max-width:19em}
-form,#pronto{grid-column:7/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px var(--g)}
+.contacto{--t:min(10.9vw,214px);background:var(--tinta);color:#fff;padding-block:clamp(72px,8vw,150px) var(--s);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(48px,6vw,110px) var(--g);align-items:start}
+.contacto h2{grid-column:1/-1}.contacto>.lead{grid-column:span 5;max-width:19em}
+@media(max-width:700px){.contacto{--t:17.4vw}}
+form,#pronto{grid-column:6/-1;background:#fff;color:var(--tinta);border-radius:var(--r);padding:clamp(22px,2.8vw,50px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px var(--g)}
 form label,legend{display:block;font-weight:500;padding:0}
 form input[type=text],form input[type=email],textarea{display:block;width:100%;min-height:58px;margin-top:9px;padding:15px 18px;border:2px solid transparent;border-radius:12px;background:var(--nevoa);color:inherit;font:inherit;resize:vertical;transition:background .15s}
 form input:hover,textarea:hover{background:#e3e8e0}form input:focus,textarea:focus{outline:0;border-color:var(--tinta);background:#fff}
@@ -152,14 +143,14 @@ form input:hover,textarea:hover{background:#e3e8e0}form input:focus,textarea:foc
 .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.ops label{position:relative;font-weight:400}.ops input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .ops span{display:flex;align-items:center;min-height:50px;padding:0 22px;border-radius:99px;background:var(--nevoa)}
 .ops input:hover+span{background:#dfe5dc}.ops input:checked+span{background:var(--tinta);color:#fff}.ops input:focus-visible+span{outline:3px solid var(--fogo);outline-offset:3px}
-#pronto[hidden],form[hidden]{display:none}#pronto{outline:0;background:var(--nevoa);border-radius:var(--r);padding:clamp(24px,2.8vw,50px)}#pronto h3{font-size:clamp(30px,2.6vw,44px);line-height:1.05;letter-spacing:-.03em}#pronto dl{display:grid;gap:18px;align-content:start}#pronto dt{font-weight:600}#pronto dd{overflow-wrap:anywhere;white-space:pre-line}
-#pronto>div{display:grid;gap:16px;align-content:start;justify-items:start}#pronto .vazio{background:#fff}
-@media(max-width:900px){.contacto>div:first-child,form,#pronto{grid-column:1/-1}}@media(max-width:560px){form,#pronto{grid-template-columns:minmax(0,1fr)}}
+#pronto[hidden],form[hidden]{display:none}#pronto{outline:0}#pronto h3{font-size:clamp(30px,2.6vw,44px);line-height:1.05;letter-spacing:-.03em}#pronto dl{display:grid;gap:18px;align-content:start}#pronto dt{font-weight:600}#pronto dd{overflow-wrap:anywhere;white-space:pre-line}
+#pronto>div{display:grid;gap:16px;align-content:start;justify-items:start}
+@media(max-width:900px){.contacto>.lead,form,#pronto{grid-column:1/-1}}@media(max-width:560px){form,#pronto{grid-template-columns:minmax(0,1fr)}}
 footer{background:var(--fogo);color:var(--tinta);padding-block:clamp(30px,3vw,54px) clamp(18px,1.6vw,30px);overflow:hidden}
 footer nav{display:flex;flex-wrap:wrap;gap:0 34px;line-height:44px}footer nav a{text-decoration:none}footer nav a:hover{text-decoration:underline;text-underline-offset:.3em}
-footer .marca{font-weight:400;font-size:13.5vw;line-height:1;letter-spacing:-.05em;margin-left:-.05em;gap:2.4vw;margin-top:clamp(56px,8vw,150px)}footer .marca svg{width:9vw;height:9vw;color:var(--tinta)}
+footer .marca{font-weight:600;font-size:11.5vw;line-height:.86;letter-spacing:-.042em;text-transform:uppercase;margin-left:-.05em;gap:2.4vw;margin-top:clamp(56px,8vw,150px)}footer .marca svg{width:9vw;height:9vw;color:var(--tinta)}
 </style>
-<section class="contacto faixa" id="contacto"><div><h2 data-en="Shall we start?">Vamos começar?</h2><p class="lead" data-en="Six questions, so the first conversation starts further along.">Seis perguntas, para a primeira conversa já começar adiantada.</p></div>
+<section class="contacto faixa" id="contacto"><h2 class="gig"><span data-en="Shall we">Vamos</span> <span data-en="start?">começar?</span></h2><p class="lead" data-en="Six questions, so the first conversation starts further along.">Seis perguntas, para a primeira conversa já começar adiantada.</p>
 <form id="briefing">
 <div class="largo"><label for="q1" data-en="What do you want to create?">O que queres criar?</label><textarea id="q1" name="ideia" rows="3" required></textarea></div>
 <div class="largo"><label for="q2" data-en="Who is it for?">Para quem é?</label><input id="q2" type="text" name="publico" required></div>
@@ -194,11 +185,19 @@ $('#outras').addEventListener('click',()=>{const q=lista[n];gera();fixa(q)});
 const passos=$$('#passos li');
 passos.forEach(li=>{const b=li.querySelector('button');b.addEventListener('click',()=>passos.forEach(o=>{o.classList.toggle('on',o===li);o.querySelector('button').setAttribute('aria-expanded',o===li)}))});
 
+/* menu */
+const topo=$('.topo'),menu=$('#menu'),abre=$('.abrir'),resto=[$('main'),$('.contacto'),$('footer')];
+const nomeia=()=>{const a=menu.classList.contains('aberto');abre.setAttribute('aria-expanded',a);abre.setAttribute('aria-label',a?(en?'Close menu':'Fechar menu'):(en?'Open menu':'Abrir menu'))};
+const muda=a=>{menu.classList.toggle('aberto',a);topo.classList.toggle('aberto',a);document.documentElement.style.overflow=a?'hidden':'';resto.forEach(e=>e.inert=a);nomeia()};
+abre.addEventListener('click',()=>muda(!menu.classList.contains('aberto')));
+[menu,topo].forEach(e=>e.addEventListener('click',v=>{if(v.target.closest('a')&&menu.classList.contains('aberto'))muda(false)}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('aberto')){muda(false);abre.focus()}});
+matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)muda(false)});
+
 /* língua */
-const rotula=()=>{const c=$$('.ia .cab dd').map(e=>e.textContent);$$('.ia dl>div:not(.cab)').forEach(d=>d.querySelectorAll('dd').forEach((e,i)=>e.dataset.l=c[i]))};rotula();
 let en=false;const textos=$$('[data-en]');textos.forEach(e=>e.dataset.pt=e.textContent);
-$('.lingua').addEventListener('click',e=>{en=!en;document.documentElement.lang=en?'en':'pt-PT';textos.forEach(e=>e.textContent=en?e.dataset.en:e.dataset.pt);
-  rotula();e.target.textContent=en?'PT':'EN';e.target.setAttribute('aria-label',en?'Mudar para português':'Switch to English');if(!$('#pronto').hidden)resume();$('#aviso').textContent=''});
+const botoes=$$('.lingua,.lingua2');botoes.forEach(b=>b.addEventListener('click',()=>{en=!en;document.documentElement.lang=en?'en':'pt-PT';textos.forEach(e=>e.textContent=en?e.dataset.en:e.dataset.pt);
+  nomeia();botoes.forEach(b=>{b.textContent=en?'PT':'EN';b.setAttribute('aria-label',en?'Mudar para português':'Switch to English')});if(!$('#pronto').hidden)resume();$('#aviso').textContent=''}));
 
 /* briefing */
 const f=$('#briefing');let dados={};

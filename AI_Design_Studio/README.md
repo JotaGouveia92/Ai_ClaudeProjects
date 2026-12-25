@@ -30,4 +30,3 @@ Não edites `index.html` diretamente, porque é substituído a cada geração.
 ## Por fazer
 
 - O formulário de briefing ainda não envia nada: prepara o texto para o visitante copiar.
-- Falta um menu no topo para larguras até 900 px.

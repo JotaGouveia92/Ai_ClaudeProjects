@@ -76,7 +76,7 @@ def et(k):
         c=r(0,0,330,400,INK,14)
         ws=[(0,90,ROS),(1,150,W),(2,120,FOG),(2,170,W),(3,96,ROS),(3,140,W),(2,60,FOG),(1,110,W),(1,176,ROS),(2,130,W),(2,84,FOG),(1,60,W),(0,70,ROS)]
         for i,(d,w,f) in enumerate(ws): c+=r(28+d*22,34+i*27,w,8,f,4)
-        return svg('0 0 640 520',som(em(150,40,560,410.7,'0 0 600 440',pag(1,ROS)))+som(f'<g transform="translate(20 100)">{c}</g>'),'xMidYMid meet')
+        return svg('0 0 640 520',som(em(130,40,490,359.3,'0 0 600 440',pag(1,ROS)))+som(f'<g transform="translate(20 100)">{c}</g>'),'xMidYMid meet')
     b=r(0,0,600,484,W,14)+''.join(ci(24+i*18,22,5.5,CIN) for i in range(3))+r(160,11,280,22,NEV,11)+linhas(236,18,[128],8,0,'#8fa097')+em(0,44,600,440,'0 0 600 440',pag(1,ROS))
     return svg('0 0 640 520',som(em(10,30,560,451.7,'0 0 600 484',b))+som(f'<g transform="translate(486 176) scale(.62)">{tele()}</g>'),'xMidYMid meet')
-P=dict(site=p_site,tel=p_tel,comp=p_comp,graf=p_graf,tela=p_tela,o1=fluxo(),o2=lanca(),o3=constr(),**{f'e{k}':et(k) for k in range(5)})
+P=dict(tela=p_tela,o1=fluxo(),o2=lanca(),o3=constr(),**{f'e{k}':et(k) for k in range(5)})
