@@ -66,7 +66,9 @@ p{text-wrap:pretty}
 .c-who-pill{transition:transform 500ms cubic-bezier(.16,1,.3,1)}
 @media (max-width: 640px){.c-who{display:inline}.c-who-pill{width:3em!important;height:1.5em!important;border-radius:0.75em!important;background-size:150% auto!important;background-position:30% 22%!important}.c-who-pill-wrap{vertical-align:-0.42em!important}}
 .c-who:hover .c-who-pill{transform:scale(1.12)}
-@media (hover: none),(max-width: 900px){.c-who-pop{display:none}}
+@media (max-width: 900px){.c-who-pop{width:280px;height:188px}}
+@media (max-width: 640px){p:has(> .c-who){position:relative}.c-who,.c-who-pill-wrap{position:static!important}.c-who-pop{width:min(300px,80vw);height:auto;aspect-ratio:3/2;top:-8px;transform:translate(-50%,0) rotate(8deg) scale(.3)}.c-who:hover .c-who-pop{transform:translate(-50%,0) rotate(-3deg) scale(1)}}
+@media (hover: none){.c-who-pop{display:none}}
 @media (prefers-reduced-motion: reduce){.c-who-pop,.c-who-pill{transition:opacity 200ms ease}.c-who-pop,.c-who:hover .c-who-pop{transform:translate(-50%,-50%) rotate(-3deg)}.c-who:hover .c-who-pill{transform:none}}
 .c-cta-arrow{transition:transform 400ms cubic-bezier(.16,1,.3,1)}
 .c-cta-btn:hover .c-cta-arrow{transform:translateX(4px)}
@@ -382,7 +384,7 @@ renderVals() {
             <input id="nl-email" type="email" required placeholder="nome@exemplo.pt" style="flex: 1 1 240px; min-width: 0; height: 56px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(237,227,198,0.4); background: rgba(255,255,255,0.06); color: #FFFFFF; padding: 0 22px; font: inherit; font-size: 16px">
             <button type="submit" style="height: 56px; border: none; border-radius: 999px; background: #FCAE1A; color: #123B1B; padding: 0 28px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">Subscrever</button>
           </div>
-          <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: rgba(237,227,198,0.85)"><input type="checkbox" required style="margin: 2px 0 0; width: 16px; height: 16px; accent-color: #FCAE1A">Aceito receber comunicações da CAYA e li a Política de Privacidade. Podes cancelar a qualquer momento.</label>
+          <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: rgba(237,227,198,0.85)"><input type="checkbox" required style="margin: 2px 0 0; width: 16px; height: 16px; accent-color: #FCAE1A"><span>Aceito receber comunicações da CAYA e li a <a href="politica-de-privacidade.html" style="color: #FBF4E4">Política de Privacidade</a>. Podes cancelar a qualquer momento.</span></label>
         </form>
       </sc-if>
       <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
@@ -409,10 +411,10 @@ renderVals() {
       </div>
       <nav aria-label="Informação legal" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
         <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #FCAE1A">INFORMAÇÃO LEGAL</span>
-        <a href="https://cayatravel.pt/documentacao/condicoes-gerais-do-programa-da-viagem-organizada" style="text-decoration: none">Condições Gerais do Programa de Viagem</a>
-        <a href="https://cayatravel.pt/documentacao/ficha-informativa-normalizada" style="text-decoration: none">Ficha Informativa Normalizada (FIN)</a>
-        <a href="https://cayatravel.pt/documentacao/politica-de-privacidade-e-protecao-de-dados" style="text-decoration: none">Política de Privacidade</a>
-        <a href="https://cayatravel.pt/documentacao/reclamacoes" style="text-decoration: none">Reclamações</a>
+        <a href="condicoes-gerais.html" style="text-decoration: none">Condições Gerais do Programa de Viagem</a>
+        <a href="ficha-informativa.html" style="text-decoration: none">Ficha Informativa Normalizada (FIN)</a>
+        <a href="politica-de-privacidade.html" style="text-decoration: none">Política de Privacidade</a>
+        <a href="reclamacoes.html" style="text-decoration: none">Reclamações</a>
       </nav>
     </div>
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid rgba(237,227,198,0.2); font-size: 13px; color: rgba(237,227,198,0.7)">

@@ -16,6 +16,13 @@ TITLES = {
     'Contactos': ('Contactos e perguntas frequentes | CAYA Travel', 'Pede a tua proposta de viagem ou esclarece as tuas dúvidas com a CAYA Travel.'),
 }
 
+import sys as _s; _s.path.insert(0, '/home/claude/caya/legal')
+from content import DOCS as _LEGAL, ORDER as _LORDER
+for _k in _LORDER:
+    _d = _LEGAL[_k]
+    PAGES[_d['file']] = _d['out']
+    TITLES[_d['file']] = _d['seo']
+
 imgmap = {os.path.splitext(f)[0]: f for f in os.listdir(IMG)}
 
 
